@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toni &amp; Jim Shift Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Chakra Petch"', 'sans-serif'],
+            display: ['"Audiowide"', '"Chakra Petch"', 'sans-serif']
+          },
+          colors: {
+            charcoal: {
+              950: '#09090b',
+              900: '#121215',
+              850: '#18181b',
+              800: '#202024',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Chakra Petch', sans-serif;
+      letter-spacing: 0.04em;
+      background-color: #070506;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(127, 29, 29, 0.20) 0%, transparent 60%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 2px,
+          transparent 2px,
+          transparent 12px
+        );
+    }
+
+    h1, h2, h3, #live-clock, #active-task-timer {
+      font-family: 'Audiowide', 'Chakra Petch', sans-serif;
+      letter-spacing: 0.06em;
+    }
+
+    #live-clock, #active-task-timer {
+      text-shadow: 0 0 12px currentColor;
+    }
+
+    .progress-bar-fill {
+      transition: width 0.5s linear;
+    }
+
+    /* Distressed Klingon Bulkhead Outer Frame */
+    .klingon-frame {
+      position: relative;
+      background: linear-gradient(180deg, #110c0d 0%, #090708 100%);
+      border: 3px solid #2d1414;
+      box-shadow:
+        inset 0 0 0 1px rgba(220, 38, 38, 0.35),
+        inset 0 0 24px rgba(0, 0, 0, 0.9),
+        0 0 40px rgba(127, 29, 29, 0.25);
+    }
+    .klingon-hazard {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #18181b,
+        #18181b 10px,
+        #450a0a 10px,
+        #450a0a 20px
+      );
+    }
+    .klingon-conduit-h {
+      height: 4px;
+      background: linear-gradient(180deg, #2b0909 0%, #dc2626 45%, #ef4444 55%, #7f1d1d 85%, #1a0404 100%);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+    }
+    .klingon-conduit-v {
+      width: 4px;
+      background: linear-gradient(90deg, #2b0909 0%, #dc2626 45%, #ef4444 55%, #7f1d1d 85%, #1a0404 100%);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+    }
+    .klingon-rivet {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #71717a, #18181b 75%);
+      border: 1px solid #09090b;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.2);
+    }
+    @keyframes conduitPulse {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+    .conduit-pulse {
+      animation: conduitPulse 3.5s infinite ease-in-out;
+    }
+
+    /* Last 2 minutes flashing red alert */
+    @keyframes alertFlash {
+      0%, 100% {
+        border-color: #ef4444;
+        box-shadow: 0 0 22px rgba(239, 68, 68, 0.65), inset 0 0 18px rgba(239, 68, 68, 0.2);
+        background-color: rgba(69, 10, 10, 0.65);
+      }
+      50% {
+        border-color: #7f1d1d;
+        box-shadow: 0 0 6px rgba(239, 68, 68, 0.2);
+        background-color: rgba(24, 9, 9, 0.85);
+      }
+    }
+    .flash-red-alert {
+      animation: alertFlash 1s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-zinc-100 p-2 sm:p-5">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Klingon Bulkhead Perimeter Wrapper -->
+  <div class="max-w-7xl mx-auto klingon-frame rounded-2xl overflow-hidden relative">
+
+    <!-- Top Hazard Rail + Red Conduit -->
+    <div class="h-3 klingon-hazard border-b border-red-900/70 relative flex items-center justify-between px-4">
+      <div class="klingon-rivet"></div>
+      <div class="klingon-rivet"></div>
+      <div class="klingon-rivet"></div>
+      <div class="klingon-rivet"></div>
+    </div>
+    <div class="klingon-conduit-h conduit-pulse"></div>
+
+    <!-- Side Red Conduit Pipes -->
+    <div class="hidden sm:block absolute top-3 bottom-3 left-0 klingon-conduit-v conduit-pulse z-10 pointer-events-none"></div>
+    <div class="hidden sm:block absolute top-3 bottom-3 right-0 klingon-conduit-v conduit-pulse z-10 pointer-events-none"></div>
+
+    <!-- Sticky App Header -->
+    <header class="bg-charcoal-900/95 border-b border-red-950/80 px-4 sm:px-6 py-4 relative z-20">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <!-- Custom Shift Hub Universal Red Hexagon SH Emblem -->
+          <svg class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 drop-shadow-[0_0_12px_rgba(239,68,68,0.45)]" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Shift Hub Emblem">
+            <defs>
+              <clipPath id="hex-clip">
+                <polygon points="30,2 90,2 118,52 90,102 30,102 2,52" />
+              </clipPath>
+              <linearGradient id="hex-red" x1="0" y1="0" x2="120" y2="104" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ef4444" />
+                <stop offset="55%" stop-color="#dc2626" />
+                <stop offset="100%" stop-color="#991b1b" />
+              </linearGradient>
+              <linearGradient id="sh-metal" x1="25" y1="22" x2="95" y2="82" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f4f4f5" />
+                <stop offset="45%" stop-color="#a1a1aa" />
+                <stop offset="100%" stop-color="#52525b" />
+              </linearGradient>
+            </defs>
+            <polygon points="30,2 90,2 118,52 90,102 30,102 2,52" fill="url(#hex-red)" stroke="#450a0a" stroke-width="3" />
+            <polygon points="22,-8 44,-8 98,112 76,112" fill="#09090b" clip-path="url(#hex-clip)" />
+            <polygon points="32,7 88,7 113,52 88,97 32,97 7,52" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+            <g filter="drop-shadow(0 2px 3px rgba(0,0,0,0.85))">
+              <path d="M53 28H35L26 37V50L35 56H48V64H28V74H50L58 66V52L49 46H36V38H53V28Z" fill="url(#sh-metal)" stroke="#09090b" stroke-width="2" stroke-linejoin="round" />
+              <path d="M62 28H72V47H84V28H94V74H84V57H72V74H62V28Z" fill="url(#sh-metal)" stroke="#09090b" stroke-width="2" stroke-linejoin="round" />
+              <line x1="56" y1="52" x2="64" y2="52" stroke="#f87171" stroke-width="2" stroke-linecap="round" />
+            </g>
+          </svg>
+
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-red-500 uppercase">
+                Toni &amp; Jim
+              </h1>
+              <span id="shift-status-pill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-950/80 border border-red-700/70 text-red-300">
+                Loading...
+              </span>
+            </div>
+            <p id="date-subtitle" class="text-xs text-zinc-400 mt-0.5">Apartment Care &amp; Daily Routine Tracker</p>
+          </div>
+        </div>
+
+        <!-- Live Clock & Cloud Sync Status -->
+        <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1 shrink-0">
+          <div id="live-clock" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-red-400 leading-none">
+            --:--:-- --
+          </div>
+          <span id="cloud-sync-status" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-zinc-900 border-zinc-700 text-zinc-400">
+            Local Mode
+          </span>
+        </div>
+      </div>
+
+      <!-- Shift Toggle & Action Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-zinc-800/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-shift-mwf" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-red-600 text-white shadow shadow-red-900/50">
+            M/W/F (Meals &amp; Dishes)
+          </button>
+          <button id="btn-shift-tue" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-800 text-zinc-300 hover:bg-zinc-700">
+            Tue (Laundry Day)
+          </button>
+          <button id="btn-shift-thu" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-800 text-zinc-300 hover:bg-zinc-700">
+            Thu (Rotating)
+          </button>
+          <button id="btn-shift-sat" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-800 text-zinc-300 hover:bg-zinc-700">
+            Sat (Make-up)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="#comms-center-section" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-900 text-red-200 border border-red-600/80 transition">
+            Comms Center
+          </a>
+          <button id="btn-open-add" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition">
+            + Add Block
+          </button>
+          <button id="btn-toggle-sound" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+            🔊 Sound: ON
+          </button>
+          <button id="btn-test-alert" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-900 text-red-300 border border-red-800 transition">
+            Test 2-Min Warning
+          </button>
+          <button id="btn-copy-sheets" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+            Copy Sheets
+          </button>
+          <button id="btn-download-csv" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+            Export CSV
+          </button>
+          <button id="btn-reset" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 transition">
+            Reset Shift
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main App Content (Two-Column Layout on Desktop) -->
+    <main class="p-4 sm:p-6 relative z-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Ticker, Active Task, Daily Schedule, Weekly At-a-Glance, Rotation -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Toni's Daily Tasks Ticker -->
+          <section data-card-frame>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div data-hex-badge="TICKER"></div>
+                  <div>
+                    <h2 class="text-sm sm:text-base font-extrabold text-red-400 uppercase tracking-wide">
+                      Toni's Daily Tasks
+                    </h2>
+                    <p id="overall-progress-label" class="text-[11px] font-bold text-zinc-300">Shift Progress: 0% complete</p>
+                  </div>
+                </div>
+                <span id="overall-time-stats" class="text-xs text-zinc-400 tabular-nums">-- elapsed · -- remaining</span>
+              </div>
+
+              <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                <div id="overall-progress-bar" class="h-full bg-red-600 progress-bar-fill" style="width: 0%;"></div>
+              </div>
+
+              <div class="pt-1">
+                <div class="flex justify-between text-[10px] text-zinc-500 font-semibold mb-1 tabular-nums">
+                  <span id="timeline-start-label">10:30 AM</span>
+                  <span>Visual Shift Timeline</span>
+                  <span id="timeline-end-label">2:30 PM</span>
+                </div>
+                <div id="timeline-bar" class="relative w-full h-5 bg-zinc-950 rounded-lg overflow-hidden border border-zinc-800 flex">
+                  <div id="timeline-needle" class="hidden absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_8px_#fff] z-20"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Active Task Live Countdown Card -->
+          <section data-card-frame>
+            <div id="active-task-card" class="p-4 sm:p-5 transition-all border-2 border-transparent">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div data-hex-badge="ACTIVE" class="mt-0.5"></div>
+                  <div>
+                    <div id="active-task-badge" class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                      CURRENT SESSION
+                    </div>
+                    <h2 id="active-task-title" class="text-xl sm:text-2xl font-extrabold mt-1 text-zinc-100">
+                      No active shift right now
+                    </h2>
+                    <p id="active-task-notes" class="text-xs sm:text-sm text-zinc-400 mt-1">
+                      Use the schedule below to track, edit, or test the 2-minute warning.
+                    </p>
+                  </div>
+                </div>
+                <div class="sm:text-right shrink-0">
+                  <div id="active-task-timer" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-zinc-200">
+                    --:--
+                  </div>
+                  <div id="active-task-percent" class="text-xs font-semibold text-zinc-400 mt-0.5">0% complete</div>
+                </div>
+              </div>
+
+              <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800 mt-4">
+                <div id="active-task-bar" class="h-full bg-zinc-600 progress-bar-fill" style="width: 0%;"></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+                <div id="next-up-label" class="text-xs text-zinc-400">NEXT UP: --</div>
+                <div class="flex items-center gap-2">
+                  <button id="btn-mute-alarm" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-bold bg-red-900/90 hover:bg-red-800 border border-red-500 text-red-100 transition">
+                    🔇 Silence Alarm
+                  </button>
+                  <button id="btn-complete-active" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                    ✓ Mark Active Task Done
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Schedule Header & List -->
+          <section data-card-frame>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div data-hex-badge="SCHEDULE"></div>
+                  <div>
+                    <span id="schedule-heading-label" class="text-sm sm:text-base font-bold uppercase tracking-wide text-zinc-200">Shift Schedule — M/W/F</span>
+                    <p id="schedule-subheading-label" class="text-[11px] text-zinc-400 font-normal">Single primary chore: Prepare Meals &amp; Wash Dishes</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                  <span class="flex items-center gap-1 text-blue-400"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Meeting</span>
+                  <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Chore</span>
+                  <span class="flex items-center gap-1 text-yellow-400"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Break</span>
+                  <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> 2-Min Warning</span>
+                </div>
+              </div>
+              <div id="schedule-list" class="space-y-3"></div>
+            </div>
+          </section>
+
+          <!-- Weekly Schedule At-a-Glance -->
+          <section data-card-frame>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex items-center gap-3">
+                <div data-hex-badge="WEEK"></div>
+                <div>
+                  <h2 class="text-base sm:text-lg font-extrabold text-zinc-100 uppercase tracking-wide">
+                    Weekly Schedule At-a-Glance
+                  </h2>
+                  <p class="text-xs text-zinc-400">Click any day to jump straight to that shift</p>
+                </div>
+              </div>
+              <div id="weekly-overview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </section>
+
+          <!-- Thursday Rotating System Heads-Up Card -->
+          <section data-card-frame>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div data-hex-badge="ROTATION"></div>
+                  <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-amber-400 uppercase tracking-wide">
+                      Thursday Rotation
+                    </h2>
+                    <p id="thu-upcoming-subtitle" class="text-xs text-zinc-400 mt-0.5">Auto-calculated heads-up for the upcoming Thursday</p>
+                  </div>
+                </div>
+                <span id="thu-upcoming-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-950/90 border border-amber-600 text-amber-200">
+                  Calculating...
+                </span>
+              </div>
+              <div id="thu-rotation-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Comms Center, Pending Core Chores w/ Undo, Food Inventory -->
+        <div class="lg:col-span-5 space-y-6">
+
+          <!-- Communications Center -->
+          <section id="comms-center-section" data-card-frame>
+            <div class="p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div data-hex-badge="COMMS"></div>
+                  <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-red-500 uppercase tracking-wide flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                      Communications Center
+                    </h2>
+                    <p class="text-[11px] text-zinc-400">Feedback, timing tweaks &amp; bug reports</p>
+                  </div>
+                </div>
+                <span id="beta-open-count" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-950/80 border border-red-700/70 text-red-300">
+                  0 Open
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-beta-view-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-600 text-white transition">All Notes</button>
+                <button id="btn-beta-view-changelog" class="px-2.5
