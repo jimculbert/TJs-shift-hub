@@ -12,10 +12,12 @@
       --border: #2c2c34;
       --red: #d91e2a;
       --red-dark: #8f1119;
+      --blue: #2563eb;
       --text: #f2f2f5;
       --muted: #9a9aa6;
       --tony-color: #d91e2a;
       --user-color: #2ecc71;
+      --quote-color: #3b82f6;
       --warn: #f59e0b;
     }
 
@@ -50,15 +52,67 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
+      gap: 12px;
+      padding: 14px 16px;
       background: #0f0f12;
       border-bottom: 2px solid var(--border);
     }
 
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Larger Main SH Hexagon Logo */
+    .main-hex-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 88px;
+      height: 76px;
+      flex-shrink: 0;
+      background: #000;
+      padding: 3px;
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+    }
+
+    .main-hex {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: var(--red);
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      overflow: hidden;
+    }
+
+    /* Thick point-to-point diagonal black stripe (corner to corner) */
+    .main-hex::before,
+    .hex-badge::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #0b0b0c;
+      clip-path: polygon(16% 0%, 34% 0%, 84% 100%, 66% 100%);
+      z-index: 1;
+    }
+
+    .main-hex span {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.55rem;
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 4px #000, 0 0 8px #000;
+    }
+
     .hub-title {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.45rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       font-weight: 900;
@@ -153,6 +207,7 @@
 
     .ticker-label.tony { background: var(--tony-color); }
     .ticker-label.user { background: #1f8f4e; }
+    .ticker-label.quote { background: var(--blue); }
 
     .ticker-track {
       overflow: hidden;
@@ -171,6 +226,11 @@
     .ticker-row.user .ticker-content {
       color: #a8f5c6;
       animation-duration: 44s;
+    }
+    .ticker-row.quote .ticker-content {
+      color: #93c5fd;
+      animation-duration: 48s;
+      font-style: italic;
     }
 
     @keyframes scroll-ticker {
@@ -241,7 +301,7 @@
       grid-column: 1 / -1;
     }
 
-    /* Larger Red Hexagon / Black-Line Section Badges */
+    /* Regular Hexagon Section Badges with Thick Point-to-Point Black Stripe */
     .section-header {
       display: flex;
       align-items: center;
@@ -255,15 +315,15 @@
     .hex-title {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-   .hex-badge-wrap {
+    .hex-badge-wrap {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 72px;
-      height: 62px;
+      width: 74px;
+      height: 64px;
       flex-shrink: 0;
       background: #000;
       padding: 3px;
@@ -271,6 +331,7 @@
     }
 
     .hex-badge {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -278,15 +339,21 @@
       width: 100%;
       height: 100%;
       padding: 0 6px;
-      background: linear-gradient(135deg, var(--red) 0%, #b51420 46%, #0d0d10 47%, #0d0d10 53%, #b51420 54%, var(--red) 100%);
+      background: var(--red);
       color: #fff;
       font-weight: 900;
       font-size: 0.62rem;
       line-height: 1.05;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      text-shadow: 0 1px 3px #000, 0 0 6px #000;
       clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      overflow: hidden;
+    }
+
+    .hex-badge span {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 1px 3px #000, 0 0 6px #000;
     }
 
     .section-header h2 {
@@ -486,9 +553,14 @@
   <div class="perimeter-frame" id="main-frame">
     <!-- HEADER -->
     <header class="hub-header">
-      <div>
-        <h1 class="hub-title">Shift Hub</h1>
-        <div class="hub-subtitle" id="today-subtitle">Loading schedule...</div>
+      <div class="hub-brand">
+        <div class="main-hex-wrap" aria-hidden="true">
+          <div class="main-hex"><span>SH</span></div>
+        </div>
+        <div>
+          <h1 class="hub-title">Shift Hub</h1>
+          <div class="hub-subtitle" id="today-subtitle">Loading schedule...</div>
+        </div>
       </div>
 
       <div class="header-controls">
@@ -510,7 +582,7 @@
       </div>
     </header>
 
-    <!-- PARALLEL COLOR-CODED TICKERS -->
+    <!-- PARALLEL COLOR-CODED TICKERS (3 TICKERS) -->
     <div class="ticker-stack" aria-label="Live parallel schedule tickers">
       <div class="ticker-row tony">
         <span class="ticker-label tony">Toni's Daily Tasks</span>
@@ -522,6 +594,12 @@
         <span class="ticker-label user">My Schedule</span>
         <div class="ticker-track">
           <div class="ticker-content" id="user-ticker-text"></div>
+        </div>
+      </div>
+      <div class="ticker-row quote">
+        <span class="ticker-label quote">Quote of the Day</span>
+        <div class="ticker-track">
+          <div class="ticker-content" id="quote-ticker-text">Loading quote...</div>
         </div>
       </div>
     </div>
@@ -537,7 +615,7 @@
       <section class="card">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge">Schedule</span></span>
+            <span class="hex-badge-wrap"><span class="hex-badge"><span>Schedule</span></span></span>
             <h2>Today's Rules</h2>
           </div>
           <span class="day-pill" id="day-status-pill">Weekday</span>
@@ -570,7 +648,7 @@
       <section class="card">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge">Chores</span></span>
+            <span class="hex-badge-wrap"><span class="hex-badge"><span>Chores</span></span></span>
             <h2>1-For-1 Swap Board</h2>
           </div>
           <span class="day-pill">Light / Heavy</span>
@@ -596,7 +674,7 @@
       <section class="card">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge">Kitchen</span></span>
+            <span class="hex-badge-wrap"><span class="hex-badge"><span>Kitchen</span></span></span>
             <h2>Food Inventory &amp; Meals</h2>
           </div>
           <span class="day-pill">1st / 3rd Thu</span>
@@ -610,7 +688,7 @@
       <section class="card">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge">Supplies</span></span>
+            <span class="hex-badge-wrap"><span class="hex-badge"><span>Supplies</span></span></span>
             <h2>Supplies Request</h2>
           </div>
           <span class="day-pill">Inventory</span>
@@ -628,7 +706,7 @@
       <section class="card full-width">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge">Overview</span></span>
+            <span class="hex-badge-wrap"><span class="hex-badge"><span>Overview</span></span></span>
             <h2>Weekly Schedule Overview</h2>
           </div>
           <span class="day-pill">Click a day to open</span>
@@ -641,7 +719,7 @@
       <section class="card full-width">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge">Comms</span></span>
+            <span class="hex-badge-wrap"><span class="hex-badge"><span>Comms</span></span></span>
             <h2>Communications Center &amp; Beta Feedback</h2>
           </div>
           <span class="day-pill">On-Site Only</span>
@@ -687,6 +765,24 @@
 
   <script>
     const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
+
+    const CLEANING_QUOTES = [
+      "A clear space is a clear mind—one wipe-down at a time.",
+      "You don't have to clean the whole castle today, just keep the kitchen standing.",
+      "Discipline beats dust every single day of the week.",
+      "Future You will be very grateful Present You put the dishes away.",
+      "Outer order fuels inner calm.",
+      "Small daily resets beat giant weekend marathons.",
+      "Sweeping the floor is easier than sweeping it under the rug.",
+      "Momentum starts with one square foot of clean counter.",
+      "Progress over perfection—clean enough to live in and work in.",
+      "An ounce of wipe-down saves a pound of scrubbing.",
+      "Good habits are like spotless floors: you notice immediately when they're maintained.",
+      "One load of laundry, one dish, one win.",
+      "A tidy command center makes the whole mission run smoother.",
+      "Do the surfaces first, then the floors—gravity always wins.",
+      "Consistency turns chores into background music."
+    ];
 
     const THURSDAY_ROTATION = {
       "1": "1st Thu: Fridge cleanout, food inventory & kitchen organization for monthly grocery order",
@@ -769,6 +865,13 @@
     function getCurrentThursdayOccurrence() {
       const d = new Date();
       return Math.min(5, Math.ceil(d.getDate() / 7));
+    }
+
+    function getDailyQuote() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - start) / 86400000);
+      return CLEANING_QUOTES[dayOfYear % CLEANING_QUOTES.length];
     }
 
     function pushUndo() {
@@ -1046,11 +1149,12 @@
         </li>
       `).join("");
 
-      // Tickers
+      // Tickers (all 3)
       const activeTasks = tasks.filter(t => !t.done).map(t => t.text);
       document.getElementById("tony-ticker-text").textContent =
         activeTasks.length ? `${day.toUpperCase()}: ` + activeTasks.join("  •  ") : `${day.toUpperCase()}: All listed tasks checked off.`;
       document.getElementById("user-ticker-text").textContent = state.userTicker;
+      document.getElementById("quote-ticker-text").textContent = `"${getDailyQuote()}"`;
 
       // Core chores
       document.getElementById("core-chore-list").innerHTML = state.coreChores.map(c => `
