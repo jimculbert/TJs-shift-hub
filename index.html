@@ -2,410 +2,873 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Toni &amp; Jim Shift Hub</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Chakra Petch"', 'sans-serif'],
-            display: ['"Audiowide"', '"Chakra Petch"', 'sans-serif']
-          },
-          colors: {
-            charcoal: {
-              950: '#09090b',
-              900: '#121215',
-              850: '#18181b',
-              800: '#202024',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" id="viewport-meta" />
+  <title>Shift Hub — Mission Control</title>
   <style>
+    :root {
+      --bg: #0b0b0c;
+      --panel: #141417;
+      --panel-alt: #1b1b20;
+      --border: #2c2c34;
+      --red: #d91e2a;
+      --red-glow: rgba(217, 30, 42, 0.35);
+      --text: #f2f2f5;
+      --muted: #9a9aa6;
+      --tony-color: #d91e2a;   /* Toni's Daily Tasks ticker */
+      --user-color: #2ecc71;   /* Your Study / Tai Chi / Yoga ticker */
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Chakra Petch', sans-serif;
-      letter-spacing: 0.04em;
-      background-color: #070506;
-      background-image:
-        radial-gradient(ellipse at 50% 0%, rgba(127, 29, 29, 0.20) 0%, transparent 60%),
-        repeating-linear-gradient(
-          -45deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 2px,
-          transparent 2px,
-          transparent 12px
-        );
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
     }
 
-    h1, h2, h3, #live-clock, #active-task-timer {
-      font-family: 'Audiowide', 'Chakra Petch', sans-serif;
+    /* Main Perimeter Frame (Encases Toni's Daily Tasks Ticker + App) */
+    .perimeter-frame {
+      max-width: 1180px;
+      margin: 0 auto;
+      border: 2px solid var(--red);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: 0 0 24px rgba(217, 30, 42, 0.16);
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .hub-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #0f0f12;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hub-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hub-title {
+      margin: 0;
+      font-size: 1.25rem;
       letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 800;
     }
 
-    #live-clock, #active-task-timer {
-      text-shadow: 0 0 12px currentColor;
+    .hub-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
-    .progress-bar-fill {
-      transition: width 0.5s linear;
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* Distressed Klingon Bulkhead Outer Frame */
-    .klingon-frame {
-      position: relative;
-      background: linear-gradient(180deg, #110c0d 0%, #090708 100%);
-      border: 3px solid #2d1414;
-      box-shadow:
-        inset 0 0 0 1px rgba(220, 38, 38, 0.35),
-        inset 0 0 24px rgba(0, 0, 0, 0.9),
-        0 0 40px rgba(127, 29, 29, 0.25);
-    }
-    .klingon-hazard {
-      background-image: repeating-linear-gradient(
-        -45deg,
-        #18181b,
-        #18181b 10px,
-        #450a0a 10px,
-        #450a0a 20px
-      );
-    }
-    .klingon-conduit-h {
-      height: 4px;
-      background: linear-gradient(180deg, #2b0909 0%, #dc2626 45%, #ef4444 55%, #7f1d1d 85%, #1a0404 100%);
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
-    }
-    .klingon-conduit-v {
-      width: 4px;
-      background: linear-gradient(90deg, #2b0909 0%, #dc2626 45%, #ef4444 55%, #7f1d1d 85%, #1a0404 100%);
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
-    }
-    .klingon-rivet {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 35% 35%, #71717a, #18181b 75%);
-      border: 1px solid #09090b;
-      box-shadow: inset 0 1px 1px rgba(255,255,255,0.2);
-    }
-    @keyframes conduitPulse {
-      0%, 100% { opacity: 0.72; }
-      50% { opacity: 1; }
-    }
-    .conduit-pulse {
-      animation: conduitPulse 3.5s infinite ease-in-out;
+    .btn {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    /* Last 2 minutes flashing red alert */
-    @keyframes alertFlash {
-      0%, 100% {
-        border-color: #ef4444;
-        box-shadow: 0 0 22px rgba(239, 68, 68, 0.65), inset 0 0 18px rgba(239, 68, 68, 0.2);
-        background-color: rgba(69, 10, 10, 0.65);
-      }
-      50% {
-        border-color: #7f1d1d;
-        box-shadow: 0 0 6px rgba(239, 68, 68, 0.2);
-        background-color: rgba(24, 9, 9, 0.85);
-      }
+    .btn:hover {
+      border-color: var(--red);
+      background: #231719;
     }
-    .flash-red-alert {
-      animation: alertFlash 1s infinite ease-in-out;
+
+    .btn-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
     }
+
+    .btn-red:hover {
+      background: #b91722;
+    }
+
+    .alarm-toggle.active {
+      background: rgba(46, 204, 113, 0.18);
+      border-color: #2ecc71;
+      color: #7bed9f;
+    }
+
+    .alarm-toggle.muted {
+      background: rgba(217, 30, 42, 0.18);
+      border-color: var(--red);
+      color: #ff8a93;
+    }
+
+    /* Parallel Color-Coded Tickers (Encased inside main perimeter graphics) */
+    .ticker-stack {
+      background: #0d0d10;
+      border-bottom: 2px solid var(--red);
+      padding: 6px 0;
+    }
+
+    .ticker-row {
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 4px 0;
+    }
+
+    .ticker-row + .ticker-row {
+      border-top: 1px solid #1f1f26;
+    }
+
+    .ticker-label {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      margin: 0 10px;
+      border-radius: 4px;
+      color: #fff;
+    }
+
+    .ticker-label.tony {
+      background: var(--tony-color);
+    }
+
+    .ticker-label.user {
+      background: #1f8f4e;
+    }
+
+    .ticker-track {
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .ticker-content {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll-ticker 36s linear infinite;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .ticker-row.tony .ticker-content {
+      color: #ffb3b8;
+    }
+
+    .ticker-row.user .ticker-content {
+      color: #a8f5c6;
+      animation-duration: 42s;
+    }
+
+    @keyframes scroll-ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* 2-Minute Warning Banner */
+    #warning-banner {
+      display: none;
+      background: var(--warn);
+      color: #111;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+    }
+
+    #warning-banner.visible {
+      display: block;
+    }
+
+    /* Main Content Grid */
+    .hub-body {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    /* Red Hexagon / Black-Line Section Badges */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #2e2e38;
+      padding-bottom: 8px;
+    }
+
+    .hex-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hex-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      height: 28px;
+      padding: 0 12px;
+      background: var(--red);
+      color: #0b0b0c;
+      font-weight: 900;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      clip-path: polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%);
+      border: 2px solid #000;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .day-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #25252d;
+      color: var(--muted);
+    }
+
+    .day-pill.locked {
+      background: rgba(217, 30, 42, 0.2);
+      color: #ff8a93;
+      border: 1px solid var(--red);
+    }
+
+    /* Task Lists */
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: #141418;
+      border: 1px solid #282832;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+
+    .task-item.done {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .task-left input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--red);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .tag-lock { background: #471419; color: #ff99a1; }
+    .tag-light { background: #1e3a2f; color: #86efac; }
+    .tag-heavy { background: #3b2a14; color: #fcd34d; }
+    .tag-swap { background: #1f2937; color: #93c5fd; }
+
+    /* Form Controls */
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: #101014;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-row > * {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .supplies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .supply-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #141418;
+      border: 1px solid #282832;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.84rem;
+    }
+
+    .supply-item input {
+      accent-color: var(--red);
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #0f0f12;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .sync-status.ok { color: #7bed9f; }
+    .sync-status.warn { color: #fcd34d; }
+    .sync-status.err { color: #ff8a93; }
   </style>
 </head>
-<body class="min-h-screen text-zinc-100 p-2 sm:p-5">
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-  <!-- Klingon Bulkhead Perimeter Wrapper -->
-  <div class="max-w-7xl mx-auto klingon-frame rounded-2xl overflow-hidden relative">
-
-    <!-- Top Hazard Rail + Red Conduit -->
-    <div class="h-3 klingon-hazard border-b border-red-900/70 relative flex items-center justify-between px-4">
-      <div class="klingon-rivet"></div>
-      <div class="klingon-rivet"></div>
-      <div class="klingon-rivet"></div>
-      <div class="klingon-rivet"></div>
-    </div>
-    <div class="klingon-conduit-h conduit-pulse"></div>
-
-    <!-- Side Red Conduit Pipes -->
-    <div class="hidden sm:block absolute top-3 bottom-3 left-0 klingon-conduit-v conduit-pulse z-10 pointer-events-none"></div>
-    <div class="hidden sm:block absolute top-3 bottom-3 right-0 klingon-conduit-v conduit-pulse z-10 pointer-events-none"></div>
-
-    <!-- Sticky App Header -->
-    <header class="bg-charcoal-900/95 border-b border-red-950/80 px-4 sm:px-6 py-4 relative z-20">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center gap-3.5">
-          <!-- Custom Shift Hub Universal Red Hexagon SH Emblem -->
-          <svg class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 drop-shadow-[0_0_12px_rgba(239,68,68,0.45)]" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Shift Hub Emblem">
-            <defs>
-              <clipPath id="hex-clip">
-                <polygon points="30,2 90,2 118,52 90,102 30,102 2,52" />
-              </clipPath>
-              <linearGradient id="hex-red" x1="0" y1="0" x2="120" y2="104" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#ef4444" />
-                <stop offset="55%" stop-color="#dc2626" />
-                <stop offset="100%" stop-color="#991b1b" />
-              </linearGradient>
-              <linearGradient id="sh-metal" x1="25" y1="22" x2="95" y2="82" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#f4f4f5" />
-                <stop offset="45%" stop-color="#a1a1aa" />
-                <stop offset="100%" stop-color="#52525b" />
-              </linearGradient>
-            </defs>
-            <polygon points="30,2 90,2 118,52 90,102 30,102 2,52" fill="url(#hex-red)" stroke="#450a0a" stroke-width="3" />
-            <polygon points="22,-8 44,-8 98,112 76,112" fill="#09090b" clip-path="url(#hex-clip)" />
-            <polygon points="32,7 88,7 113,52 88,97 32,97 7,52" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
-            <g filter="drop-shadow(0 2px 3px rgba(0,0,0,0.85))">
-              <path d="M53 28H35L26 37V50L35 56H48V64H28V74H50L58 66V52L49 46H36V38H53V28Z" fill="url(#sh-metal)" stroke="#09090b" stroke-width="2" stroke-linejoin="round" />
-              <path d="M62 28H72V47H84V28H94V74H84V57H72V74H62V28Z" fill="url(#sh-metal)" stroke="#09090b" stroke-width="2" stroke-linejoin="round" />
-              <line x1="56" y1="52" x2="64" y2="52" stroke="#f87171" stroke-width="2" stroke-linecap="round" />
-            </g>
-          </svg>
-
-          <div>
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-red-500 uppercase">
-                Toni &amp; Jim
-              </h1>
-              <span id="shift-status-pill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-950/80 border border-red-700/70 text-red-300">
-                Loading...
-              </span>
-            </div>
-            <p id="date-subtitle" class="text-xs text-zinc-400 mt-0.5">Apartment Care &amp; Daily Routine Tracker</p>
-          </div>
-        </div>
-
-        <!-- Live Clock & Cloud Sync Status -->
-        <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1 shrink-0">
-          <div id="live-clock" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-red-400 leading-none">
-            --:--:-- --
-          </div>
-          <span id="cloud-sync-status" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-zinc-900 border-zinc-700 text-zinc-400">
-            Local Mode
-          </span>
+<body>
+  <div class="perimeter-frame">
+    <!-- HEADER -->
+    <header class="hub-header">
+      <div class="hub-title-group">
+        <div>
+          <h1 class="hub-title">Shift Hub</h1>
+          <div class="hub-subtitle" id="today-subtitle">Loading schedule...</div>
         </div>
       </div>
 
-      <!-- Shift Toggle & Action Controls Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-zinc-800/80">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-shift-mwf" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-red-600 text-white shadow shadow-red-900/50">
-            M/W/F (Meals &amp; Dishes)
-          </button>
-          <button id="btn-shift-tue" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-800 text-zinc-300 hover:bg-zinc-700">
-            Tue (Laundry Day)
-          </button>
-          <button id="btn-shift-thu" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-800 text-zinc-300 hover:bg-zinc-700">
-            Thu (Rotating)
-          </button>
-          <button id="btn-shift-sat" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-800 text-zinc-300 hover:bg-zinc-700">
-            Sat (Make-up)
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <a href="#comms-center-section" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-900 text-red-200 border border-red-600/80 transition">
-            Comms Center
-          </a>
-          <button id="btn-open-add" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition">
-            + Add Block
-          </button>
-          <button id="btn-toggle-sound" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
-            🔊 Sound: ON
-          </button>
-          <button id="btn-test-alert" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-900 text-red-300 border border-red-800 transition">
-            Test 2-Min Warning
-          </button>
-          <button id="btn-copy-sheets" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
-            Copy Sheets
-          </button>
-          <button id="btn-download-csv" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
-            Export CSV
-          </button>
-          <button id="btn-reset" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 transition">
-            Reset Shift
-          </button>
-        </div>
+      <div class="header-controls">
+        <button class="btn alarm-toggle active" id="global-alarm-btn" onclick="toggleGlobalAlarm()">
+          Global Alarm: ON
+        </button>
+        <button class="btn" onclick="triggerTwoMinuteWarning()">
+          Test 2-Min Warning
+        </button>
+        <button class="btn" id="desktop-toggle-btn" onclick="toggleDesktopMode()">
+          Show Desktop Site
+        </button>
+        <button class="btn btn-red" onclick="syncNow()">
+          Sync Sheet
+        </button>
       </div>
     </header>
 
-    <!-- Main App Content (Two-Column Layout on Desktop) -->
-    <main class="p-4 sm:p-6 relative z-20">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- ENCASED PARALLEL COLOR-CODED TICKERS -->
+    <div class="ticker-stack" aria-label="Live parallel schedule tickers">
+      <div class="ticker-row tony">
+        <span class="ticker-label tony">Toni's Daily Tasks</span>
+        <div class="ticker-track">
+          <div class="ticker-content" id="tony-ticker-text">
+            Loading Toni's daily tasks...
+          </div>
+        </div>
+      </div>
+      <div class="ticker-row user">
+        <span class="ticker-label user">My Schedule</span>
+        <div class="ticker-track">
+          <div class="ticker-content" id="user-ticker-text">
+            07:00 AM Study (MIT 7.01SC Biology / COTMR) • Tai Chi (The Great Courses Plus) • Yoga • No floor-mopping during Tai Chi/Yoga blocks
+          </div>
+        </div>
+      </div>
+    </div>
 
-        <!-- LEFT COLUMN: Ticker, Active Task, Daily Schedule, Weekly At-a-Glance, Rotation -->
-        <div class="lg:col-span-7 space-y-6">
+    <!-- 2 MINUTE WARNING BANNER -->
+    <div id="warning-banner">
+      2 MINUTE WARNING — Transition approaching. Wrap up current block.
+    </div>
 
-          <!-- Toni's Daily Tasks Ticker -->
-          <section data-card-frame>
-            <div class="p-4 sm:p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-3">
-                  <div data-hex-badge="TICKER"></div>
-                  <div>
-                    <h2 class="text-sm sm:text-base font-extrabold text-red-400 uppercase tracking-wide">
-                      Toni's Daily Tasks
-                    </h2>
-                    <p id="overall-progress-label" class="text-[11px] font-bold text-zinc-300">Shift Progress: 0% complete</p>
-                  </div>
-                </div>
-                <span id="overall-time-stats" class="text-xs text-zinc-400 tabular-nums">-- elapsed · -- remaining</span>
-              </div>
-
-              <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
-                <div id="overall-progress-bar" class="h-full bg-red-600 progress-bar-fill" style="width: 0%;"></div>
-              </div>
-
-              <div class="pt-1">
-                <div class="flex justify-between text-[10px] text-zinc-500 font-semibold mb-1 tabular-nums">
-                  <span id="timeline-start-label">10:30 AM</span>
-                  <span>Visual Shift Timeline</span>
-                  <span id="timeline-end-label">2:30 PM</span>
-                </div>
-                <div id="timeline-bar" class="relative w-full h-5 bg-zinc-950 rounded-lg overflow-hidden border border-zinc-800 flex">
-                  <div id="timeline-needle" class="hidden absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_8px_#fff] z-20"></div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Active Task Live Countdown Card -->
-          <section data-card-frame>
-            <div id="active-task-card" class="p-4 sm:p-5 transition-all border-2 border-transparent">
-              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                <div class="flex items-start gap-3">
-                  <div data-hex-badge="ACTIVE" class="mt-0.5"></div>
-                  <div>
-                    <div id="active-task-badge" class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                      CURRENT SESSION
-                    </div>
-                    <h2 id="active-task-title" class="text-xl sm:text-2xl font-extrabold mt-1 text-zinc-100">
-                      No active shift right now
-                    </h2>
-                    <p id="active-task-notes" class="text-xs sm:text-sm text-zinc-400 mt-1">
-                      Use the schedule below to track, edit, or test the 2-minute warning.
-                    </p>
-                  </div>
-                </div>
-                <div class="sm:text-right shrink-0">
-                  <div id="active-task-timer" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-zinc-200">
-                    --:--
-                  </div>
-                  <div id="active-task-percent" class="text-xs font-semibold text-zinc-400 mt-0.5">0% complete</div>
-                </div>
-              </div>
-
-              <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800 mt-4">
-                <div id="active-task-bar" class="h-full bg-zinc-600 progress-bar-fill" style="width: 0%;"></div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
-                <div id="next-up-label" class="text-xs text-zinc-400">NEXT UP: --</div>
-                <div class="flex items-center gap-2">
-                  <button id="btn-mute-alarm" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-bold bg-red-900/90 hover:bg-red-800 border border-red-500 text-red-100 transition">
-                    🔇 Silence Alarm
-                  </button>
-                  <button id="btn-complete-active" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
-                    ✓ Mark Active Task Done
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Schedule Header & List -->
-          <section data-card-frame>
-            <div class="p-4 sm:p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <div data-hex-badge="SCHEDULE"></div>
-                  <div>
-                    <span id="schedule-heading-label" class="text-sm sm:text-base font-bold uppercase tracking-wide text-zinc-200">Shift Schedule — M/W/F</span>
-                    <p id="schedule-subheading-label" class="text-[11px] text-zinc-400 font-normal">Single primary chore: Prepare Meals &amp; Wash Dishes</p>
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
-                  <span class="flex items-center gap-1 text-blue-400"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Meeting</span>
-                  <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Chore</span>
-                  <span class="flex items-center gap-1 text-yellow-400"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Break</span>
-                  <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> 2-Min Warning</span>
-                </div>
-              </div>
-              <div id="schedule-list" class="space-y-3"></div>
-            </div>
-          </section>
-
-          <!-- Weekly Schedule At-a-Glance -->
-          <section data-card-frame>
-            <div class="p-4 sm:p-5 space-y-3">
-              <div class="flex items-center gap-3">
-                <div data-hex-badge="WEEK"></div>
-                <div>
-                  <h2 class="text-base sm:text-lg font-extrabold text-zinc-100 uppercase tracking-wide">
-                    Weekly Schedule At-a-Glance
-                  </h2>
-                  <p class="text-xs text-zinc-400">Click any day to jump straight to that shift</p>
-                </div>
-              </div>
-              <div id="weekly-overview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-            </div>
-          </section>
-
-          <!-- Thursday Rotating System Heads-Up Card -->
-          <section data-card-frame>
-            <div class="p-4 sm:p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-3">
-                  <div data-hex-badge="ROTATION"></div>
-                  <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-amber-400 uppercase tracking-wide">
-                      Thursday Rotation
-                    </h2>
-                    <p id="thu-upcoming-subtitle" class="text-xs text-zinc-400 mt-0.5">Auto-calculated heads-up for the upcoming Thursday</p>
-                  </div>
-                </div>
-                <span id="thu-upcoming-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-950/90 border border-amber-600 text-amber-200">
-                  Calculating...
-                </span>
-              </div>
-              <div id="thu-rotation-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-            </div>
-          </section>
+    <!-- MAIN BODY -->
+    <main class="hub-body">
+      <!-- DAY / SCHEDULE CONTROL -->
+      <section class="card">
+        <div class="section-header">
+          <div class="hex-title">
+            <span class="hex-badge">Schedule</span>
+            <h2>Today's Rules</h2>
+          </div>
+          <span class="day-pill" id="day-status-pill">Weekday</span>
         </div>
 
-        <!-- RIGHT COLUMN: Comms Center, Pending Core Chores w/ Undo, Food Inventory -->
-        <div class="lg:col-span-5 space-y-6">
+        <div class="inline-row">
+          <select id="day-select" onchange="changeDay(this.value)">
+            <option value="Monday">Monday (Meals &amp; Dishes Locked)</option>
+            <option value="Tuesday">Tuesday (Laundry Only)</option>
+            <option value="Wednesday">Wednesday (Meals &amp; Dishes Locked)</option>
+            <option value="Thursday">Thursday (Counters + Sweep/Mop)</option>
+            <option value="Friday">Friday (Meals &amp; Dishes Locked)</option>
+            <option value="Saturday">Saturday (Make-Up Day — New Hope)</option>
+            <option value="Sunday">Sunday (Closed)</option>
+          </select>
+        </div>
 
-          <!-- Communications Center -->
-          <section id="comms-center-section" data-card-frame>
-            <div class="p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-3">
-                  <div data-hex-badge="COMMS"></div>
-                  <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-red-500 uppercase tracking-wide flex items-center gap-2">
-                      <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-                      Communications Center
-                    </h2>
-                    <p class="text-[11px] text-zinc-400">Feedback, timing tweaks &amp; bug reports</p>
-                  </div>
-                </div>
-                <span id="beta-open-count" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-950/80 border border-red-700/70 text-red-300">
-                  0 Open
-                </span>
-              </div>
+        <div id="day-rule-summary" style="font-size:0.84rem; color:#d4d4dc;"></div>
 
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button id="btn-beta-view-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-600 text-white transition">All Notes</button>
-                <button id="btn-beta-view-changelog" class="px-2.5
+        <ul class="task-list" id="daily-task-list"></ul>
+      </section>
+
+      <!-- CORE CHORES & 1-FOR-1 SWAP -->
+      <section class="card">
+        <div class="section-header">
+          <div class="hex-title">
+            <span class="hex-badge">Chores</span>
+            <h2>1-For-1 Swap Board</h2>
+          </div>
+          <span class="day-pill">Light / Heavy</span>
+        </div>
+
+        <div style="font-size:0.8rem; color:var(--muted);">
+          Locked items (Mon/Wed/Fri meals &amp; dishes) cannot be swapped. Thursday counters/surfaces &amp; sweeping/mopping count as <strong>one grouped swap item</strong> (sweep/mop after surfaces).
+        </div>
+
+        <ul class="task-list" id="core-chore-list"></ul>
+
+        <div class="inline-row">
+          <input type="text" id="new-task-input" placeholder="Add daily task or swap note..." />
+          <select id="new-task-tier" style="max-width:120px;">
+            <option value="light">Light-Duty</option>
+            <option value="heavy">Heavy-Duty</option>
+          </select>
+          <button class="btn btn-red" style="max-width:90px;" onclick="addCustomTask()">Add</button>
+        </div>
+      </section>
+
+      <!-- SUPPLIES REQUEST -->
+      <section class="card">
+        <div class="section-header">
+          <div class="hex-title">
+            <span class="hex-badge">Supplies</span>
+            <h2>Supplies Request</h2>
+          </div>
+          <span class="day-pill">Inventory</span>
+        </div>
+
+        <div class="supplies-grid" id="supplies-grid"></div>
+
+        <div class="inline-row">
+          <input type="text" id="custom-supply-input" placeholder="Add another supply item..." />
+          <button class="btn" style="max-width:90px;" onclick="addSupplyItem()">Add</button>
+        </div>
+      </section>
+
+      <!-- COMMUNICATIONS CENTER / FREE DAY LOG -->
+      <section class="card">
+        <div class="section-header">
+          <div class="hex-title">
+            <span class="hex-badge">Comms</span>
+            <h2>Free Day &amp; Log</h2>
+          </div>
+          <span class="day-pill">On-Site Only</span>
+        </div>
+
+        <div style="font-size:0.8rem; color:var(--muted);">
+          Weekly Free Day is logged here on-site (not by calling in). Sunday is closed for both New Hope agency and third-party hour-logging vendor.
+        </div>
+
+        <div class="inline-row">
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem;">
+            <input type="checkbox" id="free-day-checkbox" onchange="saveLocalAndSync()" />
+            Log Weekly Free Day (On-Site)
+          </label>
+        </div>
+
+        <textarea id="comms-note" rows="3" placeholder="Shift notes, make-up day notes, or handoff messages..." oninput="debouncedSave()"></textarea>
+      </section>
+    </main>
+
+    <footer class="footer-bar">
+      <div>Mission Control Sync • Single-file Netlify Drop ready</div>
+      <div class="sync-status warn" id="sync-status">Local mode (set SYNC_URL for Google Sheet sync)</div>
+    </footer>
+  </div>
+
+  <script>
+    // Replace with your deployed Google Apps Script Web App /exec URL
+    const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
+
+    const DEFAULT_STATE = {
+      selectedDay: getCurrentWeekdayName(),
+      globalAlarmOn: true,
+      desktopMode: false,
+      freeDayLogged: false,
+      commsNote: "",
+      userTicker: "07:00 AM Study (MIT 7.01SC Biology / COTMR) • Tai Chi (The Great Courses Plus) • Yoga • No floor-mopping during Tai Chi/Yoga blocks",
+      tasksByDay: {
+        Monday: [
+          { id: "mon-1", text: "Meals & Dishes (load/unload dishwasher & put dishes away in cabinets)", tier: "lock", done: false },
+          { id: "mon-2", text: "Check trash & kitchen reset", tier: "light", done: false }
+        ],
+        Tuesday: [
+          { id: "tue-1", text: "Laundry only", tier: "heavy", done: false }
+        ],
+        Wednesday: [
+          { id: "wed-1", text: "Meals & Dishes (load/unload dishwasher & put dishes away in cabinets)", tier: "lock", done: false },
+          { id: "wed-2", text: "Quick surface wipe", tier: "light", done: false }
+        ],
+        Thursday: [
+          { id: "thu-1", text: "Counters/surfaces + Sweeping/mopping (grouped 1 swap item; sweep/mop AFTER surfaces)", tier: "swap", done: false }
+        ],
+        Friday: [
+          { id: "fri-1", text: "Meals & Dishes (load/unload dishwasher & put dishes away in cabinets)", tier: "lock", done: false },
+          { id: "fri-2", text: "Trash out & weekly reset", tier: "light", done: false }
+        ],
+        Saturday: [
+          { id: "sat-1", text: "Make-up day tasks (per New Hope agency stipulation)", tier: "swap", done: false }
+        ],
+        Sunday: [
+          { id: "sun-1", text: "CLOSED — New Hope agency & third-party hour-logging vendor closed", tier: "lock", done: false }
+        ]
+      },
+      coreChores: [
+        { id: "c-1", text: "Light-Duty: Wipe bathroom mirror & sink", tier: "light", done: false },
+        { id: "c-2", text: "Light-Duty: Restock paper towels & wipes", tier: "light", done: false },
+        { id: "c-3", text: "Heavy-Duty: Deep clean kitchen appliances", tier: "heavy", done: false },
+        { id: "c-4", text: "Heavy-Duty: Bathroom floor scrub", tier: "heavy", done: false }
+      ],
+      supplies: [
+        { id: "s-1", name: "Dishwasher pods", needed: false },
+        { id: "s-2", name: "Latex gloves", needed: false },
+        { id: "s-3", name: "Bleach", needed: false },
+        { id: "s-4", name: "Scouring pads", needed: false },
+        { id: "s-5", name: "Disinfecting wipes", needed: false }
+      ]
+    };
+
+    const DAY_SUMMARIES = {
+      Monday: "Meals & dishes (including loading/unloading dishwasher and putting dishes away in cabinets) are LOCKED.",
+      Tuesday: "Laundry only.",
+      Wednesday: "Meals & dishes (including loading/unloading dishwasher and putting dishes away in cabinets) are LOCKED.",
+      Thursday: "Counters/surfaces and sweeping/mopping are grouped as ONE swap item. Sweeping/mopping happens AFTER surfaces.",
+      Friday: "Meals & dishes (including loading/unloading dishwasher and putting dishes away in cabinets) are LOCKED.",
+      Saturday: "Make-up day per New Hope agency stipulation.",
+      Sunday: "CLOSED — New Hope agency and third-party hour-logging vendor are closed."
+    };
+
+    let state = loadLocalState();
+    let saveTimer = null;
+
+    function getCurrentWeekdayName() {
+      return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()];
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem("shift_hub_state_v1");
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function persistLocal() {
+      localStorage.setItem("shift_hub_state_v1", JSON.stringify(state));
+    }
+
+    function debouncedSave() {
+      state.commsNote = document.getElementById("comms-note").value;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveLocalAndSync(), 600);
+    }
+
+    function saveLocalAndSync() {
+      state.freeDayLogged = document.getElementById("free-day-checkbox").checked;
+      state.commsNote = document.getElementById("comms-note").value;
+      persistLocal();
+      saveState();
+    }
+
+    async function saveState() {
+      const statusEl = document.getElementById("sync-status");
+      if (!SYNC_URL || SYNC_URL.includes("YOUR_APPS_SCRIPT_EXEC_URL_HERE")) {
+        statusEl.textContent = "Saved locally (set SYNC_URL for Google Sheet sync)";
+        statusEl.className = "sync-status warn";
+        return;
+      }
+      try {
+        statusEl.textContent = "Syncing to Google Sheet...";
+        await fetch(SYNC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        statusEl.textContent = "Synced to Mission Control Sheet at " + new Date().toLocaleTimeString();
+        statusEl.className = "sync-status ok";
+      } catch (err) {
+        statusEl.textContent = "Sync error — saved locally";
+        statusEl.className = "sync-status err";
+      }
+    }
+
+    async function pullRemoteState() {
+      const statusEl = document.getElementById("sync-status");
+      if (!SYNC_URL || SYNC_URL.includes("YOUR_APPS_SCRIPT_EXEC_URL_HERE")) return;
+      try {
+        const res = await fetch(SYNC_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        if (remote && typeof remote === "object") {
+          state = { ...state, ...remote };
+          persistLocal();
+          render();
+          statusEl.textContent = "Pulled latest from Mission Control Sheet";
+          statusEl.className = "sync-status ok";
+        }
+      } catch {
+        statusEl.textContent = "Offline / Local fallback active";
+        statusEl.className = "sync-status warn";
+      }
+    }
+
+    function syncNow() {
+      saveState();
+      pullRemoteState();
+    }
+
+    function changeDay(day) {
+      state.selectedDay = day;
+      render();
+      saveLocalAndSync();
+    }
+
+    function toggleGlobalAlarm() {
+      state.globalAlarmOn = !state.globalAlarmOn;
+      renderAlarmButton();
+      saveLocalAndSync();
+    }
+
+    function renderAlarmButton() {
+      const btn = document.getElementById("global-alarm-btn");
+      btn.textContent = state.globalAlarmOn ? "Global Alarm: ON" : "Global Alarm: OFF";
+      btn.className = "btn alarm-toggle " + (state.globalAlarmOn ? "active" : "muted");
+    }
+
+    function triggerTwoMinuteWarning() {
+      const banner = document.getElementById("warning-banner");
+      banner.classList.add("visible");
+      if (state.globalAlarmOn && "AudioContext" in window) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = 660;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } catch {}
+      }
+      setTimeout(() => banner.classList.remove("visible"), 8000);
+    }
+
+    function toggleDesktopMode() {
+      state.desktopMode = !state.desktopMode;
+      const vp = document.getElementById("viewport-meta");
+      const btn = document.getElementById("desktop-toggle-btn");
+      if (state.desktopMode) {
+        vp.setAttribute("content", "width=1200");
+        btn.textContent = "Mobile View";
+      } else {
+        vp.setAttribute("content", "width=device-width, initial-scale=1.0");
+        btn.textContent = "Show Desktop Site";
+      }
+      persistLocal();
+    }
+
+    function toggleTask(scope, id) {
+      const list = scope === "day" ? state.tasksByDay[state.selectedDay] : state.coreChores;
+      const item = list.find(t => t.id === id);
+      if (item) {
+        item.done = !item.done;
+        render();
+        saveLocalAndSync();
+      }
+    }
+
+    function addCustomTask() {
+      const input = document.getElementById("new-task-input");
+      const tier = document.getElementById("new-task-tier").value;
+      const text = input.value.trim();
+      if (!text) return;
+      state.tasksByDay[state.selectedDay].push({
+        id: "t-" + Date.now(),
+        text,
+        tier,
+        done: false
+      });
+      input.value = "";
+      render();
+      saveLocalAndSync();
+    }
+
+    function toggleSupply(id) {
+      const item = state.supplies.find(s => s.id === id);
+      if (item) {
+        item.needed = !item.needed;
+        render();
+        saveLocalAndSync();
+      }
+    }
+
+    function addSupplyItem() {
+      const input = document.getElementById("custom-supply-input");
+      const name = input.value.trim();
+      if (!name) return;
+      state.supplies.push({ id: "s-" + Date.now(), name, needed: true });
+      input.value = "";
+      render();
+      saveLocalAndSync();
+    }
+
+    function tagHtml(tier) {
+      if (tier === "lock") return `<span class="tag tag-lock">Locked</span>`;
+      if (tier === "heavy") return `<span class="tag tag-heavy">Heavy</span>`;
+      if (tier === "swap") return `<span class="tag tag-swap">1-Swap</span>`;
+      return `<span class="tag tag-light">Light</span>`;
+    }
+
+    function render() {
+      const day = state.selectedDay;
+      document.getElementById("day-select").value = day;
+      document.getElementById("today-subtitle").textContent = `${day} • Shift Hub Active`;
+      document.getElementById("day-rule-summary").textContent = DAY_SUMMARIES[day] || "";
+
+      const pill = document.getElementById("day-status-pill");
+      if (day === "Monday" || day === "Wednesday" || day === "Friday" || day === "Sunday") {
+        pill.textContent = day === "Sunday" ? "Closed" : "Meals Locked";
+        pill.className = "day-pill locked";
+      } else {
+        pill.textContent = day === "Saturday" ? "Make-Up Day" : "Flexible";
+        pill.className = "day-pill";
+      }
+
+      // Daily tasks
+      const dailyList = document.getElementById("daily-task-list");
+      const tasks = state.tasksByDay[day] || [];
+      dailyList.innerHTML = tasks.map(t => `
+        <li class="task-item ${t.done ? "done" : ""}">
+          <div class="task-left">
+            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('day','${t.id}')" />
+            <span>${t.text}</span>
+          </div>
+          ${tagHtml(t.tier)}
+        </li>
+      `).join("");
+
+      // Toni's Ticker text
+      const activeTasks = tasks.filter(t => !t.done).map(t => t.text);
+      document.getElementById("tony-ticker-text").textContent =
+        activeTasks.length
+          ? `${day.toUpperCase()}: ` + activeTasks.join("  •  ")
+          : `${day.toUpperCase()}: All listed tasks checked off.`;
+
+      document.getElementById("user-ticker-text").textContent = state.userTicker;
+
+      // Core chores
+      const coreList = document.getElementById("core-chore-list");
+      coreList.innerHTML = state.coreChores.map(c => `
+        <li class="task-item ${c.done ? "done" : ""}">
+          <div class="task-left">
+            <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleTask('core','${c.id}')" />
+            <span>${c.text}</span>
+          </div>
+          ${tagHtml(c.tier)}
+        </li>
+      `).join("");
+
+      // Supplies
+      const suppliesGrid = document.getElementById("supplies-grid");
+      suppliesGrid.innerHTML = state.supplies.map(s => `
+        <label class="supply-item">
+          <input type="checkbox" ${s.needed ? "checked" : ""} onchange="toggleSupply('${s.id}')" />
+          <span>${s.name}</span>
+        </label>
+      `).join("");
+
+      // Comms
+      document.getElementById("free-day-checkbox").checked = !!state.freeDayLogged;
+      document.getElementById("comms-note").value = state.commsNote || "";
+
+      renderAlarmButton();
+    }
+
+    render();
+    pullRemoteState();
+  </script>
+</body>
+</html>
