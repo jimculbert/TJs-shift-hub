@@ -41,6 +41,7 @@
       background: var(--panel);
       box-shadow: 0 0 24px rgba(217, 30, 42, 0.16);
       overflow: hidden;
+      transition: max-width 0.2s ease;
     }
 
     /* Top Header */
@@ -417,7 +418,7 @@
           Test 2-Min Warning
         </button>
         <button class="btn" id="desktop-toggle-btn" onclick="toggleDesktopMode()">
-          Show Desktop Site
+          Switch to Mobile View
         </button>
         <button class="btn btn-red" onclick="syncNow()">
           Sync Sheet
@@ -549,19 +550,18 @@
     </main>
 
     <footer class="footer-bar">
-      <div>Mission Control Sync • Single-file Netlify Drop ready</div>
-      <div class="sync-status warn" id="sync-status">Local mode (set SYNC_URL for Google Sheet sync)</div>
+      <div>Mission Control Sync • GitHub Pages ready</div>
+      <div class="sync-status ok" id="sync-status">Connecting to Mission Control Sheet...</div>
     </footer>
   </div>
 
   <script>
-    // Replace with your deployed Google Apps Script Web App /exec URL
     const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
 
     const DEFAULT_STATE = {
       selectedDay: getCurrentWeekdayName(),
       globalAlarmOn: true,
-      desktopMode: false,
+      desktopMode: true,
       freeDayLogged: false,
       commsNote: "",
       userTicker: "07:00 AM Study (MIT 7.01SC Biology / COTMR) • Tai Chi (The Great Courses Plus) • Yoga • No floor-mopping during Tai Chi/Yoga blocks",
@@ -736,17 +736,25 @@
       setTimeout(() => banner.classList.remove("visible"), 8000);
     }
 
-    function toggleDesktopMode() {
-      state.desktopMode = !state.desktopMode;
+    function applyViewportMode() {
       const vp = document.getElementById("viewport-meta");
+      const frame = document.querySelector(".perimeter-frame");
       const btn = document.getElementById("desktop-toggle-btn");
+
       if (state.desktopMode) {
         vp.setAttribute("content", "width=1200");
-        btn.textContent = "Mobile View";
+        frame.style.maxWidth = "1180px";
+        btn.textContent = "Switch to Mobile View";
       } else {
         vp.setAttribute("content", "width=device-width, initial-scale=1.0");
+        frame.style.maxWidth = "410px";
         btn.textContent = "Show Desktop Site";
       }
+    }
+
+    function toggleDesktopMode() {
+      state.desktopMode = !state.desktopMode;
+      applyViewportMode();
       persistLocal();
     }
 
@@ -865,6 +873,7 @@
       document.getElementById("comms-note").value = state.commsNote || "";
 
       renderAlarmButton();
+      applyViewportMode();
     }
 
     render();
