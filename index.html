@@ -64,6 +64,49 @@
       border-color: var(--gold);
     }
 
+    /* Santa Hats (shown only during Christmas theme) */
+    .santa-hat {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+      z-index: 10;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+    }
+
+    body.xmas-theme .santa-hat {
+      display: block;
+    }
+
+    .main-hex-holder {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+      margin-top: 8px;
+    }
+
+    .main-hex-holder .santa-hat {
+      width: 54px;
+      height: 44px;
+      top: -22px;
+      left: 6px;
+      transform: rotate(-16deg);
+    }
+
+    .hex-badge-holder {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+
+    .hex-badge-holder .santa-hat {
+      width: 44px;
+      height: 36px;
+      top: -19px;
+      left: 4px;
+      transform: rotate(-16deg);
+    }
+
     /* Snowfall Overlay (non-blocking) */
     #snow-canvas {
       position: fixed;
@@ -114,7 +157,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 16px;
+      padding: 18px 16px 14px;
       background: #0f0f12;
       border-bottom: 2px solid var(--border);
     }
@@ -386,7 +429,7 @@
       gap: 10px;
       border-bottom: 2px solid #2e2e38;
       padding-bottom: 10px;
-      margin-top: 2px;
+      margin-top: 6px;
     }
 
     .hex-title {
@@ -633,13 +676,20 @@
     <!-- HEADER -->
     <header class="hub-header">
       <div class="hub-brand">
-        <div class="main-hex-wrap" aria-hidden="true">
-          <div class="main-hex"><span>SH</span></div>
+        <div class="main-hex-holder">
+          <svg class="santa-hat" viewBox="0 0 64 52" aria-hidden="true">
+            <path d="M10 36 C14 14, 34 6, 52 16 C44 18, 40 24, 42 36 Z" fill="#c41e3a" stroke="#6e0e1e" stroke-width="2" />
+            <circle cx="53" cy="18" r="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+            <rect x="6" y="33" width="38" height="10" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+          </svg>
+          <div class="main-hex-wrap" aria-hidden="true">
+            <div class="main-hex"><span>SH</span></div>
+          </div>
         </div>
         <div>
           <h1 class="hub-title">Shift Hub</h1>
           <div class="hub-subtitle" id="today-subtitle">Loading schedule...</div>
-          <div class="xmas-pill" id="xmas-countdown">🎄 Christmas Theme Active</div>
+          <div class="xmas-pill" id="xmas-countdown">Christmas Theme Active</div>
         </div>
       </div>
 
@@ -695,7 +745,14 @@
       <section class="card">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge"><span>Schedule</span></span></span>
+            <span class="hex-badge-holder">
+              <svg class="santa-hat" viewBox="0 0 64 52" aria-hidden="true">
+                <path d="M10 36 C14 14, 34 6, 52 16 C44 18, 40 24, 42 36 Z" fill="#c41e3a" stroke="#6e0e1e" stroke-width="2" />
+                <circle cx="53" cy="18" r="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                <rect x="6" y="33" width="38" height="10" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+              </svg>
+              <span class="hex-badge-wrap"><span class="hex-badge"><span>Schedule</span></span></span>
+            </span>
             <h2>Today's Rules</h2>
           </div>
           <span class="day-pill" id="day-status-pill">Weekday</span>
@@ -728,7 +785,14 @@
       <section class="card">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge"><span>Chores</span></span></span>
+            <span class="hex-badge-holder">
+              <svg class="santa-hat" viewBox="0 0 64 52" aria-hidden="true">
+                <path d="M10 36 C14 14, 34 6, 52 16 C44 18, 40 24, 42 36 Z" fill="#c41e3a" stroke="#6e0e1e" stroke-width="2" />
+                <circle cx="53" cy="18" r="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                <rect x="6" y="33" width="38" height="10" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+              </svg>
+              <span class="hex-badge-wrap"><span class="hex-badge"><span>Chores</span></span></span>
+            </span>
             <h2>1-For-1 Swap Board</h2>
           </div>
           <span class="day-pill">Light / Heavy</span>
@@ -754,636 +818,11 @@
       <section class="card">
         <div class="section-header">
           <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge"><span>Kitchen</span></span></span>
-            <h2>Food Inventory &amp; Meals</h2>
-          </div>
-          <span class="day-pill">1st / 3rd Thu</span>
-        </div>
-
-        <textarea id="meal-plan-note" rows="3" placeholder="Meal plan ideas (Mon/Wed/Fri) & leftover reminders..." oninput="debouncedSave()"></textarea>
-        <textarea id="food-inventory-note" rows="3" placeholder="Fridge/pantry inventory notes for monthly grocery order..." oninput="debouncedSave()"></textarea>
-      </section>
-
-      <!-- 4. SUPPLIES REQUEST -->
-      <section class="card">
-        <div class="section-header">
-          <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge"><span>Supplies</span></span></span>
-            <h2>Supplies Request</h2>
-          </div>
-          <span class="day-pill">Inventory</span>
-        </div>
-
-        <div class="supplies-grid" id="supplies-grid"></div>
-
-        <div class="inline-row">
-          <input type="text" id="custom-supply-input" placeholder="Add another supply item..." />
-          <button class="btn" style="max-width:85px;" onclick="addSupplyItem()">Add</button>
-        </div>
-      </section>
-
-      <!-- 5. WEEKLY SCHEDULE OVERVIEW -->
-      <section class="card full-width">
-        <div class="section-header">
-          <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge"><span>Overview</span></span></span>
-            <h2>Weekly Schedule Overview</h2>
-          </div>
-          <span class="day-pill">Click a day to open</span>
-        </div>
-
-        <div class="week-grid" id="week-overview-grid"></div>
-      </section>
-
-      <!-- 6. COMMUNICATIONS CENTER (FREE DAY + BETA FEEDBACK / BUGS) -->
-      <section class="card full-width">
-        <div class="section-header">
-          <div class="hex-title">
-            <span class="hex-badge-wrap"><span class="hex-badge"><span>Comms</span></span></span>
-            <h2>Communications Center &amp; Beta Feedback</h2>
-          </div>
-          <span class="day-pill">On-Site Only</span>
-        </div>
-
-        <div class="inline-row" style="justify-content:space-between;">
-          <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem;">
-            <input type="checkbox" id="free-day-checkbox" onchange="saveLocalAndSync()" />
-            Log Weekly Free Day (On-Site — not by calling in)
-          </label>
-          <span style="font-size:0.78rem; color:var(--muted);">Sunday closed for New Hope &amp; third-party hour-logging vendor</span>
-        </div>
-
-        <textarea id="comms-note" rows="2" placeholder="Shift handoff notes or make-up day messages..." oninput="debouncedSave()"></textarea>
-
-        <div style="border-top:1px solid #2e2e38; padding-top:10px;">
-          <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">
-            Suggested Updates, Changes &amp; Bug Fixes (Jim &amp; Toni)
-          </div>
-          <div class="inline-row" style="margin-bottom:8px;">
-            <select id="feedback-author" style="max-width:110px;">
-              <option value="Jim">Jim</option>
-              <option value="Toni">Toni</option>
-            </select>
-            <select id="feedback-type" style="max-width:140px;">
-              <option value="Bug Fix">Bug Fix</option>
-              <option value="Update / Change">Update / Change</option>
-              <option value="Idea">Idea</option>
-            </select>
-            <input type="text" id="feedback-input" placeholder="Describe bug, requested change, or suggestion..." />
-            <button class="btn btn-red" style="max-width:95px;" onclick="addFeedback()">Log Item</button>
-          </div>
-          <ul class="feedback-log" id="feedback-log"></ul>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer-bar">
-      <div>Mission Control Sync • GitHub Pages ready</div>
-      <div class="sync-status ok" id="sync-status">Connecting to Mission Control Sheet...</div>
-    </footer>
-  </div>
-
-  <script>
-    const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
-
-    // 24-Hour Christmas Theme Window: Dec 25, 2026 3:28 AM CST -> Dec 26, 2026 3:28 AM CST
-    const XMAS_START_MS = new Date("2026-12-25T03:28:00-06:00").getTime();
-    const XMAS_END_MS = new Date("2026-12-26T03:28:00-06:00").getTime();
-
-    const CLEANING_QUOTES = [
-      "A clear space is a clear mind—one wipe-down at a time.",
-      "You don't have to clean the whole castle today, just keep the kitchen standing.",
-      "Discipline beats dust every single day of the week.",
-      "Future You will be very grateful Present You put the dishes away.",
-      "Outer order fuels inner calm.",
-      "Small daily resets beat giant weekend marathons.",
-      "Sweeping the floor is easier than sweeping it under the rug.",
-      "Momentum starts with one square foot of clean counter.",
-      "Progress over perfection—clean enough to live in and work in.",
-      "An ounce of wipe-down saves a pound of scrubbing.",
-      "Good habits are like spotless floors: you notice immediately when they're maintained.",
-      "One load of laundry, one dish, one win.",
-      "A tidy command center makes the whole mission run smoother.",
-      "Do the surfaces first, then the floors—gravity always wins.",
-      "Consistency turns chores into background music."
-    ];
-
-    const THURSDAY_ROTATION = {
-      "1": "1st Thu: Fridge cleanout, food inventory & kitchen organization for monthly grocery order",
-      "2": "2nd Thu: Counters/surfaces + sweeping/mopping (grouped 1 swap item; sweep/mop AFTER surfaces)",
-      "3": "3rd Thu: Fridge cleanout, covering open leftovers & wipe-down",
-      "4": "4th Thu: Bathroom deep clean",
-      "5": "5th Thu: Free Day"
-    };
-
-    const DEFAULT_STATE = {
-      selectedDay: getCurrentWeekdayName(),
-      thursdayWeek: String(getCurrentThursdayOccurrence()),
-      globalAlarmOn: true,
-      desktopMode: true,
-      freeDayLogged: false,
-      commsNote: "",
-      mealPlanNote: "",
-      foodInventoryNote: "",
-      userTicker: "07:00 AM Study (MIT 7.01SC Biology / COTMR) • Tai Chi (The Great Courses Plus) • Yoga • No floor-mopping during Tai Chi/Yoga blocks",
-      tasksByDay: {
-        Monday: [
-          { id: "mon-1", text: "Meals & Dishes (load/unload dishwasher & put dishes away in cabinets)", tier: "lock", done: false },
-          { id: "mon-2", text: "Check trash & kitchen reset", tier: "light", done: false }
-        ],
-        Tuesday: [
-          { id: "tue-1", text: "Laundry only", tier: "heavy", done: false }
-        ],
-        Wednesday: [
-          { id: "wed-1", text: "Meals & Dishes (load/unload dishwasher & put dishes away in cabinets)", tier: "lock", done: false },
-          { id: "wed-2", text: "Quick surface wipe", tier: "light", done: false }
-        ],
-        Thursday: [
-          { id: "thu-1", text: THURSDAY_ROTATION["2"], tier: "swap", done: false }
-        ],
-        Friday: [
-          { id: "fri-1", text: "Meals & Dishes (load/unload dishwasher & put dishes away in cabinets)", tier: "lock", done: false },
-          { id: "fri-2", text: "Trash out & weekly reset", tier: "light", done: false }
-        ],
-        Saturday: [
-          { id: "sat-1", text: "Make-up day tasks (per New Hope agency stipulation)", tier: "swap", done: false }
-        ],
-        Sunday: [
-          { id: "sun-1", text: "CLOSED — New Hope agency & third-party hour-logging vendor closed", tier: "lock", done: false }
-        ]
-      },
-      coreChores: [
-        { id: "c-1", text: "Light-Duty: Wipe bathroom mirror & sink", tier: "light", done: false },
-        { id: "c-2", text: "Light-Duty: Restock paper towels & wipes", tier: "light", done: false },
-        { id: "c-3", text: "Heavy-Duty: Deep clean kitchen appliances", tier: "heavy", done: false },
-        { id: "c-4", text: "Heavy-Duty: Bathroom floor scrub", tier: "heavy", done: false }
-      ],
-      supplies: [
-        { id: "s-1", name: "Dishwasher pods", needed: false },
-        { id: "s-2", name: "Latex gloves", needed: false },
-        { id: "s-3", name: "Bleach", needed: false },
-        { id: "s-4", name: "Scouring pads", needed: false },
-        { id: "s-5", name: "Disinfecting wipes", needed: false }
-      ],
-      feedbackItems: []
-    };
-
-    const DAY_SUMMARIES = {
-      Monday: "Meals & dishes (load/unload dishwasher & put dishes away in cabinets) are LOCKED.",
-      Tuesday: "Laundry only.",
-      Wednesday: "Meals & dishes (load/unload dishwasher & put dishes away in cabinets) are LOCKED.",
-      Thursday: "Rotating Thursday chore schedule (1st–5th Thursday of the month).",
-      Friday: "Meals & dishes (load/unload dishwasher & put dishes away in cabinets) are LOCKED.",
-      Saturday: "Make-up day per New Hope agency stipulation.",
-      Sunday: "CLOSED — New Hope agency and third-party hour-logging vendor are closed."
-    };
-
-    let state = loadLocalState();
-    let undoStack = [];
-    let saveTimer = null;
-    let snowFrameId = null;
-
-    function isXmasActive() {
-      const now = Date.now();
-      return now >= XMAS_START_MS && now < XMAS_END_MS;
-    }
-
-    function updateXmasTheme() {
-      const active = isXmasActive();
-      const body = document.body;
-      const pill = document.getElementById("xmas-countdown");
-
-      if (active) {
-        body.classList.add("xmas-theme");
-        const remaining = Math.max(0, XMAS_END_MS - Date.now());
-        const hrs = Math.floor(remaining / 3600000);
-        const mins = Math.floor((remaining % 3600000) / 60000);
-        pill.textContent = `Christmas Theme • Auto-reverts in ${hrs}h ${mins}m`;
-        startSnow();
-      } else {
-        body.classList.remove("xmas-theme");
-        stopSnow();
-      }
-    }
-
-    let flakes = [];
-    function startSnow() {
-      if (snowFrameId) return;
-      const canvas = document.getElementById("snow-canvas");
-      const ctx = canvas.getContext("2d");
-
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize);
-
-      flakes = Array.from({ length: 48 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 2.5 + 1,
-        s: Math.random() * 0.8 + 0.35,
-        d: Math.random() * 0.6 - 0.3
-      }));
-
-      function draw() {
-        if (!document.body.classList.contains("xmas-theme")) {
-          stopSnow();
-          return;
-        }
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-        ctx.beginPath();
-        for (const f of flakes) {
-          ctx.moveTo(f.x, f.y);
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          f.y += f.s;
-          f.x += f.d;
-          if (f.y > canvas.height + 5) {
-            f.y = -5;
-            f.x = Math.random() * canvas.width;
-          }
-          if (f.x > canvas.width + 5) f.x = -5;
-          if (f.x < -5) f.x = canvas.width + 5;
-        }
-        ctx.fill();
-        snowFrameId = requestAnimationFrame(draw);
-      }
-      draw();
-    }
-
-    function stopSnow() {
-      if (snowFrameId) {
-        cancelAnimationFrame(snowFrameId);
-        snowFrameId = null;
-      }
-    }
-
-    function getCurrentWeekdayName() {
-      return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()];
-    }
-
-    function getCurrentThursdayOccurrence() {
-      const d = new Date();
-      return Math.min(5, Math.ceil(d.getDate() / 7));
-    }
-
-    function getDailyQuote() {
-      if (isXmasActive()) {
-        return "Merry Christmas! May your floors stay spotless, your coffee stay hot, and your schedule stay light today.";
-      }
-      const now = new Date();
-      const start = new Date(now.getFullYear(), 0, 0);
-      const dayOfYear = Math.floor((now - start) / 86400000);
-      return CLEANING_QUOTES[dayOfYear % CLEANING_QUOTES.length];
-    }
-
-    function pushUndo() {
-      undoStack.push(JSON.stringify(state));
-      if (undoStack.length > 20) undoStack.shift();
-      document.getElementById("undo-btn").disabled = false;
-    }
-
-    function undoLastAction() {
-      if (!undoStack.length) return;
-      state = JSON.parse(undoStack.pop());
-      document.getElementById("undo-btn").disabled = undoStack.length === 0;
-      persistLocal();
-      render();
-      saveState();
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem("shift_hub_state_v2");
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
-
-    function persistLocal() {
-      localStorage.setItem("shift_hub_state_v2", JSON.stringify(state));
-    }
-
-    function debouncedSave() {
-      state.commsNote = document.getElementById("comms-note").value;
-      state.mealPlanNote = document.getElementById("meal-plan-note").value;
-      state.foodInventoryNote = document.getElementById("food-inventory-note").value;
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => saveLocalAndSync(), 600);
-    }
-
-    function saveLocalAndSync() {
-      state.freeDayLogged = document.getElementById("free-day-checkbox").checked;
-      state.commsNote = document.getElementById("comms-note").value;
-      state.mealPlanNote = document.getElementById("meal-plan-note").value;
-      state.foodInventoryNote = document.getElementById("food-inventory-note").value;
-      persistLocal();
-      saveState();
-    }
-
-    async function saveState() {
-      const statusEl = document.getElementById("sync-status");
-      if (!SYNC_URL || SYNC_URL.includes("YOUR_APPS_SCRIPT_EXEC_URL_HERE")) {
-        statusEl.textContent = "Saved locally (set SYNC_URL for Google Sheet sync)";
-        statusEl.className = "sync-status warn";
-        return;
-      }
-      try {
-        statusEl.textContent = "Syncing to Google Sheet...";
-        await fetch(SYNC_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        });
-        statusEl.textContent = "Synced to Mission Control Sheet at " + new Date().toLocaleTimeString();
-        statusEl.className = "sync-status ok";
-      } catch {
-        statusEl.textContent = "Sync error — saved locally";
-        statusEl.className = "sync-status err";
-      }
-    }
-
-    async function pullRemoteState() {
-      const statusEl = document.getElementById("sync-status");
-      if (!SYNC_URL || SYNC_URL.includes("YOUR_APPS_SCRIPT_EXEC_URL_HERE")) return;
-      try {
-        const res = await fetch(SYNC_URL + "?t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const remote = await res.json();
-        if (remote && typeof remote === "object" && Object.keys(remote).length) {
-          state = { ...state, ...remote };
-          persistLocal();
-          render();
-          statusEl.textContent = "Pulled latest from Mission Control Sheet";
-          statusEl.className = "sync-status ok";
-        }
-      } catch {
-        statusEl.textContent = "Offline / Local fallback active";
-        statusEl.className = "sync-status warn";
-      }
-    }
-
-    function syncNow() {
-      saveState();
-      pullRemoteState();
-    }
-
-    function changeDay(day) {
-      state.selectedDay = day;
-      render();
-      saveLocalAndSync();
-    }
-
-    function changeThursdayWeek(weekNum) {
-      pushUndo();
-      state.thursdayWeek = String(weekNum);
-      const thuList = state.tasksByDay.Thursday;
-      if (thuList.length) {
-        thuList[0].text = THURSDAY_ROTATION[state.thursdayWeek] || THURSDAY_ROTATION["2"];
-        thuList[0].done = false;
-      }
-      render();
-      saveLocalAndSync();
-    }
-
-    function toggleGlobalAlarm() {
-      state.globalAlarmOn = !state.globalAlarmOn;
-      renderAlarmButton();
-      saveLocalAndSync();
-    }
-
-    function renderAlarmButton() {
-      const btn = document.getElementById("global-alarm-btn");
-      btn.textContent = state.globalAlarmOn ? "Global Alarm: ON" : "Global Alarm: OFF";
-      btn.className = "btn alarm-toggle " + (state.globalAlarmOn ? "active" : "muted");
-    }
-
-    function triggerTwoMinuteWarning() {
-      const banner = document.getElementById("warning-banner");
-      banner.classList.add("visible");
-      if (state.globalAlarmOn && "AudioContext" in window) {
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = 660;
-          gain.gain.value = 0.08;
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.35);
-        } catch {}
-      }
-      setTimeout(() => banner.classList.remove("visible"), 8000);
-    }
-
-    function applyViewportMode() {
-      const vp = document.getElementById("viewport-meta");
-      const frame = document.getElementById("main-frame");
-      const btn = document.getElementById("desktop-toggle-btn");
-
-      if (state.desktopMode) {
-        vp.setAttribute("content", "width=1200");
-        frame.style.maxWidth = "1180px";
-        frame.classList.remove("mobile-preview");
-        btn.textContent = "Switch to Mobile View";
-      } else {
-        vp.setAttribute("content", "width=device-width, initial-scale=1.0");
-        frame.style.maxWidth = "410px";
-        frame.classList.add("mobile-preview");
-        btn.textContent = "Show Desktop Site";
-      }
-    }
-
-    function toggleDesktopMode() {
-      state.desktopMode = !state.desktopMode;
-      applyViewportMode();
-      persistLocal();
-    }
-
-    function toggleTask(scope, id) {
-      pushUndo();
-      const list = scope === "day" ? state.tasksByDay[state.selectedDay] : state.coreChores;
-      const item = list.find(t => t.id === id);
-      if (item) {
-        item.done = !item.done;
-        render();
-        saveLocalAndSync();
-      }
-    }
-
-    function addCustomTask() {
-      const input = document.getElementById("new-task-input");
-      const tier = document.getElementById("new-task-tier").value;
-      const text = input.value.trim();
-      if (!text) return;
-      pushUndo();
-      state.tasksByDay[state.selectedDay].push({
-        id: "t-" + Date.now(),
-        text,
-        tier,
-        done: false
-      });
-      input.value = "";
-      render();
-      saveLocalAndSync();
-    }
-
-    function toggleSupply(id) {
-      pushUndo();
-      const item = state.supplies.find(s => s.id === id);
-      if (item) {
-        item.needed = !item.needed;
-        render();
-        saveLocalAndSync();
-      }
-    }
-
-    function addSupplyItem() {
-      const input = document.getElementById("custom-supply-input");
-      const name = input.value.trim();
-      if (!name) return;
-      pushUndo();
-      state.supplies.push({ id: "s-" + Date.now(), name, needed: true });
-      input.value = "";
-      render();
-      saveLocalAndSync();
-    }
-
-    function addFeedback() {
-      const input = document.getElementById("feedback-input");
-      const author = document.getElementById("feedback-author").value;
-      const type = document.getElementById("feedback-type").value;
-      const text = input.value.trim();
-      if (!text) return;
-      pushUndo();
-      state.feedbackItems.unshift({
-        id: "f-" + Date.now(),
-        author,
-        type,
-        text,
-        ts: new Date().toLocaleString()
-      });
-      input.value = "";
-      render();
-      saveLocalAndSync();
-    }
-
-    function tagHtml(tier) {
-      if (tier === "lock") return `<span class="tag tag-lock">Locked</span>`;
-      if (tier === "heavy") return `<span class="tag tag-heavy">Heavy</span>`;
-      if (tier === "swap") return `<span class="tag tag-swap">1-Swap</span>`;
-      return `<span class="tag tag-light">Light</span>`;
-    }
-
-    function render() {
-      updateXmasTheme();
-
-      const day = state.selectedDay;
-      document.getElementById("day-select").value = day;
-      document.getElementById("thu-week-select").value = state.thursdayWeek || "2";
-      document.getElementById("thu-week-select").style.display = day === "Thursday" ? "block" : "none";
-
-      document.getElementById("today-subtitle").textContent = `${day} • Shift Hub Active`;
-      document.getElementById("day-rule-summary").textContent =
-        day === "Thursday" ? (THURSDAY_ROTATION[state.thursdayWeek] || DAY_SUMMARIES.Thursday) : (DAY_SUMMARIES[day] || "");
-
-      const pill = document.getElementById("day-status-pill");
-      if (day === "Monday" || day === "Wednesday" || day === "Friday" || day === "Sunday") {
-        pill.textContent = day === "Sunday" ? "Closed" : "Meals Locked";
-        pill.className = "day-pill locked";
-      } else {
-        pill.textContent = day === "Saturday" ? "Make-Up Day" : (day === "Thursday" ? `Week ${state.thursdayWeek} Thu` : "Flexible");
-        pill.className = "day-pill";
-      }
-
-      // Daily tasks
-      const dailyList = document.getElementById("daily-task-list");
-      const tasks = state.tasksByDay[day] || [];
-      dailyList.innerHTML = tasks.map(t => `
-        <li class="task-item ${t.done ? "done" : ""}">
-          <div class="task-left">
-            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('day','${t.id}')" />
-            <span>${t.text}</span>
-          </div>
-          ${tagHtml(t.tier)}
-        </li>
-      `).join("");
-
-      // Tickers (all 3)
-      const activeTasks = tasks.filter(t => !t.done).map(t => t.text);
-      document.getElementById("tony-ticker-text").textContent =
-        activeTasks.length ? `${day.toUpperCase()}: ` + activeTasks.join("  •  ") : `${day.toUpperCase()}: All listed tasks checked off.`;
-      document.getElementById("user-ticker-text").textContent = state.userTicker;
-      document.getElementById("quote-ticker-text").textContent = `"${getDailyQuote()}"`;
-
-      // Core chores
-      document.getElementById("core-chore-list").innerHTML = state.coreChores.map(c => `
-        <li class="task-item ${c.done ? "done" : ""}">
-          <div class="task-left">
-            <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleTask('core','${c.id}')" />
-            <span>${c.text}</span>
-          </div>
-          ${tagHtml(c.tier)}
-        </li>
-      `).join("");
-
-      // Supplies
-      document.getElementById("supplies-grid").innerHTML = state.supplies.map(s => `
-        <label class="supply-item">
-          <input type="checkbox" ${s.needed ? "checked" : ""} onchange="toggleSupply('${s.id}')" />
-          <span>${s.name}</span>
-        </label>
-      `).join("");
-
-      // Weekly Overview
-      const weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-      const shortLabels = {
-        Monday: "Meals & Dishes (Locked)",
-        Tuesday: "Laundry Only",
-        Wednesday: "Meals & Dishes (Locked)",
-        Thursday: THURSDAY_ROTATION[state.thursdayWeek],
-        Friday: "Meals & Dishes (Locked)",
-        Saturday: "Make-Up Day (New Hope)",
-        Sunday: "Closed"
-      };
-      document.getElementById("week-overview-grid").innerHTML = weekDays.map(d => `
-        <div class="week-cell ${d === day ? "active" : ""}" onclick="changeDay('${d}')">
-          <strong>${d}</strong>
-          <span>${shortLabels[d]}</span>
-        </div>
-      `).join("");
-
-      // Notes & Feedback
-      document.getElementById("free-day-checkbox").checked = !!state.freeDayLogged;
-      document.getElementById("comms-note").value = state.commsNote || "";
-      document.getElementById("meal-plan-note").value = state.mealPlanNote || "";
-      document.getElementById("food-inventory-note").value = state.foodInventoryNote || "";
-
-      const fbLog = document.getElementById("feedback-log");
-      fbLog.innerHTML = (state.feedbackItems || []).length
-        ? state.feedbackItems.map(f => `
-            <li class="feedback-entry">
-              <div class="feedback-meta"><strong>${f.author}</strong> • ${f.type} • ${f.ts}</div>
-              <div>${f.text}</div>
-            </li>
-          `).join("")
-        : `<li class="feedback-entry" style="border-left-color:#3a3a46; color:#9a9aa6;">No feedback logged yet.</li>`;
-
-      renderAlarmButton();
-      applyViewportMode();
-    }
-
-    render();
-    pullRemoteState();
-    // Re-check every minute so it auto-reverts right on time at 3:28 AM CST tomorrow
-    setInterval(updateXmasTheme, 60000);
-  </script>
-</body>
-</html>
+            <span class="hex-badge-holder">
+              <svg class="santa-hat" viewBox="0 0 64 52" aria-hidden="true">
+                <path d="M10 36 C14 14, 34 6, 52 16 C44 18, 40 24, 42 36 Z" fill="#c41e3a" stroke="#6e0e1e" stroke-width="2" />
+                <circle cx="53" cy="18" r="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                <rect x="6" y="33" width="38" height="10" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+              </svg>
+              <span class="hex-badge-wrap"><span class="hex-badge"><span>Kitchen</span></span></span>
+            </span>
