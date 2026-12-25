@@ -107,6 +107,33 @@
       transform: rotate(-16deg);
     }
 
+    /* Tasteful Card Border Holly Sprigs (Christmas theme only) */
+    .holly-corner {
+      display: none;
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      pointer-events: none;
+      z-index: 4;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+    }
+
+    body.xmas-theme .holly-corner {
+      display: block;
+    }
+
+    .holly-corner.bl {
+      bottom: -8px;
+      left: -8px;
+      transform: rotate(-20deg);
+    }
+
+    .holly-corner.br {
+      bottom: -8px;
+      right: -8px;
+      transform: scaleX(-1) rotate(-20deg);
+    }
+
     /* Snowfall Overlay (non-blocking) */
     #snow-canvas {
       position: fixed;
@@ -349,7 +376,7 @@
     }
     .ticker-row.quote .ticker-content {
       color: #93c5fd;
-      animation-duration: 48s;
+      animation-duration: 28s;
       font-style: italic;
     }
 
@@ -377,7 +404,7 @@
       padding: 16px;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 18px;
     }
 
     @media (max-width: 780px) {
@@ -481,6 +508,15 @@
       font-size: 1.02rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
+    }
+
+    .heading-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     .day-pill {
@@ -743,6 +779,20 @@
     <main class="hub-body">
       <!-- 1. TODAY'S SCHEDULE & RULES -->
       <section class="card">
+        <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
+        <svg class="holly-corner br" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
         <div class="section-header">
           <div class="hex-title">
             <span class="hex-badge-holder">
@@ -783,6 +833,20 @@
 
       <!-- 2. CORE CHORES & 1-FOR-1 SWAP -->
       <section class="card">
+        <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
+        <svg class="holly-corner br" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
         <div class="section-header">
           <div class="hex-title">
             <span class="hex-badge-holder">
@@ -793,7 +857,10 @@
               </svg>
               <span class="hex-badge-wrap"><span class="hex-badge"><span>Chores</span></span></span>
             </span>
-            <h2>1-For-1 Swap Board</h2>
+            <div>
+              <h2>1-For-1 Swap Board</h2>
+              <div class="heading-sub">Tuesdays &amp; Thursdays</div>
+            </div>
           </div>
           <span class="day-pill">Light / Heavy</span>
         </div>
@@ -816,6 +883,20 @@
 
       <!-- 3. FOOD INVENTORY & MEAL PLANNER -->
       <section class="card">
+        <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
+        <svg class="holly-corner br" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
         <div class="section-header">
           <div class="hex-title">
             <span class="hex-badge-holder">
@@ -837,6 +918,20 @@
 
       <!-- 4. SUPPLIES REQUEST -->
       <section class="card">
+        <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
+        <svg class="holly-corner br" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
         <div class="section-header">
           <div class="hex-title">
             <span class="hex-badge-holder">
@@ -862,6 +957,20 @@
 
       <!-- 5. WEEKLY SCHEDULE OVERVIEW -->
       <section class="card full-width">
+        <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
+        <svg class="holly-corner br" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
         <div class="section-header">
           <div class="hex-title">
             <span class="hex-badge-holder">
@@ -882,6 +991,20 @@
 
       <!-- 6. COMMUNICATIONS CENTER (FREE DAY + BETA FEEDBACK / BUGS) -->
       <section class="card full-width">
+        <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
+        <svg class="holly-corner br" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
+          <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
+          <circle cx="19" cy="23" r="3.4" fill="#d62839" />
+          <circle cx="24" cy="24" r="3.2" fill="#b91722" />
+          <circle cx="21" cy="27.5" r="3.2" fill="#e63946" />
+        </svg>
         <div class="section-header">
           <div class="hex-title">
             <span class="hex-badge-holder">
@@ -1497,8 +1620,8 @@
 
     render();
     pullRemoteState();
-    // Rotate Christmas quotes every 10 seconds while holiday theme is active
-    setInterval(rotateXmasQuote, 10000);
+    // Swap to the next Christmas quote smoothly after each full 28s scroll cycle
+    document.getElementById("quote-ticker-text").addEventListener("animationiteration", rotateXmasQuote);
     // Re-check theme window every minute so it auto-reverts right at 3:28 AM CST tomorrow
     setInterval(updateXmasTheme, 60000);
   </script>
