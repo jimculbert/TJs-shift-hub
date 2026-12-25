@@ -19,6 +19,64 @@
       --user-color: #2ecc71;
       --quote-color: #3b82f6;
       --warn: #f59e0b;
+      --gold: #d4af37;
+    }
+
+    /* 24-Hour Christmas Theme Overrides */
+    body.xmas-theme {
+      --bg: #07140e;
+      --panel: #0c1f16;
+      --panel-alt: #122a1e;
+      --border: #2c5e43;
+      --red: #c41e3a;
+      --red-dark: #8a1428;
+      --gold: #f5d061;
+      background: radial-gradient(circle at top, #153626 0%, #07140e 70%);
+    }
+
+    body.xmas-theme .perimeter-frame {
+      border-color: var(--gold);
+      box-shadow: 0 0 32px rgba(196, 30, 58, 0.35), 0 0 18px rgba(245, 208, 97, 0.2);
+    }
+
+    body.xmas-theme .hub-header,
+    body.xmas-theme .footer-bar,
+    body.xmas-theme .ticker-stack {
+      background: #081810;
+    }
+
+    body.xmas-theme .ticker-stack {
+      border-bottom-color: var(--gold);
+    }
+
+    body.xmas-theme .card {
+      border-color: #2e6b4a;
+      box-shadow: inset 0 0 0 1px rgba(245, 208, 97, 0.18), 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    body.xmas-theme .main-hex-wrap,
+    body.xmas-theme .hex-badge-wrap {
+      background: var(--gold);
+    }
+
+    body.xmas-theme .btn-red {
+      background: linear-gradient(180deg, #d62839, #9e1422);
+      border-color: var(--gold);
+    }
+
+    /* Snowfall Overlay (non-blocking) */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+    }
+
+    body.xmas-theme #snow-canvas {
+      display: block;
     }
 
     * {
@@ -32,10 +90,13 @@
       color: var(--text);
       line-height: 1.45;
       padding: 12px;
+      position: relative;
     }
 
     /* Main Perimeter Frame */
     .perimeter-frame {
+      position: relative;
+      z-index: 1;
       max-width: 1180px;
       margin: 0 auto;
       border: 3px solid var(--red);
@@ -121,6 +182,22 @@
     .hub-subtitle {
       font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    .xmas-pill {
+      display: none;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0b1912;
+      background: var(--gold);
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    body.xmas-theme .xmas-pill {
+      display: inline-block;
     }
 
     .header-controls {
@@ -550,6 +627,8 @@
   </style>
 </head>
 <body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
   <div class="perimeter-frame" id="main-frame">
     <!-- HEADER -->
     <header class="hub-header">
@@ -560,6 +639,7 @@
         <div>
           <h1 class="hub-title">Shift Hub</h1>
           <div class="hub-subtitle" id="today-subtitle">Loading schedule...</div>
+          <div class="xmas-pill" id="xmas-countdown">🎄 Christmas Theme Active</div>
         </div>
       </div>
 
@@ -766,6 +846,10 @@
   <script>
     const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
 
+    // 24-Hour Christmas Theme Window: Dec 25, 2026 3:28 AM CST -> Dec 26, 2026 3:28 AM CST
+    const XMAS_START_MS = new Date("2026-12-25T03:28:00-06:00").getTime();
+    const XMAS_END_MS = new Date("2026-12-26T03:28:00-06:00").getTime();
+
     const CLEANING_QUOTES = [
       "A clear space is a clear mind—one wipe-down at a time.",
       "You don't have to clean the whole castle today, just keep the kitchen standing.",
@@ -857,6 +941,84 @@
     let state = loadLocalState();
     let undoStack = [];
     let saveTimer = null;
+    let snowFrameId = null;
+
+    function isXmasActive() {
+      const now = Date.now();
+      return now >= XMAS_START_MS && now < XMAS_END_MS;
+    }
+
+    function updateXmasTheme() {
+      const active = isXmasActive();
+      const body = document.body;
+      const pill = document.getElementById("xmas-countdown");
+
+      if (active) {
+        body.classList.add("xmas-theme");
+        const remaining = Math.max(0, XMAS_END_MS - Date.now());
+        const hrs = Math.floor(remaining / 3600000);
+        const mins = Math.floor((remaining % 3600000) / 60000);
+        pill.textContent = `Christmas Theme • Auto-reverts in ${hrs}h ${mins}m`;
+        startSnow();
+      } else {
+        body.classList.remove("xmas-theme");
+        stopSnow();
+      }
+    }
+
+    let flakes = [];
+    function startSnow() {
+      if (snowFrameId) return;
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      flakes = Array.from({ length: 48 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.5 + 1,
+        s: Math.random() * 0.8 + 0.35,
+        d: Math.random() * 0.6 - 0.3
+      }));
+
+      function draw() {
+        if (!document.body.classList.contains("xmas-theme")) {
+          stopSnow();
+          return;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.beginPath();
+        for (const f of flakes) {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          f.y += f.s;
+          f.x += f.d;
+          if (f.y > canvas.height + 5) {
+            f.y = -5;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width + 5) f.x = -5;
+          if (f.x < -5) f.x = canvas.width + 5;
+        }
+        ctx.fill();
+        snowFrameId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopSnow() {
+      if (snowFrameId) {
+        cancelAnimationFrame(snowFrameId);
+        snowFrameId = null;
+      }
+    }
 
     function getCurrentWeekdayName() {
       return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()];
@@ -868,6 +1030,9 @@
     }
 
     function getDailyQuote() {
+      if (isXmasActive()) {
+        return "Merry Christmas! May your floors stay spotless, your coffee stay hot, and your schedule stay light today.";
+      }
       const now = new Date();
       const start = new Date(now.getFullYear(), 0, 0);
       const dayOfYear = Math.floor((now - start) / 86400000);
@@ -1118,6 +1283,8 @@
     }
 
     function render() {
+      updateXmasTheme();
+
       const day = state.selectedDay;
       document.getElementById("day-select").value = day;
       document.getElementById("thu-week-select").value = state.thursdayWeek || "2";
@@ -1215,6 +1382,8 @@
 
     render();
     pullRemoteState();
+    // Re-check every minute so it auto-reverts right on time at 3:28 AM CST tomorrow
+    setInterval(updateXmasTheme, 60000);
   </script>
 </body>
 </html>
