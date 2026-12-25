@@ -36,7 +36,7 @@
 
     body.xmas-theme .perimeter-frame {
       border-color: var(--gold);
-      box-shadow: 0 0 32px rgba(196, 30, 58, 0.35), 0 0 18px rgba(245, 208, 97, 0.2);
+      box-shadow: 0 0 36px rgba(196, 30, 58, 0.38), 0 0 22px rgba(245, 208, 97, 0.22);
     }
 
     body.xmas-theme .hub-header,
@@ -50,8 +50,19 @@
     }
 
     body.xmas-theme .card {
-      border-color: #2e6b4a;
-      box-shadow: inset 0 0 0 1px rgba(245, 208, 97, 0.18), 0 4px 14px rgba(0, 0, 0, 0.45);
+      border: 4px solid #165a2d;
+      box-shadow:
+        inset 0 0 0 2px #0a3318,
+        0 0 0 2px #0b3a1c,
+        0 6px 18px rgba(0, 0, 0, 0.55);
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 24px,
+          rgba(38, 138, 69, 0.22) 24px,
+          rgba(38, 138, 69, 0.22) 28px
+        );
     }
 
     body.xmas-theme .main-hex-wrap,
@@ -62,6 +73,155 @@
     body.xmas-theme .btn-red {
       background: linear-gradient(180deg, #d62839, #9e1422);
       border-color: var(--gold);
+    }
+
+    /* Garland & Old-School Blinking Christmas Lights Around Card Perimeters */
+    .xmas-garland {
+      display: none;
+      position: absolute;
+      inset: -6px;
+      pointer-events: none;
+      z-index: 6;
+      border-radius: 11px;
+    }
+
+    body.xmas-theme .xmas-garland {
+      display: block;
+    }
+
+    .light-strand-top,
+    .light-strand-bottom {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .light-strand-top { top: -4px; }
+    .light-strand-bottom { bottom: -4px; }
+
+    .light-strand-left,
+    .light-strand-right {
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      width: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .light-strand-left { left: -4px; }
+    .light-strand-right { right: -4px; }
+
+    .bulb {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px currentColor, 0 0 10px currentColor;
+      animation: twinkle-bulb 1.8s infinite alternate ease-in-out;
+    }
+
+    .bulb.r { background: #ff3b4e; color: #ff3b4e; animation-delay: 0s; }
+    .bulb.g { background: #38e56d; color: #38e56d; animation-delay: 0.45s; }
+    .bulb.y { background: #ffe047; color: #ffe047; animation-delay: 0.9s; }
+    .bulb.b { background: #38bdf8; color: #38bdf8; animation-delay: 1.35s; }
+    .bulb.o { background: #ff922b; color: #ff922b; animation-delay: 0.7s; }
+
+    @keyframes twinkle-bulb {
+      0% { opacity: 0.45; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Large Cartoonish Merry Christmas Banner with Snow Clumps & Tree Icon */
+    .xmas-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 12px 16px 8px;
+      background: linear-gradient(180deg, #0b2418 0%, #081810 100%);
+      border-bottom: 2px dashed rgba(245, 208, 97, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.xmas-theme .xmas-banner {
+      display: flex;
+    }
+
+    .xmas-tree-icon {
+      width: 58px;
+      height: 66px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+    }
+
+    .merry-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 10px;
+    }
+
+    .merry-text {
+      position: relative;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", "Trebuchet MS", cursive, sans-serif;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      font-weight: 900;
+      color: #e62639;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      -webkit-text-stroke: 2px #5e0811;
+      text-shadow:
+        0 3px 0 #7a0e18,
+        0 6px 12px rgba(0, 0, 0, 0.75),
+        0 -2px 0 #ffffff,
+        -2px -2px 0 #f8fafc,
+        2px -2px 0 #f1f5f9;
+      z-index: 2;
+      white-space: nowrap;
+    }
+
+    /* Clumps of snow sitting along the top edges of the letters */
+    .snow-clumps {
+      position: absolute;
+      top: -6px;
+      left: 2%;
+      right: 2%;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .clump {
+      background: #f8fafc;
+      border-radius: 50% 50% 42% 42%;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35), inset 0 -2px 3px rgba(148, 163, 184, 0.35);
+    }
+
+    .clump.sm { width: 16px; height: 9px; margin-top: 2px; }
+    .clump.md { width: 26px; height: 11px; }
+    .clump.lg { width: 34px; height: 13px; margin-top: 1px; }
+
+    /* Snow ground drift underneath the letters */
+    .snow-ground {
+      position: absolute;
+      bottom: 0;
+      left: -8px;
+      right: -8px;
+      height: 15px;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      border-radius: 50% 50% 10px 10px / 100% 100% 4px 4px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 -2px 4px rgba(148, 163, 184, 0.5);
+      z-index: 1;
     }
 
     /* Santa Hats (shown only during Christmas theme) */
@@ -114,7 +274,7 @@
       width: 30px;
       height: 30px;
       pointer-events: none;
-      z-index: 4;
+      z-index: 8;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
     }
 
@@ -401,10 +561,10 @@
 
     /* Two-Column Desktop Layout (collapses to 1 column on narrow/mobile view) */
     .hub-body {
-      padding: 16px;
+      padding: 20px;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      gap: 22px;
     }
 
     @media (max-width: 780px) {
@@ -424,7 +584,7 @@
       border: 2px solid #383844;
       box-shadow: inset 0 0 0 1px #0b0b0c, 0 4px 12px rgba(0, 0, 0, 0.4);
       border-radius: 8px;
-      padding: 16px;
+      padding: 18px 16px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -709,6 +869,50 @@
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <div class="perimeter-frame" id="main-frame">
+    <!-- MERRY CHRISTMAS HEADER BANNER WITH DECORATED TREE & SNOW CLUMPS -->
+    <div class="xmas-banner" aria-label="Merry Christmas Banner">
+      <svg class="xmas-tree-icon" viewBox="0 0 64 76" aria-hidden="true">
+        <!-- Star Topper -->
+        <polygon points="32,2 35.2,9.5 43,10.2 37,15.3 38.8,23 32,18.8 25.2,23 27,15.3 21,10.2 28.8,9.5" fill="#ffd43b" stroke="#b8860b" stroke-width="1.2" />
+        <!-- Tree Tiers -->
+        <polygon points="32,14 14,34 50,34" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.4" />
+        <polygon points="32,26 10,48 54,48" fill="#165a2d" stroke="#0d3b1c" stroke-width="1.4" />
+        <polygon points="32,38 6,62 58,62" fill="#124b25" stroke="#0d3b1c" stroke-width="1.4" />
+        <!-- Gold Garland Swishes -->
+        <path d="M21 29 Q32 34 43 29" fill="none" stroke="#f5d061" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M16 42 Q32 49 48 42" fill="none" stroke="#f5d061" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M11 55 Q32 63 53 55" fill="none" stroke="#f5d061" stroke-width="1.8" stroke-linecap="round" />
+        <!-- Ornaments -->
+        <circle cx="27" cy="28" r="2.4" fill="#ff3b4e" />
+        <circle cx="38" cy="30" r="2.2" fill="#38bdf8" />
+        <circle cx="22" cy="40" r="2.5" fill="#ffd43b" />
+        <circle cx="34" cy="43" r="2.4" fill="#ff3b4e" />
+        <circle cx="44" cy="40" r="2.2" fill="#e5e7eb" />
+        <circle cx="17" cy="54" r="2.6" fill="#38bdf8" />
+        <circle cx="29" cy="57" r="2.5" fill="#ffd43b" />
+        <circle cx="41" cy="55" r="2.6" fill="#ff3b4e" />
+        <circle cx="49" cy="57" r="2.2" fill="#38e56d" />
+        <!-- Trunk & Snow Base -->
+        <rect x="26" y="62" width="12" height="10" rx="2" fill="#6d4c41" stroke="#3e2723" stroke-width="1.2" />
+        <ellipse cx="32" cy="72" rx="18" ry="3.5" fill="#f8fafc" />
+      </svg>
+
+      <div class="merry-wrap">
+        <div class="snow-clumps" aria-hidden="true">
+          <span class="clump md"></span>
+          <span class="clump sm"></span>
+          <span class="clump lg"></span>
+          <span class="clump sm"></span>
+          <span class="clump md"></span>
+          <span class="clump sm"></span>
+          <span class="clump lg"></span>
+          <span class="clump md"></span>
+        </div>
+        <span class="merry-text">Merry Christmas</span>
+        <div class="snow-ground" aria-hidden="true"></div>
+      </div>
+    </div>
+
     <!-- HEADER -->
     <header class="hub-header">
       <div class="hub-brand">
@@ -779,6 +983,7 @@
     <main class="hub-body">
       <!-- 1. TODAY'S SCHEDULE & RULES -->
       <section class="card">
+        <div class="xmas-garland" aria-hidden="true"></div>
         <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
           <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
           <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
@@ -833,6 +1038,7 @@
 
       <!-- 2. CORE CHORES & 1-FOR-1 SWAP -->
       <section class="card">
+        <div class="xmas-garland" aria-hidden="true"></div>
         <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
           <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
           <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
@@ -883,6 +1089,7 @@
 
       <!-- 3. FOOD INVENTORY & MEAL PLANNER -->
       <section class="card">
+        <div class="xmas-garland" aria-hidden="true"></div>
         <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
           <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
           <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
@@ -918,6 +1125,7 @@
 
       <!-- 4. SUPPLIES REQUEST -->
       <section class="card">
+        <div class="xmas-garland" aria-hidden="true"></div>
         <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
           <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
           <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
@@ -957,6 +1165,7 @@
 
       <!-- 5. WEEKLY SCHEDULE OVERVIEW -->
       <section class="card full-width">
+        <div class="xmas-garland" aria-hidden="true"></div>
         <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
           <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
           <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
@@ -991,6 +1200,7 @@
 
       <!-- 6. COMMUNICATIONS CENTER (FREE DAY + BETA FEEDBACK / BUGS) -->
       <section class="card full-width">
+        <div class="xmas-garland" aria-hidden="true"></div>
         <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
           <path d="M20 22 C10 18, 4 12, 8 6 C14 8, 18 14, 20 22 Z" fill="#1b6e35" stroke="#0d3b1c" stroke-width="1.2" />
           <path d="M20 22 C24 12, 30 6, 36 10 C34 16, 28 20, 20 22 Z" fill="#238a44" stroke="#0d3b1c" stroke-width="1.2" />
@@ -1174,6 +1384,29 @@
     let snowFrameId = null;
     let xmasQuoteIdx = Math.floor(Math.random() * XMAS_QUOTES.length);
 
+    function buildCardGarlands() {
+      const colors = ["r", "g", "y", "b", "o"];
+      document.querySelectorAll(".xmas-garland").forEach((el, idx) => {
+        if (el.dataset.built === "1") return;
+        const isFull = el.closest(".card").classList.contains("full-width");
+        const hCount = isFull ? 20 : 12;
+        const vCount = isFull ? 6 : 8;
+        const mkBulbs = (n, offset) =>
+          Array.from({ length: n }, (_, i) => {
+            const c = colors[(i + offset + idx) % colors.length];
+            return `<span class="bulb ${c}"></span>`;
+          }).join("");
+
+        el.innerHTML = `
+          <div class="light-strand-top">${mkBulbs(hCount, 0)}</div>
+          <div class="light-strand-bottom">${mkBulbs(hCount, 2)}</div>
+          <div class="light-strand-left">${mkBulbs(vCount, 1)}</div>
+          <div class="light-strand-right">${mkBulbs(vCount, 3)}</div>
+        `;
+        el.dataset.built = "1";
+      });
+    }
+
     function isXmasActive() {
       const now = Date.now();
       return now >= XMAS_START_MS && now < XMAS_END_MS;
@@ -1185,6 +1418,7 @@
       const pill = document.getElementById("xmas-countdown");
 
       if (active) {
+        buildCardGarlands();
         body.classList.add("xmas-theme");
         const remaining = Math.max(0, XMAS_END_MS - Date.now());
         const hrs = Math.floor(remaining / 3600000);
@@ -1217,7 +1451,7 @@
       resize();
       window.addEventListener("resize", resize);
 
-      flakes = Array.from({ length: 48 }, () => ({
+      flakes = Array.from({ length: 52 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         r: Math.random() * 2.5 + 1,
