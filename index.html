@@ -512,6 +512,19 @@
       background: #b91722;
     }
 
+    .btn-green {
+      background: rgba(46, 204, 113, 0.18);
+      border-color: #2ecc71;
+      color: #7bed9f;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background: rgba(46, 204, 113, 0.32);
+      border-color: #7bed9f;
+    }
+
     .alarm-toggle.active {
       background: rgba(46, 204, 113, 0.18);
       border-color: #2ecc71;
@@ -785,6 +798,13 @@
       cursor: pointer;
     }
 
+    .task-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .tag {
       font-size: 0.68rem;
       font-weight: 700;
@@ -798,6 +818,24 @@
     .tag-light { background: #1e3a2f; color: #86efac; }
     .tag-heavy { background: #3b2a14; color: #fcd34d; }
     .tag-swap { background: #1f2937; color: #93c5fd; }
+
+    /* Shared subtle delete (×) button for Tasks, Chores, Supplies & Feedback */
+    .item-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .item-del-btn:hover {
+      color: #ff8a93;
+      background: rgba(217, 30, 42, 0.2);
+    }
 
     /* Weekly Overview Grid */
     .week-grid {
@@ -850,24 +888,97 @@
       min-width: 120px;
     }
 
-    .supplies-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 8px;
+    /* 3-Part Supplies Request & Fulfillment Tracker */
+    .supply-subhead {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
-    .supply-item {
+    .supply-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .supply-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #141418;
+      border: 1px solid #383844;
+      border-radius: 999px;
+      padding: 2px 4px 2px 10px;
+      font-size: 0.8rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .supply-chip:hover {
+      border-color: var(--red);
+      background: #231417;
+    }
+
+    .supply-chip-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 3px 2px;
+    }
+
+    .supply-log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .supply-log-item {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       background: #141418;
       border: 1px solid #282832;
-      border-radius: 6px;
+      border-left: 3px solid var(--warn);
+      border-radius: 5px;
       padding: 7px 9px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
-    .supply-item input { accent-color: var(--red); }
+    .supply-log-item.fulfilled {
+      border-left-color: #2ecc71;
+      opacity: 0.85;
+    }
+
+    .supply-log-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .supply-log-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .supply-feedback {
+      font-size: 0.78rem;
+      color: var(--warn);
+      min-height: 1.1em;
+    }
 
     /* Beta Feedback Log */
     .feedback-log {
@@ -882,11 +993,19 @@
     }
 
     .feedback-entry {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
       background: #141418;
       border-left: 3px solid var(--red);
       border-radius: 4px;
       padding: 7px 10px;
       font-size: 0.82rem;
+    }
+
+    .feedback-body {
+      flex: 1;
     }
 
     .feedback-meta {
@@ -1082,6 +1201,17 @@
 
         <div id="day-rule-summary" style="font-size:0.84rem; color:#d4d4dc;"></div>
         <ul class="task-list" id="daily-task-list"></ul>
+
+        <div class="inline-row">
+          <input type="text" id="new-task-input" placeholder="Add daily task (press Enter)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTask();}" />
+          <select id="new-task-tier" style="max-width:120px;">
+            <option value="light">Light-Duty</option>
+            <option value="heavy">Heavy-Duty</option>
+            <option value="swap">1-Swap</option>
+            <option value="lock">Locked</option>
+          </select>
+          <button class="btn btn-red" style="max-width:85px;" onclick="addCustomTask()">Add</button>
+        </div>
       </section>
 
       <!-- 2. CORE CHORES & 1-FOR-1 SWAP -->
@@ -1126,12 +1256,12 @@
         <ul class="task-list" id="core-chore-list"></ul>
 
         <div class="inline-row">
-          <input type="text" id="new-task-input" placeholder="Add daily task or swap note..." />
-          <select id="new-task-tier" style="max-width:120px;">
+          <input type="text" id="new-chore-input" placeholder="Add swap chore (press Enter)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCoreChore();}" />
+          <select id="new-chore-tier" style="max-width:120px;">
             <option value="light">Light-Duty</option>
             <option value="heavy">Heavy-Duty</option>
           </select>
-          <button class="btn btn-red" style="max-width:85px;" onclick="addCustomTask()">Add</button>
+          <button class="btn btn-red" style="max-width:85px;" onclick="addCoreChore()">Add</button>
         </div>
       </section>
 
@@ -1171,7 +1301,7 @@
         <textarea id="food-inventory-note" rows="3" placeholder="Fridge/pantry inventory notes for monthly grocery order..." oninput="debouncedSave()"></textarea>
       </section>
 
-      <!-- 4. SUPPLIES REQUEST -->
+      <!-- 4. SUPPLIES REQUEST (3-PART TRACKER) -->
       <section class="card">
         <div class="xmas-garland" aria-hidden="true"></div>
         <svg class="holly-corner bl" viewBox="0 0 40 40" aria-hidden="true">
@@ -1200,15 +1330,23 @@
             </span>
             <h2>Supplies Request</h2>
           </div>
-          <span class="day-pill">Inventory</span>
+          <span class="day-pill">Request &amp; Log</span>
         </div>
 
-        <div class="supplies-grid" id="supplies-grid"></div>
+        <div class="supply-subhead">1. Quick-Select Inventory (tap to request)</div>
+        <div class="supply-chips" id="supplies-inventory"></div>
 
         <div class="inline-row">
-          <input type="text" id="custom-supply-input" placeholder="Add another supply item..." />
+          <input type="text" id="custom-supply-input" placeholder="Add new item to inventory (press Enter)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSupplyItem();}" />
           <button class="btn" style="max-width:85px;" onclick="addSupplyItem()">Add</button>
         </div>
+        <div class="supply-feedback" id="supply-feedback" aria-live="polite"></div>
+
+        <div class="supply-subhead">2. Items Requested (Open)</div>
+        <ul class="supply-log-list" id="supplies-requested-list"></ul>
+
+        <div class="supply-subhead">3. Fulfilled History</div>
+        <ul class="supply-log-list" id="supplies-fulfilled-list"></ul>
       </section>
 
       <!-- 5. WEEKLY SCHEDULE OVERVIEW -->
@@ -1302,7 +1440,7 @@
               <option value="Update / Change">Update / Change</option>
               <option value="Idea">Idea</option>
             </select>
-            <input type="text" id="feedback-input" placeholder="Describe bug, requested change, or suggestion..." />
+            <input type="text" id="feedback-input" placeholder="Describe bug, requested change, or suggestion (press Enter)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addFeedback();}" />
             <button class="btn btn-red" style="max-width:95px;" onclick="addFeedback()">Log Item</button>
           </div>
           <ul class="feedback-log" id="feedback-log"></ul>
@@ -1407,12 +1545,14 @@
         { id: "c-4", text: "Heavy-Duty: Bathroom floor scrub", tier: "heavy", done: false }
       ],
       supplies: [
-        { id: "s-1", name: "Dishwasher pods", needed: false },
-        { id: "s-2", name: "Latex gloves", needed: false },
-        { id: "s-3", name: "Bleach", needed: false },
-        { id: "s-4", name: "Scouring pads", needed: false },
-        { id: "s-5", name: "Disinfecting wipes", needed: false }
+        { id: "s-1", name: "Dishwasher pods" },
+        { id: "s-2", name: "Latex gloves" },
+        { id: "s-3", name: "Bleach" },
+        { id: "s-4", name: "Scouring pads" },
+        { id: "s-5", name: "Disinfecting wipes" }
       ],
+      supplyRequests: [],
+      supplyFulfilled: [],
       feedbackItems: []
     };
 
@@ -1429,8 +1569,22 @@
     let state = loadLocalState();
     let undoStack = [];
     let saveTimer = null;
+    let supplyMsgTimer = null;
     let snowFrameId = null;
     let xmasQuoteIdx = Math.floor(Math.random() * XMAS_QUOTES.length);
+
+    function formatShortDate(d = new Date()) {
+      return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function showSupplyFeedback(msg, isOk = false) {
+      const el = document.getElementById("supply-feedback");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isOk ? "#7bed9f" : "#f59e0b";
+      clearTimeout(supplyMsgTimer);
+      supplyMsgTimer = setTimeout(() => { el.textContent = ""; }, 3500);
+    }
 
     function buildCardGarlands() {
       const colors = ["r", "g", "y", "b", "o"];
@@ -1578,7 +1732,14 @@
       try {
         const raw = localStorage.getItem("shift_hub_state_v2");
         if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+        if (!Array.isArray(merged.supplies) || merged.supplies.length === 0) {
+          merged.supplies = structuredClone(DEFAULT_STATE.supplies);
+        }
+        if (!Array.isArray(merged.supplyRequests)) merged.supplyRequests = [];
+        if (!Array.isArray(merged.supplyFulfilled)) merged.supplyFulfilled = [];
+        return merged;
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
@@ -1636,7 +1797,20 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const remote = await res.json();
         if (remote && typeof remote === "object" && Object.keys(remote).length) {
-          state = { ...state, ...remote };
+          // Safe fallback: never let an empty or missing remote supplies array wipe out local/default supplies
+          const safeSupplies = (Array.isArray(remote.supplies) && remote.supplies.length > 0)
+            ? remote.supplies
+            : (Array.isArray(state.supplies) && state.supplies.length > 0 ? state.supplies : structuredClone(DEFAULT_STATE.supplies));
+          const safeRequests = Array.isArray(remote.supplyRequests) ? remote.supplyRequests : (state.supplyRequests || []);
+          const safeFulfilled = Array.isArray(remote.supplyFulfilled) ? remote.supplyFulfilled : (state.supplyFulfilled || []);
+
+          state = {
+            ...state,
+            ...remote,
+            supplies: safeSupplies,
+            supplyRequests: safeRequests,
+            supplyFulfilled: safeFulfilled
+          };
           persistLocal();
           render();
           statusEl.textContent = "Pulled latest from Mission Control Sheet";
@@ -1738,12 +1912,24 @@
       }
     }
 
+    function removeTask(scope, id) {
+      pushUndo();
+      if (scope === "day") {
+        state.tasksByDay[state.selectedDay] = (state.tasksByDay[state.selectedDay] || []).filter(t => t.id !== id);
+      } else {
+        state.coreChores = (state.coreChores || []).filter(c => c.id !== id);
+      }
+      render();
+      saveLocalAndSync();
+    }
+
     function addCustomTask() {
       const input = document.getElementById("new-task-input");
       const tier = document.getElementById("new-task-tier").value;
       const text = input.value.trim();
       if (!text) return;
       pushUndo();
+      if (!Array.isArray(state.tasksByDay[state.selectedDay])) state.tasksByDay[state.selectedDay] = [];
       state.tasksByDay[state.selectedDay].push({
         id: "t-" + Date.now(),
         text,
@@ -1755,23 +1941,109 @@
       saveLocalAndSync();
     }
 
-    function toggleSupply(id) {
+    function addCoreChore() {
+      const input = document.getElementById("new-chore-input");
+      const tier = document.getElementById("new-chore-tier").value;
+      const text = input.value.trim();
+      if (!text) return;
       pushUndo();
-      const item = state.supplies.find(s => s.id === id);
-      if (item) {
-        item.needed = !item.needed;
-        render();
-        saveLocalAndSync();
+      if (!Array.isArray(state.coreChores)) state.coreChores = [];
+      const prefix = tier === "heavy" ? "Heavy-Duty: " : "Light-Duty: ";
+      const finalText = /^((light|heavy)-duty:)/i.test(text) ? text : prefix + text;
+      state.coreChores.push({
+        id: "c-" + Date.now(),
+        text: finalText,
+        tier,
+        done: false
+      });
+      input.value = "";
+      render();
+      saveLocalAndSync();
+    }
+
+    /* 3-PART SUPPLIES REQUEST & FULFILLMENT FUNCTIONS */
+    function requestSupply(name) {
+      if (!Array.isArray(state.supplyRequests)) state.supplyRequests = [];
+      const existing = state.supplyRequests.find(r => r.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        showSupplyFeedback(`"${name}" is already in Items Requested (${existing.dateRequested}).`);
+        return;
       }
+      pushUndo();
+      const dateStr = formatShortDate();
+      state.supplyRequests.unshift({
+        id: "req-" + Date.now(),
+        name,
+        dateRequested: dateStr
+      });
+      showSupplyFeedback(`Requested "${name}" on ${dateStr}.`, true);
+      render();
+      saveLocalAndSync();
+    }
+
+    function fulfillSupplyRequest(reqId) {
+      if (!Array.isArray(state.supplyRequests)) state.supplyRequests = [];
+      if (!Array.isArray(state.supplyFulfilled)) state.supplyFulfilled = [];
+      const idx = state.supplyRequests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      pushUndo();
+      const [item] = state.supplyRequests.splice(idx, 1);
+      const fulfilledDate = formatShortDate();
+      state.supplyFulfilled.unshift({
+        id: "ful-" + Date.now(),
+        name: item.name,
+        dateRequested: item.dateRequested,
+        dateFulfilled: fulfilledDate
+      });
+      showSupplyFeedback(`Marked "${item.name}" fulfilled (${fulfilledDate}).`, true);
+      render();
+      saveLocalAndSync();
+    }
+
+    function removeSupplyRequest(reqId) {
+      pushUndo();
+      state.supplyRequests = (state.supplyRequests || []).filter(r => r.id !== reqId);
+      render();
+      saveLocalAndSync();
+    }
+
+    function removeFulfilledSupply(fulId) {
+      pushUndo();
+      state.supplyFulfilled = (state.supplyFulfilled || []).filter(f => f.id !== fulId);
+      render();
+      saveLocalAndSync();
+    }
+
+    function removeSupply(id) {
+      const item = (state.supplies || []).find(s => s.id === id);
+      if (!item) return;
+      pushUndo();
+      state.supplies = state.supplies.filter(s => s.id !== id);
+      showSupplyFeedback(`Removed "${item.name}" from inventory. Use Undo Last to restore.`);
+      render();
+      saveLocalAndSync();
     }
 
     function addSupplyItem() {
       const input = document.getElementById("custom-supply-input");
       const name = input.value.trim();
-      if (!name) return;
+      if (!name) {
+        showSupplyFeedback("Type a supply name first.");
+        return;
+      }
+      if (!Array.isArray(state.supplies)) state.supplies = [];
+
+      const existing = state.supplies.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        showSupplyFeedback(`"${existing.name}" is already in your Quick-Select Inventory.`);
+        input.value = "";
+        return;
+      }
+
       pushUndo();
-      state.supplies.push({ id: "s-" + Date.now(), name, needed: true });
+      state.supplies.push({ id: "s-" + Date.now(), name });
       input.value = "";
+      showSupplyFeedback(`Added "${name}" to Quick-Select Inventory. Tap it to request!`, true);
       render();
       saveLocalAndSync();
     }
@@ -1783,6 +2055,7 @@
       const text = input.value.trim();
       if (!text) return;
       pushUndo();
+      if (!Array.isArray(state.feedbackItems)) state.feedbackItems = [];
       state.feedbackItems.unshift({
         id: "f-" + Date.now(),
         author,
@@ -1791,6 +2064,13 @@
         ts: new Date().toLocaleString()
       });
       input.value = "";
+      render();
+      saveLocalAndSync();
+    }
+
+    function removeFeedback(id) {
+      pushUndo();
+      state.feedbackItems = (state.feedbackItems || []).filter(f => f.id !== id);
       render();
       saveLocalAndSync();
     }
@@ -1823,18 +2103,23 @@
         pill.className = "day-pill";
       }
 
-      // Daily tasks
+      // Daily tasks (with delete button)
       const dailyList = document.getElementById("daily-task-list");
       const tasks = state.tasksByDay[day] || [];
-      dailyList.innerHTML = tasks.map(t => `
-        <li class="task-item ${t.done ? "done" : ""}">
-          <div class="task-left">
-            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('day','${t.id}')" />
-            <span>${t.text}</span>
-          </div>
-          ${tagHtml(t.tier)}
-        </li>
-      `).join("");
+      dailyList.innerHTML = tasks.length
+        ? tasks.map(t => `
+            <li class="task-item ${t.done ? "done" : ""}">
+              <div class="task-left">
+                <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask('day','${t.id}')" />
+                <span>${t.text}</span>
+              </div>
+              <div class="task-right">
+                ${tagHtml(t.tier)}
+                <button type="button" class="item-del-btn" title="Remove task" aria-label="Remove task" onclick="removeTask('day','${t.id}')">&times;</button>
+              </div>
+            </li>
+          `).join("")
+        : `<li class="task-item" style="color:#9a9aa6; font-size:0.84rem;">No tasks listed for ${day}. Add one below.</li>`;
 
       // Tickers (all 3)
       const activeTasks = tasks.filter(t => !t.done).map(t => t.text);
@@ -1843,24 +2128,65 @@
       document.getElementById("user-ticker-text").textContent = state.userTicker;
       document.getElementById("quote-ticker-text").textContent = `"${getDailyQuote()}"`;
 
-      // Core chores
-      document.getElementById("core-chore-list").innerHTML = state.coreChores.map(c => `
-        <li class="task-item ${c.done ? "done" : ""}">
-          <div class="task-left">
-            <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleTask('core','${c.id}')" />
-            <span>${c.text}</span>
-          </div>
-          ${tagHtml(c.tier)}
-        </li>
-      `).join("");
+      // Core chores (with delete button)
+      document.getElementById("core-chore-list").innerHTML = (state.coreChores || []).length
+        ? state.coreChores.map(c => `
+            <li class="task-item ${c.done ? "done" : ""}">
+              <div class="task-left">
+                <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleTask('core','${c.id}')" />
+                <span>${c.text}</span>
+              </div>
+              <div class="task-right">
+                ${tagHtml(c.tier)}
+                <button type="button" class="item-del-btn" title="Remove chore" aria-label="Remove chore" onclick="removeTask('core','${c.id}')">&times;</button>
+              </div>
+            </li>
+          `).join("")
+        : `<li class="task-item" style="color:#9a9aa6; font-size:0.84rem;">No swap chores listed. Add one below.</li>`;
 
-      // Supplies
-      document.getElementById("supplies-grid").innerHTML = state.supplies.map(s => `
-        <label class="supply-item">
-          <input type="checkbox" ${s.needed ? "checked" : ""} onchange="toggleSupply('${s.id}')" />
-          <span>${s.name}</span>
-        </label>
-      `).join("");
+      // 3-Part Supplies Request Tracker
+      if (!Array.isArray(state.supplies)) state.supplies = structuredClone(DEFAULT_STATE.supplies);
+      if (!Array.isArray(state.supplyRequests)) state.supplyRequests = [];
+      if (!Array.isArray(state.supplyFulfilled)) state.supplyFulfilled = [];
+
+      document.getElementById("supplies-inventory").innerHTML = state.supplies.length
+        ? state.supplies.map(s => {
+            const safeName = s.name.replace(/'/g, "\\'");
+            return `
+              <span class="supply-chip">
+                <button type="button" class="supply-chip-btn" onclick="requestSupply('${safeName}')" title="Tap to request ${s.name}">+ ${s.name}</button>
+                <button type="button" class="item-del-btn" title="Remove ${s.name} from inventory" aria-label="Remove ${s.name}" onclick="removeSupply('${s.id}')">&times;</button>
+              </span>
+            `;
+          }).join("")
+        : `<span style="color:#9a9aa6; font-size:0.8rem;">No inventory items yet. Add one below.</span>`;
+
+      document.getElementById("supplies-requested-list").innerHTML = state.supplyRequests.length
+        ? state.supplyRequests.map(r => `
+            <li class="supply-log-item">
+              <div>
+                <strong>${r.name}</strong>
+                <div class="supply-log-meta">Requested: ${r.dateRequested}</div>
+              </div>
+              <div class="supply-log-actions">
+                <button type="button" class="btn btn-green" onclick="fulfillSupplyRequest('${r.id}')">Mark Fulfilled</button>
+                <button type="button" class="item-del-btn" title="Cancel request" aria-label="Cancel request" onclick="removeSupplyRequest('${r.id}')">&times;</button>
+              </div>
+            </li>
+          `).join("")
+        : `<li class="supply-log-item" style="border-left-color:#3a3a46; color:#9a9aa6;">No open requests. Tap an inventory button above to request an item.</li>`;
+
+      document.getElementById("supplies-fulfilled-list").innerHTML = state.supplyFulfilled.length
+        ? state.supplyFulfilled.map(f => `
+            <li class="supply-log-item fulfilled">
+              <div>
+                <strong>${f.name}</strong>
+                <div class="supply-log-meta">Requested: ${f.dateRequested} • Fulfilled: ${f.dateFulfilled}</div>
+              </div>
+              <button type="button" class="item-del-btn" title="Remove from history" aria-label="Remove from history" onclick="removeFulfilledSupply('${f.id}')">&times;</button>
+            </li>
+          `).join("")
+        : `<li class="supply-log-item fulfilled" style="border-left-color:#3a3a46; color:#9a9aa6;">No fulfilled requests yet.</li>`;
 
       // Weekly Overview
       const weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -1880,7 +2206,7 @@
         </div>
       `).join("");
 
-      // Notes & Feedback
+      // Notes & Feedback (with delete button)
       document.getElementById("free-day-checkbox").checked = !!state.freeDayLogged;
       document.getElementById("comms-note").value = state.commsNote || "";
       document.getElementById("meal-plan-note").value = state.mealPlanNote || "";
@@ -1890,8 +2216,11 @@
       fbLog.innerHTML = (state.feedbackItems || []).length
         ? state.feedbackItems.map(f => `
             <li class="feedback-entry">
-              <div class="feedback-meta"><strong>${f.author}</strong> • ${f.type} • ${f.ts}</div>
-              <div>${f.text}</div>
+              <div class="feedback-body">
+                <div class="feedback-meta"><strong>${f.author}</strong> • ${f.type} • ${f.ts}</div>
+                <div>${f.text}</div>
+              </div>
+              <button type="button" class="item-del-btn" title="Remove feedback item" aria-label="Remove feedback item" onclick="removeFeedback('${f.id}')">&times;</button>
             </li>
           `).join("")
         : `<li class="feedback-entry" style="border-left-color:#3a3a46; color:#9a9aa6;">No feedback logged yet.</li>`;
