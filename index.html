@@ -67,7 +67,7 @@
 
     body.xmas-theme .main-hex-wrap,
     body.xmas-theme .hex-badge-wrap {
-      background: var(--gold);
+      background: linear-gradient(145deg, #fff3b0 0%, var(--gold) 50%, #9b7a16 100%);
     }
 
     body.xmas-theme .btn-red {
@@ -242,6 +242,19 @@
       display: inline-flex;
       flex-shrink: 0;
       margin-top: 8px;
+      filter:
+        drop-shadow(0 4px 0 #4a070c)
+        drop-shadow(0 10px 16px rgba(0, 0, 0, 0.78))
+        drop-shadow(0 0 12px rgba(217, 30, 42, 0.42));
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+
+    .main-hex-holder:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter:
+        drop-shadow(0 6px 0 #4a070c)
+        drop-shadow(0 14px 22px rgba(0, 0, 0, 0.85))
+        drop-shadow(0 0 18px rgba(255, 59, 78, 0.6));
     }
 
     .main-hex-holder .santa-hat {
@@ -257,6 +270,19 @@
       display: inline-flex;
       flex-shrink: 0;
       margin-top: 6px;
+      filter:
+        drop-shadow(0 3px 0 #4a070c)
+        drop-shadow(0 7px 12px rgba(0, 0, 0, 0.75))
+        drop-shadow(0 0 9px rgba(217, 30, 42, 0.35));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .hex-badge-holder:hover {
+      transform: translateY(-2px) scale(1.04);
+      filter:
+        drop-shadow(0 5px 0 #4a070c)
+        drop-shadow(0 11px 16px rgba(0, 0, 0, 0.82))
+        drop-shadow(0 0 14px rgba(255, 59, 78, 0.55));
     }
 
     .hex-badge-holder .santa-hat {
@@ -355,16 +381,16 @@
       gap: 14px;
     }
 
-    /* Larger Main SH Hexagon Logo */
+    /* Futuristic 3D Beveled Main SH Hexagon Logo */
     .main-hex-wrap {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 88px;
-      height: 76px;
+      width: 90px;
+      height: 78px;
       flex-shrink: 0;
-      background: #000;
-      padding: 3px;
+      background: linear-gradient(150deg, #ff707b 0%, #5a0a10 38%, #180305 68%, #d91e2a 100%);
+      padding: 4px;
       clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
     }
 
@@ -375,30 +401,47 @@
       justify-content: center;
       width: 100%;
       height: 100%;
-      background: var(--red);
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255, 165, 173, 0.42) 0%, transparent 45%),
+        linear-gradient(155deg, #ff3849 0%, #d91e2a 46%, #7d0c14 100%);
       clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
       overflow: hidden;
     }
 
-    /* Thick point-to-point diagonal black stripe (corner to corner) */
+    /* Glossy top-half chamfer sheen for 3D depth */
+    .main-hex::after,
+    .hex-badge::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 44%, rgba(0, 0, 0, 0.28) 54%, rgba(0, 0, 0, 0.42) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Thick recessed diagonal obsidian stripe (corner to corner) */
     .main-hex::before,
     .hex-badge::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: #0b0b0c;
+      background: linear-gradient(155deg, #272730 0%, #09090b 52%, #18181f 100%);
       clip-path: polygon(16% 0%, 34% 0%, 84% 100%, 66% 100%);
       z-index: 1;
     }
 
     .main-hex span {
       position: relative;
-      z-index: 2;
-      color: #fff;
+      z-index: 3;
+      color: #ffffff;
       font-weight: 900;
       font-size: 1.55rem;
       letter-spacing: 0.08em;
-      text-shadow: 0 2px 4px #000, 0 0 8px #000;
+      text-shadow:
+        0 1px 0 #d4d4dc,
+        0 2px 0 #7a1017,
+        0 4px 6px rgba(0, 0, 0, 0.9),
+        0 0 10px rgba(255, 90, 102, 0.55);
     }
 
     .hub-title {
@@ -608,7 +651,7 @@
       grid-column: 1 / -1;
     }
 
-    /* Regular Hexagon Section Badges with Thick Point-to-Point Black Stripe */
+    /* Futuristic 3D Beveled Hexagon Section Badges */
     .section-header {
       display: flex;
       align-items: center;
@@ -629,11 +672,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 74px;
-      height: 64px;
+      width: 76px;
+      height: 66px;
       flex-shrink: 0;
-      background: #000;
-      padding: 3px;
+      background: linear-gradient(150deg, #ff707b 0%, #5a0a10 38%, #180305 68%, #d91e2a 100%);
+      padding: 3.5px;
       clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
     }
 
@@ -646,7 +689,9 @@
       width: 100%;
       height: 100%;
       padding: 0 6px;
-      background: var(--red);
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255, 165, 173, 0.38) 0%, transparent 45%),
+        linear-gradient(155deg, #ff3849 0%, #d91e2a 48%, #7d0c14 100%);
       color: #fff;
       font-weight: 900;
       font-size: 0.62rem;
@@ -659,8 +704,11 @@
 
     .hex-badge span {
       position: relative;
-      z-index: 2;
-      text-shadow: 0 1px 3px #000, 0 0 6px #000;
+      z-index: 3;
+      text-shadow:
+        0 1px 0 #7a1017,
+        0 2px 4px rgba(0, 0, 0, 0.92),
+        0 0 8px rgba(255, 90, 102, 0.48);
     }
 
     .section-header h2 {
