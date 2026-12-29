@@ -67,8 +67,7 @@
     }
 
     /* =====================================================================
-       PERMANENT, NON-COLLAPSIBLE TWO-COLUMN LAYOUT
-       Always side-by-side at all viewport widths (270px desktop -> 200px narrow)
+       DESKTOP TWO-COLUMN LAYOUT (SIDEBAR + MAIN STAGE)
        ===================================================================== */
     #app-layout {
       position: relative;
@@ -79,7 +78,7 @@
       width: 100%;
     }
 
-    /* Permanent Left Sidebar */
+    /* Permanent Left Sidebar (Desktop) */
     #sidebar {
       position: sticky;
       top: 0;
@@ -209,6 +208,112 @@
     ::-webkit-scrollbar-track { background: #141418; }
     ::-webkit-scrollbar-thumb { background: #3f3f4a; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--crimson); }
+
+    /* =====================================================================
+       MOBILE RESPONSIVE LAYOUT (<= 768px)
+       Stacks header + swipeable horizontal card bar above full-width card
+       ===================================================================== */
+    @media (max-width: 768px) {
+      #app-layout {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      #sidebar {
+        position: sticky;
+        top: 0;
+        height: auto;
+        width: 100%;
+        border-right: none;
+        border-bottom: 3px solid var(--crimson);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+        overflow: visible;
+        z-index: 30;
+      }
+
+      #sidebar-brand {
+        padding: 12px 14px !important;
+      }
+
+      #sidebar-section-label {
+        display: none;
+      }
+
+      #sidebar-nav {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 8px;
+        padding: 8px 12px 10px !important;
+      }
+
+      #sidebar-nav > * + * {
+        margin-top: 0 !important;
+      }
+
+      #sidebar-nav .nav-btn {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 7px 10px;
+        gap: 7px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        border-color: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      #sidebar-nav .nav-btn .whitespace-normal {
+        white-space: nowrap !important;
+      }
+
+      #sidebar-nav .nav-hex-icon {
+        width: 30px;
+        height: 30px;
+      }
+
+      #sidebar-footer {
+        padding: 8px 12px 10px !important;
+      }
+
+      #main-stage {
+        padding: 14px 12px 32px;
+      }
+
+      #main-stage > header {
+        padding: 14px 16px;
+        margin-bottom: 14px;
+      }
+
+      .shift-card {
+        padding: 20px 16px !important;
+        border-radius: 14px;
+      }
+
+      .rivet {
+        width: 8px;
+        height: 8px;
+      }
+      .rivet-tl { top: 9px; left: 9px; }
+      .rivet-tr { top: 9px; right: 9px; }
+      .rivet-bl { bottom: 9px; left: 9px; }
+      .rivet-br { bottom: 9px; right: 9px; }
+
+      #warning-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        font-size: 0.85rem;
+        padding: 12px 14px;
+      }
+
+      #toast {
+        left: 12px;
+        right: 12px;
+        bottom: 14px;
+        text-align: center;
+      }
+    }
   </style>
 </head>
 <body>
@@ -267,14 +372,14 @@
   <!-- TRANSLUCENT WHITE VEIL (Locked at 27%) -->
   <div id="watermark-veil" aria-hidden="true"></div>
 
-  <!-- PERMANENT TWO-COLUMN APPLICATION SHELL -->
+  <!-- PERMANENT TWO-COLUMN APPLICATION SHELL (STACKS ON MOBILE) -->
   <div id="app-layout">
 
-    <!-- PERMANENT LEFT SIDEBAR -->
+    <!-- SIDEBAR (LEFT ON DESKTOP, STICKY TOP BAR ON MOBILE) -->
     <aside id="sidebar" aria-label="Shift Hub Navigation">
       <!-- Sidebar Header: 3D Red Hexagon SH Badge + SHIFT HUB -->
-      <div class="p-5 border-b border-zinc-800 flex items-center gap-3.5">
-        <svg class="w-12 h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <div id="sidebar-brand" class="p-5 border-b border-zinc-800 flex items-center gap-3.5">
+        <svg class="w-11 h-11 md:w-12 md:h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="miniHex" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#ef4444" />
@@ -287,14 +392,14 @@
         </svg>
         <div class="min-w-0">
           <h1 class="text-xl font-black tracking-wider text-white leading-none" style="font-family:'Black Ops One', sans-serif;">SHIFT HUB</h1>
-          <p class="text-[10.5px] font-bold uppercase tracking-wider text-red-400 mt-1.5 leading-snug">
+          <p class="text-[10.5px] font-bold uppercase tracking-wider text-red-400 mt-1 leading-snug">
             <span id="sidebar-rank">Private</span> Tony Rae<br />Attendant Services Specialist
           </p>
         </div>
       </div>
 
       <!-- Navigation Section -->
-      <div class="px-4 pt-5 pb-2">
+      <div id="sidebar-section-label" class="px-4 pt-5 pb-2">
         <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-zinc-500 px-2">Card Pages</span>
       </div>
 
@@ -357,10 +462,10 @@
         </button>
       </nav>
 
-      <!-- Sidebar Footer: 2-Minute Warning Toggle (Veil Slider Removed, Locked at 27%) -->
-      <div class="p-4 border-t border-zinc-800 bg-zinc-950/90">
+      <!-- Sidebar Footer: 2-Minute Warning Toggle -->
+      <div id="sidebar-footer" class="p-4 border-t border-zinc-800 bg-zinc-950/90">
         <button type="button" id="warning-toggle-btn"
-          class="w-full py-2.5 px-3 rounded-xl font-extrabold text-sm border-2 border-red-800 bg-red-950/60 text-red-200 hover:bg-red-800 hover:text-white transition flex items-center justify-center gap-2 cursor-pointer">
+          class="w-full py-2 px-3 rounded-xl font-extrabold text-sm border-2 border-red-800 bg-red-950/60 text-red-200 hover:bg-red-800 hover:text-white transition flex items-center justify-center gap-2 cursor-pointer">
           <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
           </svg>
