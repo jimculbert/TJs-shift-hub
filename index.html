@@ -36,8 +36,30 @@
     }
 
     /* =====================================================================
-       BACKGROUND WATERMARK & TRANSLUCENT WHITE VEIL (LOCKED AT 27%)
+       3D GLOSSY RED & BLACK HEXAGON WALLPAPER + BACKLIT GLOW
        Strictly pointer-events: none and z-index: 0 so clicks are NEVER blocked
+       ===================================================================== */
+    #hex-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(220, 38, 38, 0.38) 0%, transparent 45%),
+        radial-gradient(circle at 78% 75%, rgba(185, 28, 28, 0.32) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, #1c0b0d 0%, #09090b 85%);
+      overflow: hidden;
+    }
+
+    #hex-wallpaper svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+
+    /* =====================================================================
+       BACKGROUND WATERMARK & TRANSLUCENT WHITE VEIL (LOCKED AT 27%)
        ===================================================================== */
     #watermark-layer {
       position: fixed;
@@ -47,15 +69,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at center, #1b1b21 0%, #0e0e10 75%);
       overflow: hidden;
     }
 
     #watermark-svg {
       width: min(86vw, 880px);
       height: min(86vh, 880px);
-      filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.7));
+      filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.8));
       user-select: none;
+      opacity: 0.88;
     }
 
     #watermark-veil {
@@ -124,17 +146,23 @@
       box-shadow: 0 4px 16px rgba(220, 38, 38, 0.25);
     }
 
-    /* Uniform oversized red hexagon icon sized to fit "1-4-1" cleanly */
+    /* 3D Futuristic Red Hexagon Icon */
     .nav-hex-icon {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
-      transition: transform 0.2s ease;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .nav-btn:hover .nav-hex-icon {
+      transform: translateY(-1px) scale(1.06);
+      filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.7));
     }
 
     .nav-btn.active .nav-hex-icon {
-      transform: scale(1.08);
-      filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.85));
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
     }
 
     /* Main Stage */
@@ -203,6 +231,33 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
+    /* Animated 3D Medals, Ribbons, Coins & Cross */
+    @keyframes medalFloat {
+      0%, 100% { transform: translateY(0px) rotateY(0deg); }
+      50% { transform: translateY(-3px) rotateY(8deg); }
+    }
+
+    @keyframes coinShimmer {
+      0%, 100% { filter: drop-shadow(0 4px 10px rgba(255, 255, 255, 0.15)) brightness(1); transform: rotateY(0deg); }
+      50% { filter: drop-shadow(0 0 16px rgba(255, 215, 130, 0.55)) brightness(1.18); transform: rotateY(14deg); }
+    }
+
+    .award-icon-earned-ribbon {
+      animation: medalFloat 3.6s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+
+    .award-icon-earned-coin {
+      animation: coinShimmer 4.2s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+
+    .award-icon-locked {
+      filter: grayscale(100%) contrast(0.7) opacity(0.45);
+      transform: none;
+      animation: none;
+    }
+
     /* Scrollbars */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #141418; }
@@ -211,7 +266,6 @@
 
     /* =====================================================================
        MOBILE RESPONSIVE LAYOUT (<= 768px)
-       Stacks header + swipeable horizontal card bar above full-width card
        ===================================================================== */
     @media (max-width: 768px) {
       #app-layout {
@@ -232,13 +286,8 @@
         z-index: 30;
       }
 
-      #sidebar-brand {
-        padding: 12px 14px !important;
-      }
-
-      #sidebar-section-label {
-        display: none;
-      }
+      #sidebar-brand { padding: 12px 14px !important; }
+      #sidebar-section-label { display: none; }
 
       #sidebar-nav {
         display: flex;
@@ -249,9 +298,7 @@
         padding: 8px 12px 10px !important;
       }
 
-      #sidebar-nav > * + * {
-        margin-top: 0 !important;
-      }
+      #sidebar-nav > * + * { margin-top: 0 !important; }
 
       #sidebar-nav .nav-btn {
         width: auto;
@@ -264,61 +311,50 @@
         background: rgba(255, 255, 255, 0.03);
       }
 
-      #sidebar-nav .nav-btn .whitespace-normal {
-        white-space: nowrap !important;
-      }
-
-      #sidebar-nav .nav-hex-icon {
-        width: 30px;
-        height: 30px;
-      }
-
-      #sidebar-footer {
-        padding: 8px 12px 10px !important;
-      }
-
-      #main-stage {
-        padding: 14px 12px 32px;
-      }
-
-      #main-stage > header {
-        padding: 14px 16px;
-        margin-bottom: 14px;
-      }
-
-      .shift-card {
-        padding: 20px 16px !important;
-        border-radius: 14px;
-      }
-
-      .rivet {
-        width: 8px;
-        height: 8px;
-      }
+      #sidebar-nav .nav-btn .whitespace-normal { white-space: nowrap !important; }
+      #sidebar-nav .nav-hex-icon { width: 32px; height: 32px; }
+      #sidebar-footer { padding: 8px 12px 10px !important; }
+      #main-stage { padding: 14px 12px 32px; }
+      #main-stage > header { padding: 14px 16px; margin-bottom: 14px; }
+      .shift-card { padding: 20px 16px !important; border-radius: 14px; }
+      .rivet { width: 8px; height: 8px; }
       .rivet-tl { top: 9px; left: 9px; }
       .rivet-tr { top: 9px; right: 9px; }
       .rivet-bl { bottom: 9px; left: 9px; }
       .rivet-br { bottom: 9px; right: 9px; }
-
-      #warning-banner {
-        flex-direction: column;
-        align-items: flex-start;
-        font-size: 0.85rem;
-        padding: 12px 14px;
-      }
-
-      #toast {
-        left: 12px;
-        right: 12px;
-        bottom: 14px;
-        text-align: center;
-      }
+      #warning-banner { flex-direction: column; align-items: flex-start; font-size: 0.85rem; padding: 12px 14px; }
+      #toast { left: 12px; right: 12px; bottom: 14px; text-align: center; }
     }
   </style>
 </head>
 <body>
 
-  <!-- FULL-PAGE FIXED WATERMARK: Main Shift-Hub Badge (Crimson Hex + Diagonal Black Stripe + Stencil SHIFT HUB) -->
+  <!-- GLOBAL SVG GRADIENTS FOR 3D RED HEXAGONS -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <linearGradient id="hex3dBody" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff5252" />
+        <stop offset="42%" stop-color="#dc2626" />
+        <stop offset="100%" stop-color="#5c0b0b" />
+      </linearGradient>
+      <linearGradient id="hex3dRim" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fecaca" />
+        <stop offset="50%" stop-color="#b91c1c" />
+        <stop offset="100%" stop-color="#18181b" />
+      </linearGradient>
+      <linearGradient id="hex3dGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="rgba(255,255,255,0.45)" />
+        <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- 1. 3D GLOSSY RED & BLACK HEXAGON WALLPAPER -->
+  <div id="hex-wallpaper" aria-hidden="true">
+    <svg id="hex-wallpaper-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <!-- 2. FULL-PAGE FIXED WATERMARK: Main Shift-Hub Badge -->
   <div id="watermark-layer" aria-hidden="true">
     <svg id="watermark-svg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -336,30 +372,20 @@
           <polygon points="300,44 522,172 522,428 300,556 78,428 78,172" />
         </clipPath>
       </defs>
-
-      <!-- Outer Matte Black Base Shadow -->
       <polygon points="300,24 540,162 540,438 300,576 60,438 60,162" fill="#09090b" stroke="#27272a" stroke-width="4" />
-
-      <!-- Bold Crimson-Red Hexagon -->
       <polygon points="300,44 522,172 522,428 300,556 78,428 78,172" fill="url(#crimsonHexGrad)" stroke="url(#metalRim)" stroke-width="10" />
-
-      <!-- Thick Point-to-Point Diagonal Black Stripe clipped cleanly inside the hexagon -->
       <g clip-path="url(#hexClip)">
         <line x1="60" y1="450" x2="540" y2="150" stroke="#0e0e10" stroke-width="128" />
         <line x1="60" y1="450" x2="540" y2="150" stroke="#27272a" stroke-width="136" stroke-dasharray="10 0" opacity="0.35" />
         <line x1="60" y1="386" x2="540" y2="86" stroke="#fca5a5" stroke-width="3" opacity="0.45" />
         <line x1="60" y1="514" x2="540" y2="214" stroke="#fca5a5" stroke-width="3" opacity="0.45" />
       </g>
-
-      <!-- Corner Rivets -->
       <circle cx="300" cy="82" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
       <circle cx="300" cy="518" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
       <circle cx="114" cy="192" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
       <circle cx="486" cy="192" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
       <circle cx="114" cy="408" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
       <circle cx="486" cy="408" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
-
-      <!-- Bold Military Stencil Lettering: SHIFT HUB -->
       <text x="300" y="278" text-anchor="middle"
             font-family="'Black Ops One', Impact, sans-serif" font-size="94" letter-spacing="8"
             fill="#ffffff" stroke="#0e0e10" stroke-width="6" paint-order="stroke">SHIFT</text>
@@ -369,25 +395,19 @@
     </svg>
   </div>
 
-  <!-- TRANSLUCENT WHITE VEIL (Locked at 27%) -->
+  <!-- 3. TRANSLUCENT WHITE VEIL (Locked at 27%) -->
   <div id="watermark-veil" aria-hidden="true"></div>
 
-  <!-- PERMANENT TWO-COLUMN APPLICATION SHELL (STACKS ON MOBILE) -->
+  <!-- PERMANENT TWO-COLUMN APPLICATION SHELL -->
   <div id="app-layout">
 
-    <!-- SIDEBAR (LEFT ON DESKTOP, STICKY TOP BAR ON MOBILE) -->
+    <!-- SIDEBAR -->
     <aside id="sidebar" aria-label="Shift Hub Navigation">
-      <!-- Sidebar Header: 3D Red Hexagon SH Badge + SHIFT HUB -->
       <div id="sidebar-brand" class="p-5 border-b border-zinc-800 flex items-center gap-3.5">
-        <svg class="w-11 h-11 md:w-12 md:h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="miniHex" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ef4444" />
-              <stop offset="100%" stop-color="#991b1b" />
-            </linearGradient>
-          </defs>
-          <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" fill="url(#miniHex)" stroke="#fca5a5" stroke-width="3" />
+        <svg class="w-11 h-11 md:w-12 md:h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 4px 10px rgba(220,38,38,0.5))">
+          <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="4" />
           <polygon points="50,15 82,32 82,68 50,85 18,68 18,32" fill="#0e0e10" />
+          <polygon points="50,15 82,32 50,42 18,32" fill="url(#hex3dGloss)" opacity="0.5" />
           <text x="50" y="59" text-anchor="middle" font-family="'Black Ops One', Impact, sans-serif" font-size="30" fill="#ffffff">SH</text>
         </svg>
         <div class="min-w-0">
@@ -398,66 +418,44 @@
         </div>
       </div>
 
-      <!-- Navigation Section -->
       <div id="sidebar-section-label" class="px-4 pt-5 pb-2">
         <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-zinc-500 px-2">Card Pages</span>
       </div>
 
-      <!-- Explicit data-card buttons for all 7 selectable cards with uniform labeled hexagons -->
+      <!-- 3D Beveled Red Hexagon Nav Buttons -->
       <nav id="sidebar-nav" class="flex-1 px-3 space-y-1.5 pb-4">
         <button type="button" class="nav-btn active" data-card="daily">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
-            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">DT</text>
-          </svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">DT</text></svg>
           <span class="whitespace-normal break-words">Daily Tasks</span>
         </button>
 
         <button type="button" class="nav-btn" data-card="schedule">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
-            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">WS</text>
-          </svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">WS</text></svg>
           <span class="whitespace-normal break-words">Weekly Schedule</span>
         </button>
 
         <button type="button" class="nav-btn" data-card="supplies">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
-            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">SR</text>
-          </svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">SR</text></svg>
           <span class="whitespace-normal break-words">Supplies Request</span>
         </button>
 
         <button type="button" class="nav-btn" data-card="swaps">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
-            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="10.2" font-weight="900" letter-spacing="-0.3" fill="#ffffff">1-4-1</text>
-          </svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="10.2" font-weight="900" letter-spacing="-0.3" fill="#ffffff">1-4-1</text></svg>
           <span class="whitespace-normal break-words">1-For-1 Swap Board</span>
         </button>
 
         <button type="button" class="nav-btn" data-card="food">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
-            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">FIM</text>
-          </svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">FIM</text></svg>
           <span class="whitespace-normal break-words">Food Inventory &amp; Meals</span>
         </button>
 
         <button type="button" class="nav-btn" data-card="feedback">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
-            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">FB</text>
-          </svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">FB</text></svg>
           <span class="whitespace-normal break-words">Beta Feedback Log</span>
         </button>
 
         <button type="button" class="nav-btn" data-card="achievements">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
-            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">AM</text>
-          </svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">AM</text></svg>
           <span class="whitespace-normal break-words">Achievements &amp; Medals</span>
         </button>
       </nav>
@@ -476,7 +474,6 @@
 
     <!-- MAIN CONTENT STAGE -->
     <main id="main-stage">
-      <!-- 2-Minute Warning Flashing Banner -->
       <div id="warning-banner" class="mb-5 px-5 py-3.5 rounded-xl border-2 text-white font-black tracking-wide items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <span class="px-2.5 py-1 rounded bg-black/40 text-xs uppercase tracking-widest">ALERT</span>
@@ -487,7 +484,6 @@
         </button>
       </div>
 
-      <!-- Top Bar -->
       <header class="mb-6 px-6 py-4 rounded-2xl bg-[#16161a]/95 border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
           <h2 id="stage-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">Daily Tasks</h2>
@@ -500,46 +496,39 @@
         </button>
       </header>
 
-      <!-- Single-Card Viewport -->
-      <div id="card-viewport" class="w-full max-w-4xl mx-auto">
-        <!-- Active card renders here -->
-      </div>
+      <div id="card-viewport" class="w-full max-w-4xl mx-auto"></div>
     </main>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- TOAST -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl bg-zinc-900 border-2 border-red-600 text-white font-bold shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
     Saved
   </div>
 
   <script>
     /* ============================================================================
-     * SHIFT HUB — PERSISTENCE & GOOGLE APPS SCRIPT HOOK
-     * Deployed Google Apps Script Web App URL wired into SYNC_URL below
+     * SHIFT HUB — PERSISTENCE, ADMIN PIN & GOOGLE APPS SCRIPT HOOK
      * ============================================================================
      */
     const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
     const STORAGE_KEY = "tjs_shift_hub_v3_state";
+    const ADMIN_PIN = "2556";
+
+    let adminUnlocked = false;
 
     const CARD_META = {
-      daily:        { title: "Daily Tasks",            subtitle: "Active shift checklist with quick undo" },
+      daily:        { title: "Daily Tasks",            subtitle: "Active shift checklist with auto-attendance & undo" },
       schedule:     { title: "Weekly Schedule",        subtitle: "Core shift structure & 5-week Rotating Thursday schedule" },
       supplies:     { title: "Supplies Request",       subtitle: "Quick-select household restock & fulfillment tracker" },
       swaps:        { title: "1-For-1 Swap Board",     subtitle: "Chore trade ledger & household swap rules" },
       food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
       feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
-      achievements: { title: "Achievements & Medals",  subtitle: "No-call-in attendance streaks, medals & rank progression" }
+      achievements: { title: "Achievements & Medals",  subtitle: "No-call-in attendance streaks, 3D ribbons, coins & rank cross" }
     };
 
     const QUICK_SUPPLIES = [
-      "Dishwasher Pods",
-      "Latex Gloves",
-      "Bleach",
-      "Scouring Pads",
-      "Disinfecting Wipes",
-      "Paper Towels",
-      "Trash Bags",
-      "Dish Soap"
+      "Dishwasher Pods", "Latex Gloves", "Bleach", "Scouring Pads",
+      "Disinfecting Wipes", "Paper Towels", "Trash Bags", "Dish Soap"
     ];
 
     const WEEKLY_STRUCTURE = [
@@ -560,27 +549,189 @@
 
     const RANK_LADDER = [
       { rank: "Private",    minWeeks: 0,  insignia: "E-1", desc: "Starting rank — build momentum one clean week at a time." },
-      { rank: "Corporal",   minWeeks: 4,  insignia: "E-4", desc: "1 full month (4 clean weeks) with zero call-ins." },
-      { rank: "Sergeant",   minWeeks: 12, insignia: "E-5", desc: "3 months (12 clean weeks) of steady reliability." },
-      { rank: "Lieutenant", minWeeks: 26, insignia: "O-1", desc: "6 months (26 clean weeks) of consistent excellence." },
-      { rank: "Captain",    minWeeks: 52, insignia: "O-3", desc: "1 full year (52 clean weeks) — top command status." }
+      { rank: "Corporal",   minWeeks: 4,  insignia: "E-4", desc: "1 full month (4 clean weeks) — Red Corporal Coin." },
+      { rank: "Sergeant",   minWeeks: 12, insignia: "E-5", desc: "3 months (12 clean weeks) — Bronze Sergeant Coin." },
+      { rank: "Lieutenant", minWeeks: 26, insignia: "O-1", desc: "6 months (26 clean weeks) — Silver Lieutenant Coin." },
+      { rank: "Captain",    minWeeks: 52, insignia: "O-3", desc: "1 full year (52 clean weeks) — Gold Captain Cross." }
     ];
 
     const STREAK_MEDALS = [
-      { id: "w1",  weeks: 1,  code: "1W",  label: "1-Week Ribbon",       tier: "Weekly",  desc: "1 full week without a single call-in." },
-      { id: "w2",  weeks: 2,  code: "2W",  label: "2-Week Ribbon",       tier: "Weekly",  desc: "2 consecutive weeks without a call-in." },
-      { id: "w3",  weeks: 3,  code: "3W",  label: "3-Week Ribbon",       tier: "Weekly",  desc: "3 consecutive weeks without a call-in." },
-      { id: "w4",  weeks: 4,  code: "4W",  label: "4-Week / 1-Month",    tier: "Monthly", desc: "4 clean weeks — unlocks Corporal rank." },
-      { id: "m3",  weeks: 12, code: "3M",  label: "3-Month Bronze",      tier: "Monthly", desc: "12 clean weeks — unlocks Sergeant rank." },
-      { id: "m6",  weeks: 26, code: "6M",  label: "6-Month Silver",      tier: "Monthly", desc: "26 clean weeks — unlocks Lieutenant rank." },
-      { id: "m12", weeks: 52, code: "1Y",  label: "1-Year Gold Cross",   tier: "Monthly", desc: "52 clean weeks — unlocks Captain rank." }
+      { id: "w1",  weeks: 1,  label: "1-Week Ribbon",     tier: "Week 1",  desc: "1 full week without a single call-in." },
+      { id: "w2",  weeks: 2,  label: "2-Week Ribbon",     tier: "Week 2",  desc: "2 consecutive weeks without a call-in." },
+      { id: "w3",  weeks: 3,  label: "3-Week Ribbon",     tier: "Week 3",  desc: "3 consecutive weeks without a call-in." },
+      { id: "w4",  weeks: 4,  label: "1-Month Corporal",  tier: "4 Weeks", desc: "4 clean weeks — engraved Red Corporal Coin." },
+      { id: "m3",  weeks: 12, label: "3-Month Sergeant",  tier: "12 Weeks", desc: "12 clean weeks — engraved Bronze Sergeant Coin." },
+      { id: "m6",  weeks: 26, label: "6-Month Lieutenant", tier: "26 Weeks", desc: "26 clean weeks — engraved Silver Lieutenant Coin." },
+      { id: "m12", weeks: 52, label: "1-Year Captain",    tier: "52 Weeks", desc: "52 clean weeks — Gold Templar Cross engraved Captain." }
     ];
 
     const BONUS_MEDALS = [
-      { id: "qm",   code: "QM", label: "Supply Quartermaster", desc: "Fulfill 10 supply requests on the Supplies card." },
-      { id: "zw",   code: "ZW", label: "Zero-Waste Week",      desc: "Complete a 1st or 3rd Thursday fridge cleanout." },
-      { id: "cs",   code: "CS", label: "Clean Sweep",          desc: "Check off every shift task in a single week." }
+      { id: "qm", code: "QM", label: "Supply Quartermaster", desc: "Fulfill 10 supply requests on the Supplies card." },
+      { id: "zw", code: "ZW", label: "Zero-Waste Week",      desc: "Complete a 1st or 3rd Thursday fridge cleanout." },
+      { id: "cs", code: "CS", label: "Clean Sweep",          desc: "Check off every shift task in a single week." }
     ];
+
+    /* ============================================================================
+     * 3D HEXAGON WALLPAPER GENERATOR
+     * ============================================================================
+     */
+    function buildHexWallpaper() {
+      const svg = document.getElementById("hex-wallpaper-svg");
+      if (!svg) return;
+      const r = 46;
+      const dx = r * Math.sqrt(3);
+      const dy = r * 1.5;
+      let defs = `
+        <defs>
+          <linearGradient id="wpBlackTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2e2e36"/>
+            <stop offset="50%" stop-color="#141418"/>
+            <stop offset="100%" stop-color="#09090b"/>
+          </linearGradient>
+          <linearGradient id="wpRedTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff4d4d"/>
+            <stop offset="45%" stop-color="#b91c1c"/>
+            <stop offset="100%" stop-color="#450a0a"/>
+          </linearGradient>
+          <linearGradient id="wpSide" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#7f1d1d"/>
+            <stop offset="100%" stop-color="#050507"/>
+          </linearGradient>
+          <filter id="wpGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+      `;
+      let shapes = "";
+      // Deterministic pseudo-random heights for staggered 3D look
+      let seed = 42;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+      for (let row = -1; row < 14; row++) {
+        for (let col = -1; col < 17; col++) {
+          const cx = col * dx + (row % 2 ? dx / 2 : 0);
+          const cy = row * dy;
+          const isRed = rand() > 0.64;
+          const lift = Math.round(rand() * 14 + 4);
+          const pts = (ox, oy, rad) => {
+            let p = [];
+            for (let i = 0; i < 6; i++) {
+              const ang = (Math.PI / 180) * (60 * i - 30);
+              p.push(`${(ox + rad * Math.cos(ang)).toFixed(1)},${(oy + rad * Math.sin(ang)).toFixed(1)}`);
+            }
+            return p.join(" ");
+          };
+          const glowAttr = isRed && lift > 11 ? 'filter="url(#wpGlow)"' : "";
+          const strokeCol = isRed ? "#ff6b6b" : "#3f3f4a";
+          // Base glow / extrusion shadow
+          shapes += `<polygon points="${pts(cx, cy + 4, r - 2)}" fill="${isRed ? 'rgba(220,38,38,0.45)' : 'rgba(0,0,0,0.85)'}" ${glowAttr}/>`;
+          // Extruded 3D side skirt
+          shapes += `<polygon points="${pts(cx, cy, r - 3)}" fill="url(#wpSide)"/>`;
+          // Raised glossy top cap
+          shapes += `<polygon points="${pts(cx, cy - lift * 0.45, r - 3.5)}" fill="${isRed ? 'url(#wpRedTop)' : 'url(#wpBlackTop)'}" stroke="${strokeCol}" stroke-width="${isRed ? '1.3' : '0.8'}"/>`;
+        }
+      }
+      svg.innerHTML = defs + shapes;
+    }
+
+    /* ============================================================================
+     * 3D AWARD ICON SVGs (RIBBONS, COINS & TEMPLAR CAPTAIN CROSS)
+     * ============================================================================
+     */
+    function getAwardSvg(id, earned) {
+      const cls = earned
+        ? (id.startsWith("w") && id !== "w4" ? "award-icon-earned-ribbon" : "award-icon-earned-coin")
+        : "award-icon-locked";
+
+      // Weeks 1–3: 3D Colored Military Ribbons
+      if (id === "w1") {
+        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
+          <defs><linearGradient id="rib1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="50%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs>
+          <rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/>
+          <rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib1)"/>
+          <rect x="26" y="28" width="6" height="24" fill="#1d4ed8"/>
+          <rect x="37" y="28" width="6" height="24" fill="#f8fafc"/>
+          <rect x="48" y="28" width="6" height="24" fill="#1d4ed8"/>
+          <rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/>
+          <text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#fca5a5">WK 1</text>
+        </svg>`;
+      }
+      if (id === "w2") {
+        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
+          <defs><linearGradient id="rib2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="50%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs>
+          <rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/>
+          <rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib2)"/>
+          <rect x="22" y="28" width="8" height="24" fill="#fbbf24"/>
+          <rect x="36" y="28" width="8" height="24" fill="#064e3b"/>
+          <rect x="50" y="28" width="8" height="24" fill="#fbbf24"/>
+          <rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/>
+          <text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#6ee7b7">WK 2</text>
+        </svg>`;
+      }
+      if (id === "w3") {
+        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
+          <defs><linearGradient id="rib3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="50%" stop-color="#6d28d9"/><stop offset="100%" stop-color="#3b0764"/></linearGradient></defs>
+          <rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/>
+          <rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib3)"/>
+          <rect x="20" y="28" width="6" height="24" fill="#e5e7eb"/>
+          <rect x="37" y="28" width="6" height="24" fill="#facc15"/>
+          <rect x="54" y="28" width="6" height="24" fill="#e5e7eb"/>
+          <rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/>
+          <text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#ddd6fe">WK 3</text>
+        </svg>`;
+      }
+
+      // Week 4 / 1-Month: Red Corporal Coin
+      if (id === "w4") {
+        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
+          <defs><radialGradient id="coinRed" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs>
+          <circle cx="40" cy="42" r="34" fill="#2a0808"/>
+          <circle cx="40" cy="40" r="34" fill="url(#coinRed)" stroke="#fca5a5" stroke-width="3"/>
+          <circle cx="40" cy="40" r="27" fill="none" stroke="#7f1d1d" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fecaca">E-4</text>
+          <text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">CORPORAL</text>
+        </svg>`;
+      }
+
+      // 3-Month: Bronze Sergeant Coin
+      if (id === "m3") {
+        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
+          <defs><radialGradient id="coinBronze" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f6c48a"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></radialGradient></defs>
+          <circle cx="40" cy="42" r="34" fill="#2b1204"/>
+          <circle cx="40" cy="40" r="34" fill="url(#coinBronze)" stroke="#fde68a" stroke-width="3"/>
+          <circle cx="40" cy="40" r="27" fill="none" stroke="#78350f" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fef3c7">E-5</text>
+          <text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">SERGEANT</text>
+        </svg>`;
+      }
+
+      // 6-Month: Silver Lieutenant Coin
+      if (id === "m6") {
+        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
+          <defs><radialGradient id="coinSilver" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#1e293b"/></radialGradient></defs>
+          <circle cx="40" cy="42" r="34" fill="#0f172a"/>
+          <circle cx="40" cy="40" r="34" fill="url(#coinSilver)" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="40" cy="40" r="27" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">O-1</text>
+          <text x="40" y="48" text-anchor="middle" font-size="7.3" font-weight="900" letter-spacing="0.2" fill="#0f172a">LIEUTENANT</text>
+        </svg>`;
+      }
+
+      // 1-Year: Gold Iron/Templar Cross engraved CAPTAIN
+      return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
+        <defs><linearGradient id="goldCross" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#eab308"/><stop offset="100%" stop-color="#713f12"/></linearGradient></defs>
+        <path d="M24,6 L56,6 L49,29 L74,24 L74,56 L51,49 L56,74 L24,74 L31,51 L6,56 L6,24 L29,31 Z"
+              fill="#291704" transform="translate(0,2)"/>
+        <path d="M24,6 L56,6 L49,29 L74,24 L74,56 L51,49 L56,74 L24,74 L31,51 L6,56 L6,24 L29,31 Z"
+              fill="url(#goldCross)" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="40" cy="40" r="14" fill="#422006" stroke="#fde047" stroke-width="1.5"/>
+        <text x="40" y="42.5" text-anchor="middle" font-size="6.4" font-weight="900" letter-spacing="0.2" fill="#fef08a">CAPTAIN</text>
+      </svg>`;
+    }
 
     function uid() {
       return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
@@ -588,6 +739,17 @@
 
     function todayDate() {
       return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function isoToday() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function currentWeekKey() {
+      const d = new Date();
+      const first = new Date(d.getFullYear(), 0, 1);
+      const week = Math.ceil((((d - first) / 86400000) + first.getDay() + 1) / 7);
+      return `${d.getFullYear()}-W${week}`;
     }
 
     function nowTimestamp() {
@@ -612,6 +774,8 @@
           cleanWeeks: 0,
           bestStreak: 0,
           lastUpdated: todayDate(),
+          attendanceDates: [],
+          awardedWeeks: [],
           manualUnlocked: {}
         },
         dailyTasks: [
@@ -632,13 +796,13 @@
           { id: uid(), name: "Milk & Eggs", category: "Fridge", status: "Low" }
         ],
         feedbackLog: [
-          { id: uid(), text: "Upgraded to permanent non-collapsible sidebar and full-page Shift Hub watermark.", timestamp: nowTimestamp() }
+          { id: uid(), text: "Upgraded 3D hexagon wallpaper, animated medals, Option A auto-attendance & Admin PIN.", timestamp: nowTimestamp() }
         ]
       };
     }
 
     let state = loadState();
-    let lastDailySnapshot = null; // For "Undo Last Action" on Daily Tasks
+    let lastDailySnapshot = null;
 
     function loadState() {
       try {
@@ -657,6 +821,28 @@
         console.warn("LocalStorage load failed, using defaults:", err);
       }
       return getDefaultState();
+    }
+
+    function recordAutoAttendance() {
+      const ach = state.achievements;
+      if (!Array.isArray(ach.attendanceDates)) ach.attendanceDates = [];
+      if (!Array.isArray(ach.awardedWeeks)) ach.awardedWeeks = [];
+      const today = isoToday();
+      const anyDone = state.dailyTasks.some(t => t.done);
+      if (anyDone && !ach.attendanceDates.includes(today)) {
+        ach.attendanceDates.push(today);
+        const wk = currentWeekKey();
+        // Count unique dates logged in the last 7 days
+        const sevenDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+        const recentCount = ach.attendanceDates.filter(d => d >= sevenDaysAgo).length;
+        if (recentCount >= 5 && !ach.awardedWeeks.includes(wk)) {
+          ach.awardedWeeks.push(wk);
+          ach.cleanWeeks = (ach.cleanWeeks || 0) + 1;
+          if (ach.cleanWeeks > (ach.bestStreak || 0)) ach.bestStreak = ach.cleanWeeks;
+          ach.lastUpdated = todayDate();
+          showToast(`5 shift days logged! +1 Clean Week (${ach.cleanWeeks})`);
+        }
+      }
     }
 
     function getCurrentRankInfo() {
@@ -679,7 +865,7 @@
       el.textContent = current.rank;
     }
 
-    function saveState(toastMessage) {
+    function saveState(toastMessage, skipCloud = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         setSyncStatus("Local Saved", "emerald");
@@ -689,7 +875,7 @@
       }
       updateSidebarRank();
       if (toastMessage) showToast(toastMessage);
-      if (SYNC_URL) pushCloudSync();
+      if (SYNC_URL && !skipCloud) pushCloudSync();
     }
 
     async function pullCloudSync() {
@@ -763,16 +949,13 @@
       toastTimer = setTimeout(() => {
         el.classList.add("translate-y-24", "opacity-0");
         el.classList.remove("translate-y-0", "opacity-100");
-      }, 2200);
+      }, 2400);
     }
 
-    /* ============================================================================
-       NAVIGATION & HEADER RENDERING
-       ============================================================================ */
     function selectCard(cardId) {
       if (!CARD_META[cardId]) return;
       state.activeCard = cardId;
-      saveState();
+      saveState(undefined, true);
       updateSidebarHighlight();
       updateHeader();
       renderActiveCard();
@@ -780,8 +963,7 @@
 
     function updateSidebarHighlight() {
       document.querySelectorAll("#sidebar-nav .nav-btn[data-card]").forEach(btn => {
-        const isMatch = btn.getAttribute("data-card") === state.activeCard;
-        btn.classList.toggle("active", isMatch);
+        btn.classList.toggle("active", btn.getAttribute("data-card") === state.activeCard);
       });
     }
 
@@ -865,7 +1047,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
               <h3 class="text-3xl font-black text-white">Daily Tasks</h3>
-              <p class="text-zinc-400 text-base mt-1">Check off completed shift tasks or press Enter to add a new one.</p>
+              <p class="text-zinc-400 text-base mt-1">Checking off shift tasks logs your daily attendance automatically.</p>
             </div>
             <div class="flex items-center gap-3">
               <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
@@ -902,7 +1084,6 @@
     /* ==================== 2. WEEKLY SCHEDULE ==================== */
     function buildScheduleCard() {
       const currentWeek = Math.min(5, Math.ceil(new Date().getDate() / 7));
-
       const weekRows = WEEKLY_STRUCTURE.map(w => `
         <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/90 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
           <div>
@@ -937,12 +1118,10 @@
             <h3 class="text-3xl font-black text-white">Weekly Schedule</h3>
             <p class="text-zinc-400 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p>
           </div>
-
           <div class="space-y-3">
             <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4>
             <div class="grid grid-cols-1 gap-3">${weekRows}</div>
           </div>
-
           <div class="space-y-3 pt-4 border-t border-zinc-800">
             <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Rotating Thursday Schedule (Currently Week ${currentWeek})</h4>
             <div class="space-y-3">${thuRows}</div>
@@ -998,9 +1177,7 @@
             <h3 class="text-3xl font-black text-white">Supplies Request</h3>
             <p class="text-zinc-400 text-base mt-1">Tap a quick-select button or type a custom item and press Enter.</p>
           </div>
-
           <div class="flex flex-wrap gap-2.5">${quickBtns}</div>
-
           <div class="flex flex-col sm:flex-row gap-3">
             <input id="supply-input" type="text" placeholder="Type custom supply item and press Enter..."
               class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
@@ -1009,19 +1186,13 @@
               Request
             </button>
           </div>
-
           <div class="space-y-3 pt-2">
             <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Requested (${state.suppliesRequested.length})</h4>
-            <ul class="space-y-3">
-              ${reqHtml || `<li class="p-5 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">All stocked up! No pending requests.</li>`}
-            </ul>
+            <ul class="space-y-3">${reqHtml || `<li class="p-5 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">All stocked up! No pending requests.</li>`}</ul>
           </div>
-
           <div class="space-y-3 pt-4 border-t border-zinc-800">
             <h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">Fulfilled (${state.suppliesFulfilled.length})</h4>
-            <ul class="space-y-2.5">
-              ${fulHtml || `<li class="p-4 text-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl text-sm">No fulfilled items yet.</li>`}
-            </ul>
+            <ul class="space-y-2.5">${fulHtml || `<li class="p-4 text-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl text-sm">No fulfilled items yet.</li>`}</ul>
           </div>
         </div>
       `;
@@ -1045,9 +1216,7 @@
               <button type="button" data-action="toggle-swap-status" data-id="${s.id}"
                 class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${
                   approved ? "bg-emerald-900/70 text-emerald-200 border-emerald-500" : "bg-amber-950/70 text-amber-300 border-amber-700 hover:bg-amber-900/70"
-                }">
-                ${escapeHtml(s.status)}
-              </button>
+                }">${escapeHtml(s.status)}</button>
               <button type="button" data-action="delete-swap" data-id="${s.id}"
                 class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete swap">
                 <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
@@ -1065,7 +1234,6 @@
               <p><strong class="text-red-400">Core Swap Rules:</strong> Light/Heavy 1-for-1 swaps allowed &bull; <strong>Mon/Wed/Fri Meals &amp; Dishes are LOCKED from swaps</strong> &bull; 1 Weekly Free Day.</p>
             </div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
             <input id="swap-offered-input" type="text" placeholder="Chore Offered..."
               class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
@@ -1076,10 +1244,7 @@
               Log Swap
             </button>
           </div>
-
-          <ul class="space-y-3">
-            ${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No swaps logged yet.</li>`}
-          </ul>
+          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No swaps logged yet.</li>`}</ul>
         </div>
       `;
     }
@@ -1098,9 +1263,7 @@
               <button type="button" data-action="cycle-food-status" data-id="${f.id}"
                 class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${
                   isLow ? "bg-amber-950/80 text-amber-300 border-amber-600" : "bg-emerald-950/70 text-emerald-300 border-emerald-700"
-                }">
-                ${escapeHtml(f.status)}
-              </button>
+                }">${escapeHtml(f.status)}</button>
               <button type="button" data-action="delete-food" data-id="${f.id}"
                 class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete food item">
                 <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
@@ -1116,7 +1279,6 @@
             <h3 class="text-3xl font-black text-white">Food Inventory &amp; Meals</h3>
             <p class="text-zinc-400 text-base mt-1">Track Fridge, Pantry, Freezer staples and Mon/Wed/Fri Meal Plans. Tap status to cycle.</p>
           </div>
-
           <div class="flex flex-col sm:flex-row gap-3">
             <select id="food-category-select" class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
               <option value="Fridge">Fridge</option>
@@ -1131,10 +1293,7 @@
               Add Item
             </button>
           </div>
-
-          <ul class="space-y-3">
-            ${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No food items logged yet.</li>`}
-          </ul>
+          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No food items logged yet.</li>`}</ul>
         </div>
       `;
     }
@@ -1161,7 +1320,6 @@
             <h3 class="text-3xl font-black text-white">Beta Feedback Log</h3>
             <p class="text-zinc-400 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p>
           </div>
-
           <div class="flex flex-col sm:flex-row gap-3">
             <input id="feedback-input" type="text" placeholder="Type a note, bug, or idea and press Enter..."
               class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
@@ -1170,73 +1328,75 @@
               Log Note
             </button>
           </div>
-
-          <ul class="space-y-3">
-            ${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No feedback logged yet.</li>`}
-          </ul>
+          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No feedback logged yet.</li>`}</ul>
         </div>
       `;
     }
 
     /* ==================== 7. ACHIEVEMENTS & MEDALS ==================== */
     function buildAchievementsCard() {
-      const ach = state.achievements || { cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), manualUnlocked: {} };
+      const ach = state.achievements || { cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), attendanceDates: [], manualUnlocked: {} };
       const { current, next, weeks } = getCurrentRankInfo();
       const manual = ach.manualUnlocked || {};
+      const fulfilledCount = state.suppliesFulfilled ? state.suppliesFulfilled.length : 0;
+
+      const sevenDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+      const daysThisWeek = Array.isArray(ach.attendanceDates)
+        ? ach.attendanceDates.filter(d => d >= sevenDaysAgo).length
+        : 0;
 
       const pct = next
         ? Math.min(100, Math.round(((weeks - current.minWeeks) / (next.minWeeks - current.minWeeks)) * 100))
         : 100;
 
       const streakMedalsHtml = STREAK_MEDALS.map(m => {
-        const earned = weeks >= m.weeks || Boolean(manual[m.id]);
+        const earned = weeks >= m.weeks;
         return `
-          <button type="button" data-action="toggle-medal" data-medal="${m.id}"
-            class="text-left p-4 rounded-xl border-2 transition cursor-pointer flex items-start gap-3.5 ${
-              earned
-                ? "bg-red-950/45 border-red-500 shadow-lg"
-                : "bg-zinc-900/75 border-zinc-800 opacity-65 hover:opacity-95"
-            }">
-            <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 ${
-              earned
-                ? "bg-red-600 border-red-300 text-white"
-                : "bg-zinc-800 border-zinc-700 text-zinc-500"
-            }">${escapeHtml(m.code)}</div>
+          <div class="text-left p-4 rounded-xl border-2 flex items-center gap-4 ${
+            earned ? "bg-red-950/45 border-red-500 shadow-lg" : "bg-zinc-900/70 border-zinc-800"
+          }">
+            ${getAwardSvg(m.id, earned)}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400"}">${escapeHtml(m.label)}</p>
+                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-500"}">${escapeHtml(m.label)}</p>
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
                   earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-500 border-zinc-700"
-                }">${earned ? "Earned" : escapeHtml(m.tier)}</span>
+                }">${earned ? "Earned" : "Locked"}</span>
               </div>
-              <p class="text-xs text-zinc-400 mt-1">${escapeHtml(m.desc)}</p>
+              <p class="text-xs ${earned ? "text-zinc-300" : "text-zinc-600"} mt-1">${escapeHtml(m.desc)}</p>
             </div>
-          </button>
+          </div>
         `;
       }).join("");
 
       const bonusMedalsHtml = BONUS_MEDALS.map(m => {
-        const earned = Boolean(manual[m.id]);
+        const autoEarned = (m.id === "qm" && fulfilledCount >= 10);
+        const earned = autoEarned || Boolean(manual[m.id]);
+        const btnAttrs = adminUnlocked
+          ? `data-action="admin-toggle-medal" data-medal="${m.id}"`
+          : `disabled`;
         return `
-          <button type="button" data-action="toggle-medal" data-medal="${m.id}"
-            class="text-left p-4 rounded-xl border-2 transition cursor-pointer flex items-start gap-3.5 ${
+          <button type="button" ${btnAttrs}
+            class="text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${
+              adminUnlocked ? "cursor-pointer hover:border-amber-400" : "cursor-default"
+            } ${
               earned
                 ? "bg-amber-950/40 border-amber-500 shadow-lg"
-                : "bg-zinc-900/75 border-zinc-800 opacity-65 hover:opacity-95"
+                : "bg-zinc-900/70 border-zinc-800"
             }">
             <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 ${
               earned
                 ? "bg-amber-600 border-amber-300 text-white"
-                : "bg-zinc-800 border-zinc-700 text-zinc-500"
+                : "bg-zinc-800 border-zinc-700 text-zinc-600"
             }">${escapeHtml(m.code)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400"}">${escapeHtml(m.label)}</p>
+                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-500"}">${escapeHtml(m.label)}</p>
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
                   earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-500 border-zinc-700"
-                }">${earned ? "Earned" : "Tap to Award"}</span>
+                }">${earned ? "Earned" : adminUnlocked ? "Admin Grant" : "Admin Only"}</span>
               </div>
-              <p class="text-xs text-zinc-400 mt-1">${escapeHtml(m.desc)}</p>
+              <p class="text-xs ${earned ? "text-zinc-300" : "text-zinc-600"} mt-1">${escapeHtml(m.desc)}</p>
             </div>
           </button>
         `;
@@ -1251,7 +1411,7 @@
               ? "bg-red-950/45 border-red-500"
               : unlocked
                 ? "bg-zinc-900/90 border-emerald-800/70"
-                : "bg-zinc-900/60 border-zinc-800 opacity-70"
+                : "bg-zinc-900/60 border-zinc-800 opacity-65"
           }">
             <div class="flex items-center gap-3">
               <span class="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-black text-xs border ${
@@ -1278,22 +1438,35 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
               <h3 class="text-3xl font-black text-white">Achievements &amp; Medals</h3>
-              <p class="text-zinc-400 text-base mt-1">Track no-call-in streaks, unlock medals, and climb from Private to Captain.</p>
+              <p class="text-zinc-400 text-base mt-1">Auto-unlocked from Daily Tasks attendance. Unearned awards stay grayed out.</p>
             </div>
-            <div class="px-4 py-2 rounded-xl bg-red-950/60 border-2 border-red-600 text-right">
-              <p class="text-[10px] font-bold uppercase tracking-widest text-red-300">Active Rank</p>
-              <p class="text-lg font-black text-white leading-tight">${escapeHtml(current.rank)} (${escapeHtml(current.insignia)})</p>
+            <div class="flex items-center gap-3">
+              <button type="button" data-action="admin-lock-btn"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
+                  adminUnlocked
+                    ? "border-amber-400 bg-amber-950/70 text-amber-200 hover:bg-amber-900"
+                    : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-red-500"
+                }">
+                ${adminUnlocked ? "🔓 Admin Unlocked (Lock)" : "🔒 Admin Unlock (PIN)"}
+              </button>
+              <div class="px-4 py-2 rounded-xl bg-red-950/60 border-2 border-red-600 text-right">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-red-300">Active Rank</p>
+                <p class="text-lg font-black text-white leading-tight">${escapeHtml(current.rank)} (${escapeHtml(current.insignia)})</p>
+              </div>
             </div>
           </div>
 
-          <!-- Active Streak Controls & Progress Bar -->
+          <!-- Active Streak & Auto-Attendance Readout -->
           <div class="p-5 rounded-xl bg-zinc-900/90 border-2 border-zinc-800 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p class="text-xs font-bold uppercase tracking-widest text-zinc-400">Current No-Call-In Streak</p>
                 <p class="text-4xl font-black text-white mt-0.5">${weeks} <span class="text-lg font-bold text-red-400">${weeks === 1 ? "Week" : "Weeks"}</span></p>
-                <p class="text-xs font-mono text-zinc-500 mt-1">Best Streak: ${ach.bestStreak || 0} wks &bull; Updated: ${escapeHtml(ach.lastUpdated || todayDate())}</p>
+                <p class="text-xs font-mono text-zinc-400 mt-1">
+                  Auto-Attendance (last 7 days): <strong class="text-emerald-400">${daysThisWeek} / 5</strong> shift days &bull; Best: ${ach.bestStreak || 0} wks
+                </p>
               </div>
+              ${adminUnlocked ? `
               <div class="flex flex-wrap gap-2">
                 <button type="button" data-action="inc-streak"
                   class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 border-2 border-emerald-400 text-white font-extrabold text-sm cursor-pointer transition">
@@ -1307,7 +1480,10 @@
                   class="px-4 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-800 border-2 border-red-800 text-red-200 font-bold text-sm cursor-pointer transition">
                   Call-In (Reset)
                 </button>
-              </div>
+              </div>` : `
+              <span class="px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-500">
+                Streak controls locked to Admin PIN
+              </span>`}
             </div>
 
             <div>
@@ -1321,15 +1497,15 @@
             </div>
           </div>
 
-          <!-- Attendance Medals -->
+          <!-- Ribbons, Coins & Captain Cross -->
           <div class="space-y-3">
-            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">No-Call-In Attendance Medals (Auto-Unlock or Tap)</h4>
+            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Ribbons, Coins &amp; Rank Cross (Auto-Unlock)</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${streakMedalsHtml}</div>
           </div>
 
-          <!-- Bonus Medals -->
+          <!-- Bonus Medals (Admin Only) -->
           <div class="space-y-3 pt-4 border-t border-zinc-800">
-            <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals</h4>
+            <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Locked — Admin PIN Required)"}</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}</div>
           </div>
 
@@ -1343,8 +1519,9 @@
     }
 
     /* ============================================================================
-       ACTION HANDLERS (Clean Event Delegation — Zero Inline JS Errors)
-       ============================================================================ */
+     * ACTION HANDLERS
+     * ============================================================================
+     */
     function snapshotDaily() {
       lastDailySnapshot = JSON.parse(JSON.stringify(state.dailyTasks));
     }
@@ -1410,18 +1587,16 @@
     }
 
     /* ============================================================================
-       BOOT & EVENT BINDINGS (DOMContentLoaded)
-       ============================================================================ */
+     * BOOT & EVENT BINDINGS
+     * ============================================================================
+     */
     document.addEventListener("DOMContentLoaded", () => {
-      // 1. Bind all 7 permanent sidebar navigation buttons explicitly via data-card
+      buildHexWallpaper();
+
       document.querySelectorAll("#sidebar-nav .nav-btn[data-card]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const targetCard = btn.getAttribute("data-card");
-          selectCard(targetCard);
-        });
+        btn.addEventListener("click", () => selectCard(btn.getAttribute("data-card")));
       });
 
-      // 2. Bind 2-Minute Warning Toggle & Dismiss
       document.getElementById("warning-toggle-btn").addEventListener("click", () => {
         state.warningActive = !state.warningActive;
         applyWarningUI();
@@ -1434,7 +1609,6 @@
         saveState("2-Minute Warning dismissed");
       });
 
-      // 3. Bind Sync Button
       document.getElementById("sync-btn").addEventListener("click", () => {
         if (SYNC_URL) {
           pushCloudSync();
@@ -1444,7 +1618,6 @@
         }
       });
 
-      // 4. Delegated Click Events inside Card Viewport
       const viewport = document.getElementById("card-viewport");
       viewport.addEventListener("click", (e) => {
         const target = e.target.closest("[data-action]");
@@ -1453,9 +1626,7 @@
         const id = target.getAttribute("data-id");
 
         switch (action) {
-          case "add-daily":
-            handleAddDaily();
-            break;
+          case "add-daily": handleAddDaily(); break;
           case "delete-daily":
             snapshotDaily();
             state.dailyTasks = state.dailyTasks.filter(t => t.id !== id);
@@ -1477,9 +1648,7 @@
             renderActiveCard();
             break;
           }
-          case "add-custom-supply":
-            handleAddCustomSupply();
-            break;
+          case "add-custom-supply": handleAddCustomSupply(); break;
           case "fulfill-supply": {
             const idx = state.suppliesRequested.findIndex(s => s.id === id);
             if (idx !== -1) {
@@ -1505,9 +1674,7 @@
             saveState("Fulfilled item removed");
             renderActiveCard();
             break;
-          case "add-swap":
-            handleAddSwap();
-            break;
+          case "add-swap": handleAddSwap(); break;
           case "toggle-swap-status": {
             const sw = state.swaps.find(s => s.id === id);
             if (sw) {
@@ -1522,9 +1689,7 @@
             saveState("Swap removed");
             renderActiveCard();
             break;
-          case "add-food":
-            handleAddFood();
-            break;
+          case "add-food": handleAddFood(); break;
           case "cycle-food-status": {
             const f = state.foodItems.find(x => x.id === id);
             if (f) {
@@ -1540,15 +1705,31 @@
             saveState("Food item removed");
             renderActiveCard();
             break;
-          case "add-feedback":
-            handleAddFeedback();
-            break;
+          case "add-feedback": handleAddFeedback(); break;
           case "delete-feedback":
             state.feedbackLog = state.feedbackLog.filter(x => x.id !== id);
             saveState("Feedback removed");
             renderActiveCard();
             break;
+          case "admin-lock-btn": {
+            if (adminUnlocked) {
+              adminUnlocked = false;
+              showToast("Admin mode locked");
+              renderActiveCard();
+            } else {
+              const entered = prompt("Enter 4-digit Admin PIN:");
+              if (entered === ADMIN_PIN) {
+                adminUnlocked = true;
+                showToast("Admin unlocked");
+                renderActiveCard();
+              } else if (entered !== null) {
+                showToast("Incorrect PIN");
+              }
+            }
+            break;
+          }
           case "inc-streak": {
+            if (!adminUnlocked) return;
             state.achievements.cleanWeeks = (state.achievements.cleanWeeks || 0) + 1;
             if (state.achievements.cleanWeeks > (state.achievements.bestStreak || 0)) {
               state.achievements.bestStreak = state.achievements.cleanWeeks;
@@ -1559,6 +1740,7 @@
             break;
           }
           case "dec-streak": {
+            if (!adminUnlocked) return;
             state.achievements.cleanWeeks = Math.max(0, (state.achievements.cleanWeeks || 0) - 1);
             state.achievements.lastUpdated = todayDate();
             saveState("Streak adjusted");
@@ -1566,25 +1748,26 @@
             break;
           }
           case "reset-streak": {
+            if (!adminUnlocked) return;
             state.achievements.cleanWeeks = 0;
             state.achievements.lastUpdated = todayDate();
             saveState("Streak reset to 0");
             renderActiveCard();
             break;
           }
-          case "toggle-medal": {
+          case "admin-toggle-medal": {
+            if (!adminUnlocked) return;
             const medalId = target.getAttribute("data-medal");
             if (!state.achievements.manualUnlocked) state.achievements.manualUnlocked = {};
             state.achievements.manualUnlocked[medalId] = !state.achievements.manualUnlocked[medalId];
             state.achievements.lastUpdated = todayDate();
-            saveState(state.achievements.manualUnlocked[medalId] ? "Medal awarded!" : "Medal removed");
+            saveState(state.achievements.manualUnlocked[medalId] ? "Bonus medal granted!" : "Bonus medal removed");
             renderActiveCard();
             break;
           }
         }
       });
 
-      // 5. Delegated Checkbox Change Events inside Card Viewport
       viewport.addEventListener("change", (e) => {
         const target = e.target;
         if (target.getAttribute("data-action") === "toggle-daily") {
@@ -1593,13 +1776,13 @@
           if (task) {
             snapshotDaily();
             task.done = target.checked;
+            recordAutoAttendance();
             saveState();
             renderActiveCard();
           }
         }
       });
 
-      // 6. Delegated Enter-to-Add Keydown Events inside Card Viewport
       viewport.addEventListener("keydown", (e) => {
         if (e.key !== "Enter") return;
         const id = e.target.id;
@@ -1610,7 +1793,6 @@
         else if (id === "feedback-input") handleAddFeedback();
       });
 
-      // Initial UI Hydration + Auto-Pull from Google Sheet
       applyWarningUI();
       updateSidebarRank();
       updateSidebarHighlight();
