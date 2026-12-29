@@ -3,38 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shift Hub — TJs-shift-hub</title>
+  <title>Shift Hub — TJs Household Ops</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & Black Ops One (Stencil) Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #0e0e10;
+      --bg-matte: #0e0e10;
       --bg-panel: #16161a;
-      --bg-card: #1d1d22;
-      --border: #2e2e36;
-      --crimson: #b91c1c;
-      --crimson-bright: #dc2626;
-      --crimson-glow: rgba(220, 38, 38, 0.25);
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --green: #16a34a;
-      --veil-opacity: 0.86;
+      --bg-elevated: #1e1e24;
+      --crimson: #dc2626;
+      --crimson-dark: #991b1b;
+      --border-steel: #2e2e38;
+      --veil-opacity: 0.28;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text);
+    html, body {
+      margin: 0;
+      padding: 0;
       min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-matte);
+      color: #f4f4f6;
       overflow-x: hidden;
     }
 
-    /* Full-page SHIFT HUB Hexagon Watermark & Veil */
-    .watermark-layer {
+    /* =====================================================================
+       BACKGROUND WATERMARK & TRANSLUCENT WHITE VEIL
+       Strictly pointer-events: none and z-index: 0 so clicks are NEVER blocked
+       ===================================================================== */
+    #watermark-layer {
       position: fixed;
       inset: 0;
       z-index: 0;
@@ -42,575 +47,379 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background:
-        repeating-linear-gradient(
-          -45deg,
-          rgba(185, 28, 28, 0.08),
-          rgba(185, 28, 28, 0.08) 18px,
-          rgba(0, 0, 0, 0.14) 18px,
-          rgba(0, 0, 0, 0.14) 36px
-        );
+      background: radial-gradient(circle at center, #1b1b21 0%, #0e0e10 75%);
+      overflow: hidden;
     }
 
-    .watermark-badge {
-      width: min(72vw, 560px);
-      aspect-ratio: 1 / 1;
-      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
-      background: linear-gradient(135deg, #18181b 0%, #991b1b 48%, #09090b 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 8px solid #dc2626;
-      box-shadow: 0 0 80px rgba(185, 28, 28, 0.45);
-      opacity: 0.9;
+    #watermark-svg {
+      width: min(86vw, 880px);
+      height: min(86vh, 880px);
+      filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.7));
+      user-select: none;
     }
 
-    .watermark-badge span {
-      font-size: clamp(2.4rem, 6vw, 4.4rem);
-      font-weight: 900;
-      letter-spacing: 0.2em;
-      color: #f9fafb;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
-      line-height: 1.05;
-      text-align: center;
-    }
-
-    .watermark-veil {
+    #watermark-veil {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background: rgba(255, 255, 255, var(--veil-opacity));
-      transition: background 0.15s ease;
+      background-color: rgba(255, 255, 255, var(--veil-opacity));
+      transition: background-color 0.15s ease;
     }
 
-    /* Permanent Two-Column Layout */
-    .app-shell {
+    /* =====================================================================
+       PERMANENT, NON-COLLAPSIBLE TWO-COLUMN LAYOUT
+       Always side-by-side at all viewport widths (270px desktop -> 200px narrow)
+       ===================================================================== */
+    #app-layout {
       position: relative;
-      z-index: 1;
+      z-index: 10;
       display: grid;
-      grid-template-columns: clamp(220px, 24vw, 280px) minmax(0, 1fr);
+      grid-template-columns: clamp(200px, 24vw, 270px) minmax(0, 1fr);
       min-height: 100vh;
+      width: 100%;
     }
 
-    /* Permanent Non-Collapsible Sidebar */
-    .sidebar {
-      background: linear-gradient(180deg, #111114 0%, #19191f 100%);
+    /* Permanent Left Sidebar */
+    #sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(14, 14, 16, 0.97) 0%, rgba(22, 22, 26, 0.98) 100%);
       border-right: 3px solid var(--crimson);
-      padding: 1.25rem 1rem;
+      box-shadow: 6px 0 32px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
-      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.55);
+      overflow-y: auto;
+      z-index: 15;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-hex {
-      width: 44px;
-      height: 48px;
-      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-      background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 0.95rem;
-      color: #fff;
-      letter-spacing: 0.05em;
-      flex-shrink: 0;
-    }
-
-    .brand-text h1 {
-      font-size: 1.25rem;
-      letter-spacing: 0.08em;
-      color: #fff;
-      line-height: 1.1;
-    }
-
-    .brand-text small {
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      letter-spacing: 0.04em;
-    }
-
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-      flex: 1;
-    }
-
+    /* Sidebar Navigation Items */
     .nav-btn {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.85rem 0.9rem;
-      background: #1b1b21;
-      border: 1px solid #2e2e36;
-      border-left: 4px solid transparent;
-      border-radius: 8px;
-      color: #e5e7eb;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: #d4d4d8;
       font-size: 0.98rem;
-      font-weight: 600;
+      font-weight: 700;
       text-align: left;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.18s ease;
     }
 
     .nav-btn:hover {
-      background: #25252e;
-      border-color: #4b5563;
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(220, 38, 38, 0.45);
+      color: #ffffff;
     }
 
     .nav-btn.active {
-      background: linear-gradient(90deg, rgba(185, 28, 28, 0.28) 0%, #1f1f26 100%);
-      border-color: var(--crimson-bright);
-      border-left-color: var(--crimson-bright);
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.34) 0%, rgba(30, 30, 36, 0.95) 100%);
+      border-color: var(--crimson);
       color: #ffffff;
-      box-shadow: 0 0 14px var(--crimson-glow);
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.25);
     }
 
-    .nav-hex {
-      width: 24px;
-      height: 26px;
-      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-      background: linear-gradient(145deg, #ef4444, #7f1d1d);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .nav-hex-icon {
+      width: 22px;
+      height: 22px;
       flex-shrink: 0;
+      transition: transform 0.2s ease;
     }
 
-    .sidebar-controls {
-      border-top: 1px solid var(--border);
-      padding-top: 0.9rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      font-size: 0.82rem;
+    .nav-btn.active .nav-hex-icon {
+      transform: scale(1.16);
+      filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.85));
     }
 
-    .control-row {
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-    }
-
-    .control-row label {
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .control-row input[type="range"] {
-      accent-color: var(--crimson-bright);
-      width: 100%;
-    }
-
-    .sync-status {
-      font-size: 0.76rem;
-      padding: 0.45rem 0.65rem;
-      border-radius: 6px;
-      background: #18181b;
-      border: 1px solid #2e2e36;
-      color: var(--text-muted);
-    }
-
-    .sync-status.ok {
-      border-color: #16a34a;
-      color: #86efac;
-    }
-
-    /* Main Content Single-Card View */
-    .main-area {
-      padding: clamp(1.25rem, 3vw, 2.5rem);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-    }
-
-    .warning-banner {
-      width: 100%;
-      max-width: 900px;
-      margin-bottom: 1rem;
-      padding: 0.75rem 1.1rem;
-      border-radius: 8px;
-      background: #7f1d1d;
-      border: 2px solid #ef4444;
-      color: #fef2f2;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-align: center;
-      display: none;
-    }
-
-    .warning-banner.show {
-      display: block;
-    }
-
-    .card-panel {
-      display: none;
-      width: 100%;
-      max-width: 900px;
-      background: rgba(24, 24, 29, 0.94);
-      border: 3px solid var(--crimson);
-      border-radius: 14px;
-      padding: clamp(1.4rem, 3vw, 2.2rem);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    /* Main Stage */
+    #main-stage {
       position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 20px 24px 40px;
     }
 
-    .card-panel.active {
-      display: block;
+    /* 2-Minute Warning Alert Banner */
+    @keyframes warnFlash {
+      0%, 100% {
+        background-color: rgba(153, 27, 27, 0.92);
+        border-color: #f87171;
+        box-shadow: 0 0 22px rgba(220, 38, 38, 0.55);
+      }
+      50% {
+        background-color: rgba(220, 38, 38, 0.95);
+        border-color: #fecaca;
+        box-shadow: 0 0 34px rgba(248, 113, 113, 0.75);
+      }
     }
 
-    /* Industrial Corner Rivets */
+    #warning-banner {
+      display: none;
+      animation: warnFlash 1.5s infinite;
+    }
+
+    #warning-banner.visible {
+      display: flex;
+    }
+
+    /* Riveted Industrial Card Frame */
+    .shift-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 22, 26, 0.95) 0%, rgba(14, 14, 16, 0.97) 100%);
+      border: 2.5px solid #343440;
+      border-top: 6px solid var(--crimson);
+      border-radius: 18px;
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: cardFadeIn 0.22s ease-out;
+    }
+
     .rivet {
       position: absolute;
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #9ca3af, #374151);
-      border: 1px solid #111827;
+      background: radial-gradient(circle at 30% 30%, #9ca3af, #27272a);
+      border: 1px solid #09090b;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      pointer-events: none;
     }
-    .rivet.tl { top: 10px; left: 10px; }
-    .rivet.tr { top: 10px; right: 10px; }
-    .rivet.bl { bottom: 10px; left: 10px; }
-    .rivet.br { bottom: 10px; right: 10px; }
+    .rivet-tl { top: 14px; left: 14px; }
+    .rivet-tr { top: 14px; right: 14px; }
+    .rivet-bl { bottom: 14px; left: 14px; }
+    .rivet-br { bottom: 14px; right: 14px; }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      padding-bottom: 1rem;
-      margin-bottom: 1.25rem;
-      border-bottom: 2px solid #32323c;
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
-    .card-header h2 {
-      font-size: clamp(1.45rem, 2.6vw, 1.9rem);
-      color: #fff;
-      letter-spacing: 0.04em;
-    }
-
-    .btn {
-      padding: 0.65rem 1.05rem;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      font-size: 0.92rem;
-      font-weight: 700;
+    /* Custom Slider */
+    input[type="range"]#veil-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #2e2e38;
+      border-radius: 999px;
+      outline: none;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    input[type="range"]#veil-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--crimson);
+      border: 2px solid #ffffff;
+      cursor: pointer;
     }
 
-    .btn:active { transform: scale(0.98); }
-
-    .btn-red {
-      background: var(--crimson-bright);
-      color: #fff;
-    }
-    .btn-green {
-      background: var(--green);
-      color: #fff;
-    }
-    .btn-dark {
-      background: #27272f;
-      color: #e5e7eb;
-      border-color: #3f3f4a;
-    }
-    .btn-sm {
-      padding: 0.38rem 0.7rem;
-      font-size: 0.82rem;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 0.6rem;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .input-row input,
-    .input-row select {
-      flex: 1;
-      min-width: 180px;
-      padding: 0.75rem 0.9rem;
-      border-radius: 8px;
-      border: 1px solid #3f3f4a;
-      background: #121216;
-      color: #fff;
-      font-size: 0.98rem;
-    }
-
-    .item-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-
-    .item-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.85rem 1rem;
-      background: #141418;
-      border: 1px solid #2e2e36;
-      border-left: 4px solid var(--crimson);
-      border-radius: 8px;
-      font-size: 1rem;
-    }
-
-    .item-row.done {
-      opacity: 0.65;
-      border-left-color: var(--green);
-      text-decoration: line-through;
-    }
-
-    .item-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 0.2rem;
-    }
-
-    .item-actions {
-      display: flex;
-      gap: 0.45rem;
-      flex-shrink: 0;
-    }
-
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 0.55rem;
-      margin-bottom: 1.15rem;
-    }
-
-    .subhead {
-      font-size: 1.05rem;
-      color: #fca5a5;
-      margin: 1.25rem 0 0.6rem;
-      letter-spacing: 0.03em;
-    }
-
-    .schedule-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.75rem;
-    }
-
-    .day-box {
-      background: #141418;
-      border: 1px solid #2e2e36;
-      border-top: 3px solid var(--crimson);
-      border-radius: 8px;
-      padding: 0.9rem;
-    }
-
-    .day-box h3 {
-      font-size: 1.02rem;
-      color: #fff;
-      margin-bottom: 0.35rem;
-    }
-
-    .day-box p {
-      font-size: 0.92rem;
-      color: #d1d5db;
-      line-height: 1.4;
-    }
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #141418; }
+    ::-webkit-scrollbar-thumb { background: #3f3f4a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--crimson); }
   </style>
 </head>
 <body>
-  <!-- Full-page Watermark -->
-  <div class="watermark-layer" aria-hidden="true">
-    <div class="watermark-badge">
-      <span>SHIFT</span>
-      <span>HUB</span>
-    </div>
-  </div>
-  <div class="watermark-veil" id="watermarkVeil" aria-hidden="true"></div>
 
-  <div class="app-shell">
-    <!-- Permanent Left Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-hex">SH</div>
-        <div class="brand-text">
-          <h1>SHIFT HUB</h1>
-          <small>Single-Card Console</small>
+  <!-- FULL-PAGE FIXED WATERMARK: Main Shift-Hub Badge (Crimson Hex + Diagonal Black Stripe + Stencil SHIFT HUB) -->
+  <div id="watermark-layer" aria-hidden="true">
+    <svg id="watermark-svg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="crimsonHexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ef4444" />
+          <stop offset="50%" stop-color="#dc2626" />
+          <stop offset="100%" stop-color="#7f1d1d" />
+        </linearGradient>
+        <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fca5a5" />
+          <stop offset="50%" stop-color="#991b1b" />
+          <stop offset="100%" stop-color="#18181b" />
+        </linearGradient>
+        <clipPath id="hexClip">
+          <polygon points="300,44 522,172 522,428 300,556 78,428 78,172" />
+        </clipPath>
+      </defs>
+
+      <!-- Outer Matte Black Base Shadow -->
+      <polygon points="300,24 540,162 540,438 300,576 60,438 60,162" fill="#09090b" stroke="#27272a" stroke-width="4" />
+
+      <!-- Bold Crimson-Red Hexagon -->
+      <polygon points="300,44 522,172 522,428 300,556 78,428 78,172" fill="url(#crimsonHexGrad)" stroke="url(#metalRim)" stroke-width="10" />
+
+      <!-- Thick Point-to-Point Diagonal Black Stripe clipped cleanly inside the hexagon -->
+      <g clip-path="url(#hexClip)">
+        <line x1="60" y1="450" x2="540" y2="150" stroke="#0e0e10" stroke-width="128" />
+        <line x1="60" y1="450" x2="540" y2="150" stroke="#27272a" stroke-width="136" stroke-dasharray="10 0" opacity="0.35" />
+        <line x1="60" y1="386" x2="540" y2="86" stroke="#fca5a5" stroke-width="3" opacity="0.45" />
+        <line x1="60" y1="514" x2="540" y2="214" stroke="#fca5a5" stroke-width="3" opacity="0.45" />
+      </g>
+
+      <!-- Corner Rivets -->
+      <circle cx="300" cy="82" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
+      <circle cx="300" cy="518" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
+      <circle cx="114" cy="192" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
+      <circle cx="486" cy="192" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
+      <circle cx="114" cy="408" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
+      <circle cx="486" cy="408" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
+
+      <!-- Bold Military Stencil Lettering: SHIFT HUB -->
+      <text x="300" y="278" text-anchor="middle"
+            font-family="'Black Ops One', Impact, sans-serif" font-size="94" letter-spacing="8"
+            fill="#ffffff" stroke="#0e0e10" stroke-width="6" paint-order="stroke">SHIFT</text>
+      <text x="300" y="380" text-anchor="middle"
+            font-family="'Black Ops One', Impact, sans-serif" font-size="94" letter-spacing="12"
+            fill="#f87171" stroke="#0e0e10" stroke-width="6" paint-order="stroke">HUB</text>
+    </svg>
+  </div>
+
+  <!-- TRANSLUCENT WHITE VEIL (pointer-events: none; z-index: 0) -->
+  <div id="watermark-veil" aria-hidden="true"></div>
+
+  <!-- PERMANENT TWO-COLUMN APPLICATION SHELL -->
+  <div id="app-layout">
+
+    <!-- PERMANENT LEFT SIDEBAR -->
+    <aside id="sidebar" aria-label="Shift Hub Navigation">
+      <!-- Sidebar Header: 3D Red Hexagon SH Badge + SHIFT HUB -->
+      <div class="p-5 border-b border-zinc-800 flex items-center gap-3.5">
+        <svg class="w-12 h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="miniHex" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ef4444" />
+              <stop offset="100%" stop-color="#991b1b" />
+            </linearGradient>
+          </defs>
+          <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" fill="url(#miniHex)" stroke="#fca5a5" stroke-width="3" />
+          <polygon points="50,15 82,32 82,68 50,85 18,68 18,32" fill="#0e0e10" />
+          <text x="50" y="59" text-anchor="middle" font-family="'Black Ops One', Impact, sans-serif" font-size="30" fill="#ffffff">SH</text>
+        </svg>
+        <div class="min-w-0">
+          <h1 class="text-xl font-black tracking-wider text-white leading-none" style="font-family:'Black Ops One', sans-serif;">SHIFT HUB</h1>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-red-400 mt-1">TJs Household Ops</p>
         </div>
       </div>
 
-      <nav class="nav-list" aria-label="Shift Hub Cards">
+      <!-- Navigation Section -->
+      <div class="px-4 pt-5 pb-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-zinc-500 px-2">Card Pages</span>
+      </div>
+
+      <!-- Explicit data-card buttons for all 6 selectable cards -->
+      <nav id="sidebar-nav" class="flex-1 px-3 space-y-1.5">
         <button type="button" class="nav-btn active" data-card="daily">
-          <span class="nav-hex">1</span> Daily Tasks
+          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <span class="truncate">Daily Tasks</span>
         </button>
         <button type="button" class="nav-btn" data-card="schedule">
-          <span class="nav-hex">2</span> Weekly Schedule
+          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <span class="truncate">Weekly Schedule</span>
         </button>
         <button type="button" class="nav-btn" data-card="supplies">
-          <span class="nav-hex">3</span> Supplies Request
+          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <span class="truncate">Supplies Request</span>
         </button>
         <button type="button" class="nav-btn" data-card="swaps">
-          <span class="nav-hex">4</span> 1-For-1 Swap Board
+          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <span class="truncate">1-For-1 Swap Board</span>
         </button>
         <button type="button" class="nav-btn" data-card="food">
-          <span class="nav-hex">5</span> Food &amp; Meals
+          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <span class="truncate">Food Inventory &amp; Meals</span>
         </button>
         <button type="button" class="nav-btn" data-card="feedback">
-          <span class="nav-hex">6</span> Beta Feedback Log
+          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <span class="truncate">Beta Feedback Log</span>
         </button>
       </nav>
 
-      <div class="sidebar-controls">
-        <div class="control-row">
-          <label for="veilRange">
-            <span>Watermark Veil</span>
-            <span id="veilValue">86%</span>
-          </label>
-          <input id="veilRange" type="range" min="35" max="95" value="86" />
+      <!-- Sidebar Footer: 2-Minute Warning Toggle & Watermark Veil Slider -->
+      <div class="p-4 border-t border-zinc-800 bg-zinc-950/90 space-y-4">
+        <button type="button" id="warning-toggle-btn"
+          class="w-full py-2.5 px-3 rounded-xl font-extrabold text-sm border-2 border-red-800 bg-red-950/60 text-red-200 hover:bg-red-800 hover:text-white transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+          <span id="warning-btn-label">2-Minute Warning</span>
+        </button>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="veil-slider" class="text-[11px] font-bold uppercase tracking-wider text-zinc-300">Watermark Veil</label>
+            <span id="veil-value" class="text-xs font-mono font-bold text-red-400 bg-red-950/60 px-2 py-0.5 rounded border border-red-900">28%</span>
+          </div>
+          <input id="veil-slider" type="range" min="0" max="85" value="28" />
         </div>
-
-        <button type="button" class="btn btn-dark btn-sm" id="warningToggle">
-          Toggle 2-Min Warning
-        </button>
-
-        <button type="button" class="btn btn-red btn-sm" id="syncNowBtn">
-          Sync to Google Sheet
-        </button>
-
-        <div class="sync-status" id="syncStatus">Ready (Local + Sheet Sync)</div>
       </div>
     </aside>
 
-    <!-- Active Single Card Stage -->
-    <main class="main-area">
-      <div class="warning-banner" id="warningBanner">
-        2-MINUTE WARNING: Wrap up active tasks and verify the board is synced.
+    <!-- MAIN CONTENT STAGE -->
+    <main id="main-stage">
+      <!-- 2-Minute Warning Flashing Banner -->
+      <div id="warning-banner" class="mb-5 px-5 py-3.5 rounded-xl border-2 text-white font-black tracking-wide items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded bg-black/40 text-xs uppercase tracking-widest">ALERT</span>
+          <span>2-MINUTE WARNING ACTIVE — Wrap up current shift handoff!</span>
+        </div>
+        <button type="button" id="dismiss-warning-btn" class="px-3 py-1 rounded-lg bg-black/40 hover:bg-black/60 text-xs font-bold uppercase cursor-pointer">
+          Dismiss
+        </button>
       </div>
 
-      <!-- 1. Daily Tasks -->
-      <section class="card-panel active" id="card-daily">
-        <span class="rivet tl"></span><span class="rivet tr"></span>
-        <span class="rivet bl"></span><span class="rivet br"></span>
-        <div class="card-header">
-          <h2>Daily Tasks</h2>
-          <button type="button" class="btn btn-dark btn-sm" id="undoTaskBtn">Undo Last Action</button>
+      <!-- Top Bar -->
+      <header class="mb-6 px-6 py-4 rounded-2xl bg-[#16161a]/95 border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h2 id="stage-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">Daily Tasks</h2>
+          <p id="stage-subtitle" class="text-xs sm:text-sm font-medium text-zinc-400 mt-0.5"></p>
         </div>
-        <div class="input-row">
-          <input type="text" id="dailyInput" placeholder="Add a daily task and press Enter..." />
-          <button type="button" class="btn btn-red" id="addDailyBtn">Add Task</button>
-        </div>
-        <ul class="item-list" id="dailyList"></ul>
-      </section>
+        <button type="button" id="sync-btn"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-800 bg-emerald-950/70 text-emerald-300 hover:bg-emerald-900/70 transition flex items-center gap-2 cursor-pointer">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="sync-label">Local Saved</span>
+        </button>
+      </header>
 
-      <!-- 2. Weekly Schedule -->
-      <section class="card-panel" id="card-schedule">
-        <span class="rivet tl"></span><span class="rivet tr"></span>
-        <span class="rivet bl"></span><span class="rivet br"></span>
-        <div class="card-header">
-          <h2>Weekly Schedule &amp; Rotating Thursdays</h2>
-        </div>
-        <div class="schedule-grid">
-          <div class="day-box"><h3>Monday</h3><p>Meals &amp; Dishes (Locked from swaps)</p></div>
-          <div class="day-box"><h3>Tuesday</h3><p>Laundry</p></div>
-          <div class="day-box"><h3>Wednesday</h3><p>Meals &amp; Dishes (Locked from swaps)</p></div>
-          <div class="day-box"><h3>Thursday</h3><p>Rotating Deep Chore (see below)</p></div>
-          <div class="day-box"><h3>Friday</h3><p>Meals &amp; Dishes (Locked from swaps)</p></div>
-          <div class="day-box"><h3>Saturday</h3><p>Makeup Day / Overflow</p></div>
-          <div class="day-box"><h3>Sunday</h3><p>Closed / Rest Day</p></div>
-        </div>
-        <h3 class="subhead">5-Week Rotating Thursday Cycle</h3>
-        <ul class="item-list">
-          <li class="item-row"><div><strong>1st Thursday:</strong> Fridge cleanout, food inventory &amp; kitchen organization for monthly grocery order</div></li>
-          <li class="item-row"><div><strong>2nd Thursday:</strong> Surfaces, countertops &amp; floors (sweep and mop)</div></li>
-          <li class="item-row"><div><strong>3rd Thursday:</strong> Fridge cleanout, covering open leftovers &amp; wipe-down</div></li>
-          <li class="item-row"><div><strong>4th Thursday:</strong> Bathroom deep clean</div></li>
-          <li class="item-row"><div><strong>5th Thursday:</strong> Free Day</div></li>
-        </ul>
-      </section>
-
-      <!-- 3. Supplies Request -->
-      <section class="card-panel" id="card-supplies">
-        <span class="rivet tl"></span><span class="rivet tr"></span>
-        <span class="rivet bl"></span><span class="rivet br"></span>
-        <div class="card-header">
-          <h2>Supplies Request</h2>
-        </div>
-        <div class="quick-grid" id="quickSupplies"></div>
-        <div class="input-row">
-          <input type="text" id="supplyInput" placeholder="Custom supply item (press Enter to add)..." />
-          <button type="button" class="btn btn-red" id="addSupplyBtn">Request</button>
-        </div>
-        <h3 class="subhead">Requested</h3>
-        <ul class="item-list" id="requestedList"></ul>
-        <h3 class="subhead">Fulfilled</h3>
-        <ul class="item-list" id="fulfilledList"></ul>
-      </section>
-
-      <!-- 4. 1-For-1 Swap Board -->
-      <section class="card-panel" id="card-swaps">
-        <span class="rivet tl"></span><span class="rivet tr"></span>
-        <span class="rivet bl"></span><span class="rivet br"></span>
-        <div class="card-header">
-          <h2>1-For-1 Swap Board</h2>
-        </div>
-        <div class="input-row">
-          <input type="text" id="swapInput" placeholder="Propose a 1-for-1 chore swap (press Enter)..." />
-          <button type="button" class="btn btn-red" id="addSwapBtn">Post Swap</button>
-        </div>
-        <ul class="item-list" id="swapList"></ul>
-      </section>
-
-      <!-- 5. Food Inventory & Meals -->
-      <section class="card-panel" id="card-food">
-        <span class="rivet tl"></span><span class="rivet tr"></span>
-        <span class="rivet bl"></span><span class="rivet br"></span>
-        <div class="card-header">
-          <h2>Food Inventory &amp; Meals</h2>
-        </div>
-        <div class="input-row">
-          <input type="text" id="foodInput" placeholder="Add pantry/fridge item or meal idea..." />
-          <button type="button" class="btn btn-red" id="addFoodBtn">Add Item</button>
-        </div>
-        <ul class="item-list" id="foodList"></ul>
-      </section>
-
-      <!-- 6. Beta Feedback Log -->
-      <section class="card-panel" id="card-feedback">
-        <span class="rivet tl"></span><span class="rivet tr"></span>
-        <span class="rivet bl"></span><span class="rivet br"></span>
-        <div class="card-header">
-          <h2>Beta Feedback Log</h2>
-        </div>
-        <div class="input-row">
-          <input type="text" id="feedbackInput" placeholder="Log bug, idea, or note (press Enter)..." />
-          <button type="button" class="btn btn-red" id="addFeedbackBtn">Log Entry</button>
-        </div>
-        <ul class="item-list" id="feedbackList"></ul>
-      </section>
+      <!-- Single-Card Viewport -->
+      <div id="card-viewport" class="w-full max-w-4xl mx-auto">
+        <!-- Active card renders here -->
+      </div>
     </main>
   </div>
 
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl bg-zinc-900 border-2 border-red-600 text-white font-bold shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    Saved
+  </div>
+
   <script>
+    /* ============================================================================
+     * SHIFT HUB — PERSISTENCE & GOOGLE APPS SCRIPT HOOK
+     * Deployed Google Apps Script Web App URL wired into SYNC_URL below
+     * ============================================================================
+     */
     const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
-    const STORAGE_KEY = "shiftHubState_v2";
+    const STORAGE_KEY = "tjs_shift_hub_v3_state";
+
+    const CARD_META = {
+      daily:    { title: "Daily Tasks",            subtitle: "Active shift checklist with quick undo" },
+      schedule: { title: "Weekly Schedule",        subtitle: "Core shift structure & 5-week Rotating Thursday schedule" },
+      supplies: { title: "Supplies Request",       subtitle: "Quick-select household restock & fulfillment tracker" },
+      swaps:    { title: "1-For-1 Swap Board",     subtitle: "Chore trade ledger & household swap rules" },
+      food:     { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
+      feedback: { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" }
+    };
 
     const QUICK_SUPPLIES = [
       "Dishwasher Pods",
@@ -618,291 +427,812 @@
       "Bleach",
       "Scouring Pads",
       "Disinfecting Wipes",
-      "Trash Bags",
       "Paper Towels",
+      "Trash Bags",
       "Dish Soap"
     ];
 
-    const defaultState = {
-      daily: [],
-      suppliesRequested: [],
-      suppliesFulfilled: [],
-      swaps: [],
-      food: [],
-      feedback: []
-    };
+    const WEEKLY_STRUCTURE = [
+      { day: "Mon / Wed / Fri", focus: "Meals & Dishes", badge: "LOCKED FROM SWAPS", locked: true },
+      { day: "Tuesday",         focus: "Laundry",        badge: "Swappable",         locked: false },
+      { day: "Thursday",        focus: "Rotating Focus", badge: "See Below",         locked: false },
+      { day: "Saturday",        focus: "Makeup Shift",   badge: "Catch-Up",          locked: false },
+      { day: "Sunday",          focus: "Closed",         badge: "Rest Day",          locked: true }
+    ];
+
+    const ROTATING_THURSDAYS = [
+      { week: 1, title: "1st Thursday", desc: "Fridge Cleanout, Food Inventory & Kitchen Org for Monthly Grocery Order" },
+      { week: 2, title: "2nd Thursday", desc: "Surfaces/Countertops & Sweeping/Mopping" },
+      { week: 3, title: "3rd Thursday", desc: "Fridge Cleanout, Cover Open Leftovers & Wipe-Down" },
+      { week: 4, title: "4th Thursday", desc: "Bathroom Deep Clean" },
+      { week: 5, title: "5th Thursday", desc: "Free Day" }
+    ];
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    }
+
+    function todayDate() {
+      return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function nowTimestamp() {
+      return new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getDefaultState() {
+      return {
+        activeCard: "daily",
+        veilOpacity: 28,
+        warningActive: false,
+        dailyTasks: [
+          { id: uid(), text: "Mon/Wed/Fri Meals & Dishes", status: "Locked", done: false },
+          { id: uid(), text: "Tuesday Laundry", status: "Scheduled", done: false },
+          { id: uid(), text: "Wipe Countertops", status: "Daily", done: false }
+        ],
+        suppliesRequested: [
+          { id: uid(), item: "Dishwasher Pods", dateRequested: todayDate() }
+        ],
+        suppliesFulfilled: [],
+        swaps: [
+          { id: uid(), offered: "Tuesday Laundry", requested: "2nd Thu Sweeping/Mopping", status: "Pending", date: todayDate() }
+        ],
+        foodItems: [
+          { id: uid(), name: "Chicken & Rice Bake (Wed Meal)", category: "Meal Plan", status: "Planned" },
+          { id: uid(), name: "Pasta & Marinara", category: "Pantry", status: "In Stock" },
+          { id: uid(), name: "Milk & Eggs", category: "Fridge", status: "Low" }
+        ],
+        feedbackLog: [
+          { id: uid(), text: "Upgraded to permanent non-collapsible sidebar and full-page Shift Hub watermark.", timestamp: nowTimestamp() }
+        ]
+      };
+    }
 
     let state = loadState();
-    let undoStack = [];
-
-    function todayStr() {
-      return new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-      });
-    }
+    let lastDailySnapshot = null; // For "Undo Last Action" on Daily Tasks
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : structuredClone(defaultState);
-      } catch {
-        return structuredClone(defaultState);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...getDefaultState(), ...parsed };
+        }
+      } catch (err) {
+        console.warn("LocalStorage load failed, using defaults:", err);
       }
+      return getDefaultState();
     }
 
-    function saveState(skipRemote) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-      if (!skipRemote) pushToSheet();
+    function saveState(toastMessage) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setSyncStatus("Local Saved", "emerald");
+      } catch (err) {
+        console.error("LocalStorage save error:", err);
+        setSyncStatus("Save Error", "red");
+      }
+      if (toastMessage) showToast(toastMessage);
+      if (SYNC_URL) pushCloudSync();
     }
 
-    function pushUndo() {
-      undoStack.push(JSON.stringify(state.daily));
-      if (undoStack.length > 20) undoStack.shift();
-    }
-
-    function setStatus(text, isOk) {
-      const el = document.getElementById("syncStatus");
-      el.textContent = text;
-      el.classList.toggle("ok", Boolean(isOk));
-    }
-
-    async function pushToSheet() {
+    async function pushCloudSync() {
       if (!SYNC_URL) return;
       try {
-        setStatus("Syncing to Sheet...", false);
+        setSyncStatus("Syncing...", "amber");
         await fetch(SYNC_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "save", state })
+          body: JSON.stringify(state)
         });
-        setStatus("Synced: " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), true);
-      } catch {
-        setStatus("Saved locally (offline/CORS fallback)", false);
+        setSyncStatus("Cloud Synced", "emerald");
+      } catch (err) {
+        setSyncStatus("Offline (Local)", "amber");
       }
     }
 
-    async function pullFromSheet() {
-      if (!SYNC_URL) return;
-      try {
-        const res = await fetch(SYNC_URL);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.state) {
-          state = Object.assign({}, defaultState, data.state);
-          saveState(true);
-          setStatus("Pulled latest from Sheet", true);
-        }
-      } catch {
-        setStatus("Using local data", false);
+    function setSyncStatus(label, color) {
+      const lbl = document.getElementById("sync-label");
+      const dot = document.getElementById("sync-dot");
+      if (lbl) lbl.textContent = label;
+      if (dot) {
+        dot.className = "w-2.5 h-2.5 rounded-full " + (
+          color === "amber" ? "bg-amber-400" :
+          color === "red"   ? "bg-red-400"   : "bg-emerald-400"
+        );
       }
     }
 
-    function makeRow(text, meta, buttons) {
-      const li = document.createElement("li");
-      li.className = "item-row";
-      const content = document.createElement("div");
-      const title = document.createElement("div");
-      title.textContent = text;
-      content.appendChild(title);
-      if (meta) {
-        const m = document.createElement("div");
-        m.className = "item-meta";
-        m.textContent = meta;
-        content.appendChild(m);
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("translate-y-24", "opacity-0");
+      el.classList.add("translate-y-0", "opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("translate-y-24", "opacity-0");
+        el.classList.remove("translate-y-0", "opacity-100");
+      }, 2200);
+    }
+
+    /* ============================================================================
+       NAVIGATION & HEADER RENDERING
+       ============================================================================ */
+    function selectCard(cardId) {
+      if (!CARD_META[cardId]) return;
+      state.activeCard = cardId;
+      saveState();
+      updateSidebarHighlight();
+      updateHeader();
+      renderActiveCard();
+    }
+
+    function updateSidebarHighlight() {
+      document.querySelectorAll("#sidebar-nav .nav-btn[data-card]").forEach(btn => {
+        const isMatch = btn.getAttribute("data-card") === state.activeCard;
+        btn.classList.toggle("active", isMatch);
+      });
+    }
+
+    function updateHeader() {
+      const meta = CARD_META[state.activeCard] || CARD_META.daily;
+      document.getElementById("stage-title").textContent = meta.title;
+      const dateStr = new Date().toLocaleDateString("en-US", {
+        weekday: "long", month: "long", day: "numeric", year: "numeric"
+      });
+      document.getElementById("stage-subtitle").textContent = `${dateStr} • ${meta.subtitle}`;
+    }
+
+    function applyVeil(val) {
+      const num = Math.max(0, Math.min(85, Number(val)));
+      state.veilOpacity = num;
+      document.documentElement.style.setProperty("--veil-opacity", (num / 100).toFixed(2));
+      document.getElementById("veil-value").textContent = `${num}%`;
+      document.getElementById("veil-slider").value = num;
+    }
+
+    function applyWarningUI() {
+      const banner = document.getElementById("warning-banner");
+      const btn = document.getElementById("warning-toggle-btn");
+      const lbl = document.getElementById("warning-btn-label");
+      banner.classList.toggle("visible", state.warningActive);
+      if (state.warningActive) {
+        btn.classList.add("bg-red-600", "text-white", "border-red-300");
+        lbl.textContent = "WARNING ACTIVE";
+      } else {
+        btn.classList.remove("bg-red-600", "text-white", "border-red-300");
+        lbl.textContent = "2-Minute Warning";
       }
-      const actions = document.createElement("div");
-      actions.className = "item-actions";
-      buttons.forEach(btn => actions.appendChild(btn));
-      li.append(content, actions);
-      return li;
     }
 
-    function actionBtn(label, cls, onClick) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn-sm " + cls;
-      b.textContent = label;
-      b.addEventListener("click", onClick);
-      return b;
+    function wrapCard(contentHtml) {
+      return `
+        <section class="shift-card p-6 sm:p-9 lg:p-11">
+          <span class="rivet rivet-tl"></span>
+          <span class="rivet rivet-tr"></span>
+          <span class="rivet rivet-bl"></span>
+          <span class="rivet rivet-br"></span>
+          ${contentHtml}
+        </section>
+      `;
     }
 
-    function renderAll() {
-      // Daily Tasks
-      const dailyList = document.getElementById("dailyList");
-      dailyList.innerHTML = "";
-      state.daily.forEach((item, idx) => {
-        const row = makeRow(item.text, item.date || "", [
-          actionBtn(item.done ? "Undo" : "Done", item.done ? "btn-dark" : "btn-green", () => {
-            pushUndo();
-            state.daily[idx].done = !state.daily[idx].done;
-            saveState();
-          }),
-          actionBtn("Delete", "btn-red", () => {
-            pushUndo();
-            state.daily.splice(idx, 1);
-            saveState();
-          })
-        ]);
-        if (item.done) row.classList.add("done");
-        dailyList.appendChild(row);
-      });
-
-      // Supplies Requested
-      const reqList = document.getElementById("requestedList");
-      reqList.innerHTML = "";
-      state.suppliesRequested.forEach((item, idx) => {
-        reqList.appendChild(makeRow(item.name, "Requested: " + item.dateRequested, [
-          actionBtn("Fulfill", "btn-green", () => {
-            const moved = state.suppliesRequested.splice(idx, 1)[0];
-            moved.dateFulfilled = todayStr();
-            state.suppliesFulfilled.unshift(moved);
-            saveState();
-          }),
-          actionBtn("Delete", "btn-red", () => {
-            state.suppliesRequested.splice(idx, 1);
-            saveState();
-          })
-        ]));
-      });
-
-      // Supplies Fulfilled
-      const fulList = document.getElementById("fulfilledList");
-      fulList.innerHTML = "";
-      state.suppliesFulfilled.forEach((item, idx) => {
-        const row = makeRow(item.name, "Requested: " + item.dateRequested + " | Fulfilled: " + item.dateFulfilled, [
-          actionBtn("Delete", "btn-red", () => {
-            state.suppliesFulfilled.splice(idx, 1);
-            saveState();
-          })
-        ]);
-        row.classList.add("done");
-        fulList.appendChild(row);
-      });
-
-      // Swaps
-      const swapList = document.getElementById("swapList");
-      swapList.innerHTML = "";
-      state.swaps.forEach((item, idx) => {
-        swapList.appendChild(makeRow(item.text, item.date, [
-          actionBtn("Delete", "btn-red", () => {
-            state.swaps.splice(idx, 1);
-            saveState();
-          })
-        ]));
-      });
-
-      // Food
-      const foodList = document.getElementById("foodList");
-      foodList.innerHTML = "";
-      state.food.forEach((item, idx) => {
-        foodList.appendChild(makeRow(item.text, item.date, [
-          actionBtn("Delete", "btn-red", () => {
-            state.food.splice(idx, 1);
-            saveState();
-          })
-        ]));
-      });
-
-      // Feedback
-      const feedbackList = document.getElementById("feedbackList");
-      feedbackList.innerHTML = "";
-      state.feedback.forEach((item, idx) => {
-        feedbackList.appendChild(makeRow(item.text, item.date, [
-          actionBtn("Delete", "btn-red", () => {
-            state.feedback.splice(idx, 1);
-            saveState();
-          })
-        ]));
-      });
+    function renderActiveCard() {
+      const vp = document.getElementById("card-viewport");
+      if (!vp) return;
+      switch (state.activeCard) {
+        case "daily":    vp.innerHTML = wrapCard(buildDailyCard()); break;
+        case "schedule": vp.innerHTML = wrapCard(buildScheduleCard()); break;
+        case "supplies": vp.innerHTML = wrapCard(buildSuppliesCard()); break;
+        case "swaps":    vp.innerHTML = wrapCard(buildSwapsCard()); break;
+        case "food":     vp.innerHTML = wrapCard(buildFoodCard()); break;
+        case "feedback": vp.innerHTML = wrapCard(buildFeedbackCard()); break;
+        default:         vp.innerHTML = wrapCard(buildDailyCard());
+      }
     }
 
-    function wireInput(inputId, btnId, handler) {
-      const input = document.getElementById(inputId);
-      const btn = document.getElementById(btnId);
-      const submit = () => {
-        const val = input.value.trim();
-        if (!val) return;
-        handler(val);
-        input.value = "";
-        saveState();
-      };
-      btn.addEventListener("click", submit);
-      input.addEventListener("keydown", e => {
-        if (e.key === "Enter") submit();
-      });
+    /* ==================== 1. DAILY TASKS ==================== */
+    function buildDailyCard() {
+      const doneCount = state.dailyTasks.filter(t => t.done).length;
+      const itemsHtml = state.dailyTasks.map(t => {
+        const badgeClass = t.status === "Locked"
+          ? "bg-red-950/80 text-red-300 border-red-700"
+          : "bg-zinc-800 text-zinc-300 border-zinc-600";
+        return `
+          <li class="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/90 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
+            <input type="checkbox" data-action="toggle-daily" data-id="${t.id}" ${t.done ? "checked" : ""}
+              class="w-6 h-6 accent-red-600 cursor-pointer flex-shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase border ${badgeClass}">${escapeHtml(t.status)}</span>
+              </div>
+              <p class="mt-1 text-lg font-semibold ${t.done ? "line-through text-zinc-500" : "text-white"} break-words">${escapeHtml(t.text)}</p>
+            </div>
+            <button type="button" data-action="delete-daily" data-id="${t.id}"
+              class="p-2.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete task">
+              <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+            </button>
+          </li>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+            <div>
+              <h3 class="text-3xl font-black text-white">Daily Tasks</h3>
+              <p class="text-zinc-400 text-base mt-1">Check off completed shift tasks or press Enter to add a new one.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
+                class="px-4 py-2 rounded-xl text-sm font-bold border-2 transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900 text-zinc-600 cursor-not-allowed"}">
+                Undo Last Action
+              </button>
+              <span class="px-3.5 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-sm font-extrabold text-zinc-200">
+                ${doneCount} / ${state.dailyTasks.length} Done
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select id="daily-status-select" class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
+              <option value="Daily">Daily</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Locked">Locked</option>
+            </select>
+            <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..."
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-daily"
+              class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
+              Add Task
+            </button>
+          </div>
+
+          <ul class="space-y-3">
+            ${itemsHtml || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No tasks yet. Add one above!</li>`}
+          </ul>
+        </div>
+      `;
     }
 
+    /* ==================== 2. WEEKLY SCHEDULE ==================== */
+    function buildScheduleCard() {
+      const currentWeek = Math.min(5, Math.ceil(new Date().getDate() / 7));
+
+      const weekRows = WEEKLY_STRUCTURE.map(w => `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/90 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
+          <div>
+            <p class="text-lg font-black text-white">${escapeHtml(w.day)}</p>
+            <p class="text-base text-zinc-300 font-medium">${escapeHtml(w.focus)}</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${
+            w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-300 border-zinc-600"
+          }">${escapeHtml(w.badge)}</span>
+        </div>
+      `).join("");
+
+      const thuRows = ROTATING_THURSDAYS.map(r => {
+        const active = r.week === currentWeek;
+        return `
+          <div class="p-5 rounded-xl border-2 transition ${active ? "bg-red-950/40 border-red-500 shadow-lg" : "bg-zinc-900/85 border-zinc-800"}">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <h5 class="text-lg font-black ${active ? "text-white" : "text-zinc-200"}">${escapeHtml(r.title)}</h5>
+              ${active
+                ? `<span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black uppercase">Current Week</span>`
+                : `<span class="px-3 py-1 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold uppercase">Week ${r.week}</span>`
+              }
+            </div>
+            <p class="mt-2 text-base text-zinc-300">${escapeHtml(r.desc)}</p>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-8">
+          <div class="border-b border-zinc-800 pb-5">
+            <h3 class="text-3xl font-black text-white">Weekly Schedule</h3>
+            <p class="text-zinc-400 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4>
+            <div class="grid grid-cols-1 gap-3">${weekRows}</div>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-zinc-800">
+            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Rotating Thursday Schedule (Currently Week ${currentWeek})</h4>
+            <div class="space-y-3">${thuRows}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==================== 3. SUPPLIES REQUEST ==================== */
+    function buildSuppliesCard() {
+      const quickBtns = QUICK_SUPPLIES.map(item => `
+        <button type="button" data-action="quick-supply" data-item="${escapeHtml(item)}"
+          class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-red-600 border-2 border-zinc-600 hover:border-red-400 text-white font-bold text-sm transition cursor-pointer">
+          + ${escapeHtml(item)}
+        </button>
+      `).join("");
+
+      const reqHtml = state.suppliesRequested.map(s => `
+        <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/90 border-2 border-amber-700/60">
+          <div>
+            <p class="text-lg font-bold text-white">${escapeHtml(s.item)}</p>
+            <p class="text-xs font-mono text-amber-300 mt-0.5">Date Requested: ${escapeHtml(s.dateRequested)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="fulfill-supply" data-id="${s.id}"
+              class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-extrabold transition cursor-pointer">
+              Fulfill
+            </button>
+            <button type="button" data-action="delete-req-supply" data-id="${s.id}"
+              class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete requested supply">
+              <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </li>
+      `).join("");
+
+      const fulHtml = state.suppliesFulfilled.map(s => `
+        <li class="flex items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/60 border border-emerald-900/70">
+          <div>
+            <p class="text-base font-semibold text-zinc-300 line-through">${escapeHtml(s.item)}</p>
+            <p class="text-xs font-mono text-emerald-400 mt-0.5">Date Fulfilled: ${escapeHtml(s.dateFulfilled)}</p>
+          </div>
+          <button type="button" data-action="delete-ful-supply" data-id="${s.id}"
+            class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete fulfilled supply">
+            <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </li>
+      `).join("");
+
+      return `
+        <div class="space-y-6">
+          <div class="border-b border-zinc-800 pb-5">
+            <h3 class="text-3xl font-black text-white">Supplies Request</h3>
+            <p class="text-zinc-400 text-base mt-1">Tap a quick-select button or type a custom item and press Enter.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">${quickBtns}</div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="supply-input" type="text" placeholder="Type custom supply item and press Enter..."
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-custom-supply"
+              class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
+              Request
+            </button>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Requested (${state.suppliesRequested.length})</h4>
+            <ul class="space-y-3">
+              ${reqHtml || `<li class="p-5 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">All stocked up! No pending requests.</li>`}
+            </ul>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-zinc-800">
+            <h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">Fulfilled (${state.suppliesFulfilled.length})</h4>
+            <ul class="space-y-2.5">
+              ${fulHtml || `<li class="p-4 text-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl text-sm">No fulfilled items yet.</li>`}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==================== 4. 1-FOR-1 SWAP BOARD ==================== */
+    function buildSwapsCard() {
+      const rows = state.swaps.map(s => {
+        const approved = s.status === "Approved";
+        return `
+          <li class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/90 border-2 ${approved ? "border-emerald-700/70" : "border-zinc-800"}">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap text-lg font-bold text-white">
+                <span>${escapeHtml(s.offered)}</span>
+                <span class="text-red-400 font-black">&rarr;</span>
+                <span>${escapeHtml(s.requested)}</span>
+              </div>
+              <p class="text-xs font-mono text-zinc-500 mt-1">Logged ${escapeHtml(s.date)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="toggle-swap-status" data-id="${s.id}"
+                class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${
+                  approved ? "bg-emerald-900/70 text-emerald-200 border-emerald-500" : "bg-amber-950/70 text-amber-300 border-amber-700 hover:bg-amber-900/70"
+                }">
+                ${escapeHtml(s.status)}
+              </button>
+              <button type="button" data-action="delete-swap" data-id="${s.id}"
+                class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete swap">
+                <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6">
+          <div class="border-b border-zinc-800 pb-5">
+            <h3 class="text-3xl font-black text-white">1-For-1 Swap Board</h3>
+            <div class="mt-3 p-4 rounded-xl bg-red-950/35 border border-red-800/80 text-sm text-zinc-200 space-y-1">
+              <p><strong class="text-red-400">Core Swap Rules:</strong> Light/Heavy 1-for-1 swaps allowed &bull; <strong>Mon/Wed/Fri Meals &amp; Dishes are LOCKED from swaps</strong> &bull; 1 Weekly Free Day.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
+            <input id="swap-offered-input" type="text" placeholder="Chore Offered..."
+              class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <input id="swap-requested-input" type="text" placeholder="Chore Requested (press Enter)..."
+              class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-swap"
+              class="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
+              Log Swap
+            </button>
+          </div>
+
+          <ul class="space-y-3">
+            ${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No swaps logged yet.</li>`}
+          </ul>
+        </div>
+      `;
+    }
+
+    /* ==================== 5. FOOD INVENTORY & MEALS ==================== */
+    function buildFoodCard() {
+      const rows = state.foodItems.map(f => {
+        const isLow = f.status === "Low" || f.status === "Out";
+        return `
+          <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/90 border-2 border-zinc-800">
+            <div class="flex-1 min-w-0">
+              <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase bg-zinc-800 text-red-300 border border-zinc-700">${escapeHtml(f.category)}</span>
+              <p class="mt-1 text-lg font-semibold text-white break-words">${escapeHtml(f.name)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="cycle-food-status" data-id="${f.id}"
+                class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${
+                  isLow ? "bg-amber-950/80 text-amber-300 border-amber-600" : "bg-emerald-950/70 text-emerald-300 border-emerald-700"
+                }">
+                ${escapeHtml(f.status)}
+              </button>
+              <button type="button" data-action="delete-food" data-id="${f.id}"
+                class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete food item">
+                <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6">
+          <div class="border-b border-zinc-800 pb-5">
+            <h3 class="text-3xl font-black text-white">Food Inventory &amp; Meals</h3>
+            <p class="text-zinc-400 text-base mt-1">Track Fridge, Pantry, Freezer staples and Mon/Wed/Fri Meal Plans. Tap status to cycle.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select id="food-category-select" class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
+              <option value="Fridge">Fridge</option>
+              <option value="Pantry">Pantry</option>
+              <option value="Freezer">Freezer</option>
+              <option value="Meal Plan">Meal Plan</option>
+            </select>
+            <input id="food-input" type="text" placeholder="Add staple or planned meal and press Enter..."
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-food"
+              class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
+              Add Item
+            </button>
+          </div>
+
+          <ul class="space-y-3">
+            ${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No food items logged yet.</li>`}
+          </ul>
+        </div>
+      `;
+    }
+
+    /* ==================== 6. BETA FEEDBACK LOG ==================== */
+    function buildFeedbackCard() {
+      const rows = state.feedbackLog.map(f => `
+        <li class="flex items-start gap-4 p-4 rounded-xl bg-zinc-900/90 border-2 border-zinc-800">
+          <span class="mt-2 w-2.5 h-2.5 rounded-sm bg-red-500 flex-shrink-0"></span>
+          <div class="flex-1 min-w-0">
+            <p class="text-lg font-medium text-white break-words">${escapeHtml(f.text)}</p>
+            <p class="text-xs font-mono text-zinc-500 mt-1">${escapeHtml(f.timestamp)}</p>
+          </div>
+          <button type="button" data-action="delete-feedback" data-id="${f.id}"
+            class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete feedback">
+            <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+          </button>
+        </li>
+      `).join("");
+
+      return `
+        <div class="space-y-6">
+          <div class="border-b border-zinc-800 pb-5">
+            <h3 class="text-3xl font-black text-white">Beta Feedback Log</h3>
+            <p class="text-zinc-400 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="feedback-input" type="text" placeholder="Type a note, bug, or idea and press Enter..."
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-feedback"
+              class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
+              Log Note
+            </button>
+          </div>
+
+          <ul class="space-y-3">
+            ${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No feedback logged yet.</li>`}
+          </ul>
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       ACTION HANDLERS (Clean Event Delegation — Zero Inline JS Errors)
+       ============================================================================ */
+    function snapshotDaily() {
+      lastDailySnapshot = JSON.parse(JSON.stringify(state.dailyTasks));
+    }
+
+    function handleAddDaily() {
+      const inp = document.getElementById("daily-input");
+      const sel = document.getElementById("daily-status-select");
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      snapshotDaily();
+      state.dailyTasks.unshift({ id: uid(), text, status: sel ? sel.value : "Daily", done: false });
+      saveState("Task added");
+      renderActiveCard();
+    }
+
+    function handleAddCustomSupply() {
+      const inp = document.getElementById("supply-input");
+      if (!inp) return;
+      const item = inp.value.trim();
+      if (!item) return;
+      state.suppliesRequested.unshift({ id: uid(), item, dateRequested: todayDate() });
+      saveState(`Requested: ${item}`);
+      renderActiveCard();
+    }
+
+    function handleAddSwap() {
+      const off = document.getElementById("swap-offered-input");
+      const req = document.getElementById("swap-requested-input");
+      if (!off || !req) return;
+      const offered = off.value.trim();
+      const requested = req.value.trim();
+      if (!offered || !requested) {
+        showToast("Enter both Chore Offered and Chore Requested");
+        return;
+      }
+      state.swaps.unshift({ id: uid(), offered, requested, status: "Pending", date: todayDate() });
+      saveState("Swap logged");
+      renderActiveCard();
+    }
+
+    function handleAddFood() {
+      const inp = document.getElementById("food-input");
+      const sel = document.getElementById("food-category-select");
+      if (!inp) return;
+      const name = inp.value.trim();
+      if (!name) return;
+      const category = sel ? sel.value : "Fridge";
+      const status = category === "Meal Plan" ? "Planned" : "In Stock";
+      state.foodItems.unshift({ id: uid(), name, category, status });
+      saveState("Food item added");
+      renderActiveCard();
+    }
+
+    function handleAddFeedback() {
+      const inp = document.getElementById("feedback-input");
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      state.feedbackLog.unshift({ id: uid(), text, timestamp: nowTimestamp() });
+      saveState("Feedback logged");
+      renderActiveCard();
+    }
+
+    /* ============================================================================
+       BOOT & EVENT BINDINGS (DOMContentLoaded)
+       ============================================================================ */
     document.addEventListener("DOMContentLoaded", () => {
-      // Permanent sidebar card switcher
-      document.querySelectorAll(".nav-btn").forEach(btn => {
+      // 1. Bind all 6 permanent sidebar navigation buttons explicitly via data-card
+      document.querySelectorAll("#sidebar-nav .nav-btn[data-card]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const target = btn.getAttribute("data-card");
-          document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-          document.querySelectorAll(".card-panel").forEach(p => p.classList.remove("active"));
-          btn.classList.add("active");
-          const panel = document.getElementById("card-" + target);
-          if (panel) panel.classList.add("active");
+          const targetCard = btn.getAttribute("data-card");
+          selectCard(targetCard);
         });
       });
 
-      // Watermark veil slider
-      const veilRange = document.getElementById("veilRange");
-      const veilValue = document.getElementById("veilValue");
-      veilRange.addEventListener("input", () => {
-        const pct = veilRange.value;
-        veilValue.textContent = pct + "%";
-        document.documentElement.style.setProperty("--veil-opacity", (pct / 100).toFixed(2));
+      // 2. Bind 2-Minute Warning Toggle & Dismiss
+      document.getElementById("warning-toggle-btn").addEventListener("click", () => {
+        state.warningActive = !state.warningActive;
+        applyWarningUI();
+        saveState(state.warningActive ? "2-Minute Warning ACTIVE" : "2-Minute Warning cleared");
       });
 
-      // 2-Minute Warning toggle
-      document.getElementById("warningToggle").addEventListener("click", () => {
-        document.getElementById("warningBanner").classList.toggle("show");
+      document.getElementById("dismiss-warning-btn").addEventListener("click", () => {
+        state.warningActive = false;
+        applyWarningUI();
+        saveState("2-Minute Warning dismissed");
       });
 
-      // Manual Sync
-      document.getElementById("syncNowBtn").addEventListener("click", pushToSheet);
-
-      // Undo Daily Task
-      document.getElementById("undoTaskBtn").addEventListener("click", () => {
-        if (!undoStack.length) return;
-        state.daily = JSON.parse(undoStack.pop());
+      // 3. Bind Watermark Veil Slider
+      document.getElementById("veil-slider").addEventListener("input", (e) => {
+        applyVeil(e.target.value);
         saveState();
       });
 
-      // Quick-select Supplies Buttons
-      const quickGrid = document.getElementById("quickSupplies");
-      QUICK_SUPPLIES.forEach(name => {
-        const b = actionBtn("+ " + name, "btn-dark", () => {
-          state.suppliesRequested.unshift({ name, dateRequested: todayStr() });
-          saveState();
-        });
-        quickGrid.appendChild(b);
+      // 4. Bind Sync Button
+      document.getElementById("sync-btn").addEventListener("click", () => {
+        if (SYNC_URL) {
+          pushCloudSync();
+          showToast("Synced with Google Apps Script");
+        } else {
+          saveState("Saved to localStorage");
+        }
       });
 
-      // Wire Enter-to-add & Add buttons for all cards
-      wireInput("dailyInput", "addDailyBtn", text => {
-        pushUndo();
-        state.daily.unshift({ text, date: todayStr(), done: false });
-      });
-      wireInput("supplyInput", "addSupplyBtn", name => {
-        state.suppliesRequested.unshift({ name, dateRequested: todayStr() });
-      });
-      wireInput("swapInput", "addSwapBtn", text => {
-        state.swaps.unshift({ text, date: todayStr() });
-      });
-      wireInput("foodInput", "addFoodBtn", text => {
-        state.food.unshift({ text, date: todayStr() });
-      });
-      wireInput("feedbackInput", "addFeedbackBtn", text => {
-        state.feedback.unshift({ text, date: todayStr() });
+      // 5. Delegated Click Events inside Card Viewport
+      const viewport = document.getElementById("card-viewport");
+      viewport.addEventListener("click", (e) => {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.getAttribute("data-action");
+        const id = target.getAttribute("data-id");
+
+        switch (action) {
+          case "add-daily":
+            handleAddDaily();
+            break;
+          case "delete-daily":
+            snapshotDaily();
+            state.dailyTasks = state.dailyTasks.filter(t => t.id !== id);
+            saveState("Task deleted");
+            renderActiveCard();
+            break;
+          case "undo-daily":
+            if (lastDailySnapshot) {
+              state.dailyTasks = lastDailySnapshot;
+              lastDailySnapshot = null;
+              saveState("Last action undone");
+              renderActiveCard();
+            }
+            break;
+          case "quick-supply": {
+            const item = target.getAttribute("data-item");
+            state.suppliesRequested.unshift({ id: uid(), item, dateRequested: todayDate() });
+            saveState(`Requested: ${item}`);
+            renderActiveCard();
+            break;
+          }
+          case "add-custom-supply":
+            handleAddCustomSupply();
+            break;
+          case "fulfill-supply": {
+            const idx = state.suppliesRequested.findIndex(s => s.id === id);
+            if (idx !== -1) {
+              const [moved] = state.suppliesRequested.splice(idx, 1);
+              state.suppliesFulfilled.unshift({
+                id: uid(),
+                item: moved.item,
+                dateRequested: moved.dateRequested,
+                dateFulfilled: todayDate()
+              });
+              saveState(`Fulfilled: ${moved.item}`);
+              renderActiveCard();
+            }
+            break;
+          }
+          case "delete-req-supply":
+            state.suppliesRequested = state.suppliesRequested.filter(s => s.id !== id);
+            saveState("Request removed");
+            renderActiveCard();
+            break;
+          case "delete-ful-supply":
+            state.suppliesFulfilled = state.suppliesFulfilled.filter(s => s.id !== id);
+            saveState("Fulfilled item removed");
+            renderActiveCard();
+            break;
+          case "add-swap":
+            handleAddSwap();
+            break;
+          case "toggle-swap-status": {
+            const sw = state.swaps.find(s => s.id === id);
+            if (sw) {
+              sw.status = sw.status === "Pending" ? "Approved" : "Pending";
+              saveState(`Swap marked ${sw.status}`);
+              renderActiveCard();
+            }
+            break;
+          }
+          case "delete-swap":
+            state.swaps = state.swaps.filter(s => s.id !== id);
+            saveState("Swap removed");
+            renderActiveCard();
+            break;
+          case "add-food":
+            handleAddFood();
+            break;
+          case "cycle-food-status": {
+            const f = state.foodItems.find(x => x.id === id);
+            if (f) {
+              const order = ["In Stock", "Low", "Out", "Planned"];
+              f.status = order[(order.indexOf(f.status) + 1) % order.length];
+              saveState(`Status: ${f.status}`);
+              renderActiveCard();
+            }
+            break;
+          }
+          case "delete-food":
+            state.foodItems = state.foodItems.filter(x => x.id !== id);
+            saveState("Food item removed");
+            renderActiveCard();
+            break;
+          case "add-feedback":
+            handleAddFeedback();
+            break;
+          case "delete-feedback":
+            state.feedbackLog = state.feedbackLog.filter(x => x.id !== id);
+            saveState("Feedback removed");
+            renderActiveCard();
+            break;
+        }
       });
 
-      renderAll();
-      pullFromSheet();
+      // 6. Delegated Checkbox Change Events inside Card Viewport
+      viewport.addEventListener("change", (e) => {
+        const target = e.target;
+        if (target.getAttribute("data-action") === "toggle-daily") {
+          const id = target.getAttribute("data-id");
+          const task = state.dailyTasks.find(t => t.id === id);
+          if (task) {
+            snapshotDaily();
+            task.done = target.checked;
+            saveState();
+            renderActiveCard();
+          }
+        }
+      });
+
+      // 7. Delegated Enter-to-Add Keydown Events inside Card Viewport
+      viewport.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        const id = e.target.id;
+        if (id === "daily-input") handleAddDaily();
+        else if (id === "supply-input") handleAddCustomSupply();
+        else if (id === "swap-offered-input" || id === "swap-requested-input") handleAddSwap();
+        else if (id === "food-input") handleAddFood();
+        else if (id === "feedback-input") handleAddFeedback();
+      });
+
+      // Initial UI Hydration
+      applyVeil(state.veilOpacity);
+      applyWarningUI();
+      updateSidebarHighlight();
+      updateHeader();
+      renderActiveCard();
     });
   </script>
 </body>
