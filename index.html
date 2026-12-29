@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shift Hub — Lieutenant Tony Rae</title>
+  <title>Shift Hub — Tony Rae</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter & Black Ops One (Stencil) Fonts -->
@@ -18,7 +18,7 @@
       --crimson: #dc2626;
       --crimson-dark: #991b1b;
       --border-steel: #2e2e38;
-      --veil-opacity: 0.28;
+      --veil-opacity: 0.27;
     }
 
     * {
@@ -36,7 +36,7 @@
     }
 
     /* =====================================================================
-       BACKGROUND WATERMARK & TRANSLUCENT WHITE VEIL
+       BACKGROUND WATERMARK & TRANSLUCENT WHITE VEIL (LOCKED AT 27%)
        Strictly pointer-events: none and z-index: 0 so clicks are NEVER blocked
        ===================================================================== */
     #watermark-layer {
@@ -63,8 +63,7 @@
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background-color: rgba(255, 255, 255, var(--veil-opacity));
-      transition: background-color 0.15s ease;
+      background-color: rgba(255, 255, 255, 0.27);
     }
 
     /* =====================================================================
@@ -99,8 +98,8 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 11px 12px;
+      gap: 11px;
+      padding: 9px 11px;
       border-radius: 12px;
       border: 1.5px solid transparent;
       background: transparent;
@@ -126,15 +125,16 @@
       box-shadow: 0 4px 16px rgba(220, 38, 38, 0.25);
     }
 
+    /* Uniform oversized red hexagon icon sized to fit "1-4-1" cleanly */
     .nav-hex-icon {
-      width: 22px;
-      height: 22px;
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
       transition: transform 0.2s ease;
     }
 
     .nav-btn.active .nav-hex-icon {
-      transform: scale(1.16);
+      transform: scale(1.08);
       filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.85));
     }
 
@@ -204,28 +204,6 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Custom Slider */
-    input[type="range"]#veil-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      background: #2e2e38;
-      border-radius: 999px;
-      outline: none;
-      cursor: pointer;
-    }
-    input[type="range"]#veil-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      background: var(--crimson);
-      border: 2px solid #ffffff;
-      cursor: pointer;
-    }
-
     /* Scrollbars */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #141418; }
@@ -286,7 +264,7 @@
     </svg>
   </div>
 
-  <!-- TRANSLUCENT WHITE VEIL (pointer-events: none; z-index: 0) -->
+  <!-- TRANSLUCENT WHITE VEIL (Locked at 27%) -->
   <div id="watermark-veil" aria-hidden="true"></div>
 
   <!-- PERMANENT TWO-COLUMN APPLICATION SHELL -->
@@ -310,7 +288,7 @@
         <div class="min-w-0">
           <h1 class="text-xl font-black tracking-wider text-white leading-none" style="font-family:'Black Ops One', sans-serif;">SHIFT HUB</h1>
           <p class="text-[10.5px] font-bold uppercase tracking-wider text-red-400 mt-1.5 leading-snug">
-            Lieutenant Tony Rae<br />Attendant Services Specialist
+            <span id="sidebar-rank">Private</span> Tony Rae<br />Attendant Services Specialist
           </p>
         </div>
       </div>
@@ -320,36 +298,67 @@
         <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-zinc-500 px-2">Card Pages</span>
       </div>
 
-      <!-- Explicit data-card buttons for all 6 selectable cards -->
-      <nav id="sidebar-nav" class="flex-1 px-3 space-y-1.5">
+      <!-- Explicit data-card buttons for all 7 selectable cards with uniform labeled hexagons -->
+      <nav id="sidebar-nav" class="flex-1 px-3 space-y-1.5 pb-4">
         <button type="button" class="nav-btn active" data-card="daily">
-          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
+            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">DT</text>
+          </svg>
           <span class="whitespace-normal break-words">Daily Tasks</span>
         </button>
+
         <button type="button" class="nav-btn" data-card="schedule">
-          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
+            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">WS</text>
+          </svg>
           <span class="whitespace-normal break-words">Weekly Schedule</span>
         </button>
+
         <button type="button" class="nav-btn" data-card="supplies">
-          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
+            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">SR</text>
+          </svg>
           <span class="whitespace-normal break-words">Supplies Request</span>
         </button>
+
         <button type="button" class="nav-btn" data-card="swaps">
-          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
+            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="10.2" font-weight="900" letter-spacing="-0.3" fill="#ffffff">1-4-1</text>
+          </svg>
           <span class="whitespace-normal break-words">1-For-1 Swap Board</span>
         </button>
+
         <button type="button" class="nav-btn" data-card="food">
-          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
+            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">FIM</text>
+          </svg>
           <span class="whitespace-normal break-words">Food Inventory &amp; Meals</span>
         </button>
+
         <button type="button" class="nav-btn" data-card="feedback">
-          <svg class="nav-hex-icon" viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
+            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">FB</text>
+          </svg>
           <span class="whitespace-normal break-words">Beta Feedback Log</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-card="achievements">
+          <svg class="nav-hex-icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.2" />
+            <text x="22" y="22.8" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">AM</text>
+          </svg>
+          <span class="whitespace-normal break-words">Achievements &amp; Medals</span>
         </button>
       </nav>
 
-      <!-- Sidebar Footer: 2-Minute Warning Toggle & Watermark Veil Slider -->
-      <div class="p-4 border-t border-zinc-800 bg-zinc-950/90 space-y-4">
+      <!-- Sidebar Footer: 2-Minute Warning Toggle (Veil Slider Removed, Locked at 27%) -->
+      <div class="p-4 border-t border-zinc-800 bg-zinc-950/90">
         <button type="button" id="warning-toggle-btn"
           class="w-full py-2.5 px-3 rounded-xl font-extrabold text-sm border-2 border-red-800 bg-red-950/60 text-red-200 hover:bg-red-800 hover:text-white transition flex items-center justify-center gap-2 cursor-pointer">
           <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -357,14 +366,6 @@
           </svg>
           <span id="warning-btn-label">2-Minute Warning</span>
         </button>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label for="veil-slider" class="text-[11px] font-bold uppercase tracking-wider text-zinc-300">Watermark Veil</label>
-            <span id="veil-value" class="text-xs font-mono font-bold text-red-400 bg-red-950/60 px-2 py-0.5 rounded border border-red-900">28%</span>
-          </div>
-          <input id="veil-slider" type="range" min="0" max="85" value="28" />
-        </div>
       </div>
     </aside>
 
@@ -416,12 +417,13 @@
     const STORAGE_KEY = "tjs_shift_hub_v3_state";
 
     const CARD_META = {
-      daily:    { title: "Daily Tasks",            subtitle: "Active shift checklist with quick undo" },
-      schedule: { title: "Weekly Schedule",        subtitle: "Core shift structure & 5-week Rotating Thursday schedule" },
-      supplies: { title: "Supplies Request",       subtitle: "Quick-select household restock & fulfillment tracker" },
-      swaps:    { title: "1-For-1 Swap Board",     subtitle: "Chore trade ledger & household swap rules" },
-      food:     { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
-      feedback: { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" }
+      daily:        { title: "Daily Tasks",            subtitle: "Active shift checklist with quick undo" },
+      schedule:     { title: "Weekly Schedule",        subtitle: "Core shift structure & 5-week Rotating Thursday schedule" },
+      supplies:     { title: "Supplies Request",       subtitle: "Quick-select household restock & fulfillment tracker" },
+      swaps:        { title: "1-For-1 Swap Board",     subtitle: "Chore trade ledger & household swap rules" },
+      food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
+      feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
+      achievements: { title: "Achievements & Medals",  subtitle: "No-call-in attendance streaks, medals & rank progression" }
     };
 
     const QUICK_SUPPLIES = [
@@ -451,6 +453,30 @@
       { week: 5, title: "5th Thursday", desc: "Free Day" }
     ];
 
+    const RANK_LADDER = [
+      { rank: "Private",    minWeeks: 0,  insignia: "E-1", desc: "Starting rank — build momentum one clean week at a time." },
+      { rank: "Corporal",   minWeeks: 4,  insignia: "E-4", desc: "1 full month (4 clean weeks) with zero call-ins." },
+      { rank: "Sergeant",   minWeeks: 12, insignia: "E-5", desc: "3 months (12 clean weeks) of steady reliability." },
+      { rank: "Lieutenant", minWeeks: 26, insignia: "O-1", desc: "6 months (26 clean weeks) of consistent excellence." },
+      { rank: "Captain",    minWeeks: 52, insignia: "O-3", desc: "1 full year (52 clean weeks) — top command status." }
+    ];
+
+    const STREAK_MEDALS = [
+      { id: "w1",  weeks: 1,  code: "1W",  label: "1-Week Ribbon",       tier: "Weekly",  desc: "1 full week without a single call-in." },
+      { id: "w2",  weeks: 2,  code: "2W",  label: "2-Week Ribbon",       tier: "Weekly",  desc: "2 consecutive weeks without a call-in." },
+      { id: "w3",  weeks: 3,  code: "3W",  label: "3-Week Ribbon",       tier: "Weekly",  desc: "3 consecutive weeks without a call-in." },
+      { id: "w4",  weeks: 4,  code: "4W",  label: "4-Week / 1-Month",    tier: "Monthly", desc: "4 clean weeks — unlocks Corporal rank." },
+      { id: "m3",  weeks: 12, code: "3M",  label: "3-Month Bronze",      tier: "Monthly", desc: "12 clean weeks — unlocks Sergeant rank." },
+      { id: "m6",  weeks: 26, code: "6M",  label: "6-Month Silver",      tier: "Monthly", desc: "26 clean weeks — unlocks Lieutenant rank." },
+      { id: "m12", weeks: 52, code: "1Y",  label: "1-Year Gold Cross",   tier: "Monthly", desc: "52 clean weeks — unlocks Captain rank." }
+    ];
+
+    const BONUS_MEDALS = [
+      { id: "qm",   code: "QM", label: "Supply Quartermaster", desc: "Fulfill 10 supply requests on the Supplies card." },
+      { id: "zw",   code: "ZW", label: "Zero-Waste Week",      desc: "Complete a 1st or 3rd Thursday fridge cleanout." },
+      { id: "cs",   code: "CS", label: "Clean Sweep",          desc: "Check off every shift task in a single week." }
+    ];
+
     function uid() {
       return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
     }
@@ -475,8 +501,14 @@
     function getDefaultState() {
       return {
         activeCard: "daily",
-        veilOpacity: 28,
+        veilOpacity: 27,
         warningActive: false,
+        achievements: {
+          cleanWeeks: 0,
+          bestStreak: 0,
+          lastUpdated: todayDate(),
+          manualUnlocked: {}
+        },
         dailyTasks: [
           { id: uid(), text: "Mon/Wed/Fri Meals & Dishes", status: "Locked", done: false },
           { id: uid(), text: "Tuesday Laundry", status: "Scheduled", done: false },
@@ -508,12 +540,38 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return { ...getDefaultState(), ...parsed };
+          const defaults = getDefaultState();
+          return {
+            ...defaults,
+            ...parsed,
+            veilOpacity: 27,
+            achievements: { ...defaults.achievements, ...(parsed.achievements || {}) }
+          };
         }
       } catch (err) {
         console.warn("LocalStorage load failed, using defaults:", err);
       }
       return getDefaultState();
+    }
+
+    function getCurrentRankInfo() {
+      const weeks = state.achievements ? (state.achievements.cleanWeeks || 0) : 0;
+      let current = RANK_LADDER[0];
+      let next = null;
+      for (let i = 0; i < RANK_LADDER.length; i++) {
+        if (weeks >= RANK_LADDER[i].minWeeks) {
+          current = RANK_LADDER[i];
+          next = RANK_LADDER[i + 1] || null;
+        }
+      }
+      return { current, next, weeks };
+    }
+
+    function updateSidebarRank() {
+      const el = document.getElementById("sidebar-rank");
+      if (!el) return;
+      const { current } = getCurrentRankInfo();
+      el.textContent = current.rank;
     }
 
     function saveState(toastMessage) {
@@ -524,8 +582,41 @@
         console.error("LocalStorage save error:", err);
         setSyncStatus("Save Error", "red");
       }
+      updateSidebarRank();
       if (toastMessage) showToast(toastMessage);
       if (SYNC_URL) pushCloudSync();
+    }
+
+    async function pullCloudSync() {
+      if (!SYNC_URL) return;
+      try {
+        setSyncStatus("Loading Sheet...", "amber");
+        const res = await fetch(SYNC_URL, { method: "GET", redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const remote = (data && data.state && typeof data.state === "object") ? data.state : data;
+        if (remote && typeof remote === "object" && (remote.dailyTasks || remote.suppliesRequested || remote.achievements || remote.feedbackLog)) {
+          const defaults = getDefaultState();
+          state = {
+            ...defaults,
+            ...remote,
+            veilOpacity: 27,
+            achievements: { ...defaults.achievements, ...(remote.achievements || {}) }
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          applyWarningUI();
+          updateSidebarRank();
+          updateSidebarHighlight();
+          updateHeader();
+          renderActiveCard();
+          setSyncStatus("Sheet Loaded", "emerald");
+        } else {
+          setSyncStatus("Local Saved", "emerald");
+        }
+      } catch (err) {
+        console.warn("Cloud GET failed, keeping local state:", err);
+        setSyncStatus("Offline (Local)", "amber");
+      }
     }
 
     async function pushCloudSync() {
@@ -598,14 +689,6 @@
       document.getElementById("stage-subtitle").textContent = `${dateStr} • ${meta.subtitle}`;
     }
 
-    function applyVeil(val) {
-      const num = Math.max(0, Math.min(85, Number(val)));
-      state.veilOpacity = num;
-      document.documentElement.style.setProperty("--veil-opacity", (num / 100).toFixed(2));
-      document.getElementById("veil-value").textContent = `${num}%`;
-      document.getElementById("veil-slider").value = num;
-    }
-
     function applyWarningUI() {
       const banner = document.getElementById("warning-banner");
       const btn = document.getElementById("warning-toggle-btn");
@@ -636,13 +719,14 @@
       const vp = document.getElementById("card-viewport");
       if (!vp) return;
       switch (state.activeCard) {
-        case "daily":    vp.innerHTML = wrapCard(buildDailyCard()); break;
-        case "schedule": vp.innerHTML = wrapCard(buildScheduleCard()); break;
-        case "supplies": vp.innerHTML = wrapCard(buildSuppliesCard()); break;
-        case "swaps":    vp.innerHTML = wrapCard(buildSwapsCard()); break;
-        case "food":     vp.innerHTML = wrapCard(buildFoodCard()); break;
-        case "feedback": vp.innerHTML = wrapCard(buildFeedbackCard()); break;
-        default:         vp.innerHTML = wrapCard(buildDailyCard());
+        case "daily":        vp.innerHTML = wrapCard(buildDailyCard()); break;
+        case "schedule":     vp.innerHTML = wrapCard(buildScheduleCard()); break;
+        case "supplies":     vp.innerHTML = wrapCard(buildSuppliesCard()); break;
+        case "swaps":        vp.innerHTML = wrapCard(buildSwapsCard()); break;
+        case "food":         vp.innerHTML = wrapCard(buildFoodCard()); break;
+        case "feedback":     vp.innerHTML = wrapCard(buildFeedbackCard()); break;
+        case "achievements": vp.innerHTML = wrapCard(buildAchievementsCard()); break;
+        default:             vp.innerHTML = wrapCard(buildDailyCard());
       }
     }
 
@@ -989,6 +1073,170 @@
       `;
     }
 
+    /* ==================== 7. ACHIEVEMENTS & MEDALS ==================== */
+    function buildAchievementsCard() {
+      const ach = state.achievements || { cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), manualUnlocked: {} };
+      const { current, next, weeks } = getCurrentRankInfo();
+      const manual = ach.manualUnlocked || {};
+
+      const pct = next
+        ? Math.min(100, Math.round(((weeks - current.minWeeks) / (next.minWeeks - current.minWeeks)) * 100))
+        : 100;
+
+      const streakMedalsHtml = STREAK_MEDALS.map(m => {
+        const earned = weeks >= m.weeks || Boolean(manual[m.id]);
+        return `
+          <button type="button" data-action="toggle-medal" data-medal="${m.id}"
+            class="text-left p-4 rounded-xl border-2 transition cursor-pointer flex items-start gap-3.5 ${
+              earned
+                ? "bg-red-950/45 border-red-500 shadow-lg"
+                : "bg-zinc-900/75 border-zinc-800 opacity-65 hover:opacity-95"
+            }">
+            <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 ${
+              earned
+                ? "bg-red-600 border-red-300 text-white"
+                : "bg-zinc-800 border-zinc-700 text-zinc-500"
+            }">${escapeHtml(m.code)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400"}">${escapeHtml(m.label)}</p>
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
+                  earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-500 border-zinc-700"
+                }">${earned ? "Earned" : escapeHtml(m.tier)}</span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-1">${escapeHtml(m.desc)}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const bonusMedalsHtml = BONUS_MEDALS.map(m => {
+        const earned = Boolean(manual[m.id]);
+        return `
+          <button type="button" data-action="toggle-medal" data-medal="${m.id}"
+            class="text-left p-4 rounded-xl border-2 transition cursor-pointer flex items-start gap-3.5 ${
+              earned
+                ? "bg-amber-950/40 border-amber-500 shadow-lg"
+                : "bg-zinc-900/75 border-zinc-800 opacity-65 hover:opacity-95"
+            }">
+            <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 ${
+              earned
+                ? "bg-amber-600 border-amber-300 text-white"
+                : "bg-zinc-800 border-zinc-700 text-zinc-500"
+            }">${escapeHtml(m.code)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400"}">${escapeHtml(m.label)}</p>
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
+                  earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-500 border-zinc-700"
+                }">${earned ? "Earned" : "Tap to Award"}</span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-1">${escapeHtml(m.desc)}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const ladderHtml = RANK_LADDER.map(r => {
+        const isCurrent = r.rank === current.rank;
+        const unlocked = weeks >= r.minWeeks;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border-2 ${
+            isCurrent
+              ? "bg-red-950/45 border-red-500"
+              : unlocked
+                ? "bg-zinc-900/90 border-emerald-800/70"
+                : "bg-zinc-900/60 border-zinc-800 opacity-70"
+          }">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-black text-xs border ${
+                isCurrent ? "bg-red-600 border-red-300 text-white" : "bg-zinc-800 border-zinc-700 text-zinc-300"
+              }">${escapeHtml(r.insignia)}</span>
+              <div>
+                <p class="font-black text-base text-white">${escapeHtml(r.rank)} Tony Rae</p>
+                <p class="text-xs text-zinc-400">${escapeHtml(r.desc)}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase border ${
+              isCurrent
+                ? "bg-red-600 text-white border-red-400"
+                : unlocked
+                  ? "bg-emerald-950 text-emerald-300 border-emerald-700"
+                  : "bg-zinc-800 text-zinc-400 border-zinc-700"
+            }">${isCurrent ? "Current Rank" : r.minWeeks === 0 ? "Start" : `${r.minWeeks} Weeks`}</span>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-7">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+            <div>
+              <h3 class="text-3xl font-black text-white">Achievements &amp; Medals</h3>
+              <p class="text-zinc-400 text-base mt-1">Track no-call-in streaks, unlock medals, and climb from Private to Captain.</p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-red-950/60 border-2 border-red-600 text-right">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-red-300">Active Rank</p>
+              <p class="text-lg font-black text-white leading-tight">${escapeHtml(current.rank)} (${escapeHtml(current.insignia)})</p>
+            </div>
+          </div>
+
+          <!-- Active Streak Controls & Progress Bar -->
+          <div class="p-5 rounded-xl bg-zinc-900/90 border-2 border-zinc-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-zinc-400">Current No-Call-In Streak</p>
+                <p class="text-4xl font-black text-white mt-0.5">${weeks} <span class="text-lg font-bold text-red-400">${weeks === 1 ? "Week" : "Weeks"}</span></p>
+                <p class="text-xs font-mono text-zinc-500 mt-1">Best Streak: ${ach.bestStreak || 0} wks &bull; Updated: ${escapeHtml(ach.lastUpdated || todayDate())}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-action="inc-streak"
+                  class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 border-2 border-emerald-400 text-white font-extrabold text-sm cursor-pointer transition">
+                  +1 Clean Week
+                </button>
+                <button type="button" data-action="dec-streak"
+                  class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-zinc-200 font-bold text-sm cursor-pointer transition">
+                  -1 Week
+                </button>
+                <button type="button" data-action="reset-streak"
+                  class="px-4 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-800 border-2 border-red-800 text-red-200 font-bold text-sm cursor-pointer transition">
+                  Call-In (Reset)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold text-zinc-400 mb-1.5">
+                <span>${next ? `Progress to ${next.rank}` : "Max Rank Achieved"}</span>
+                <span>${next ? `${weeks} / ${next.minWeeks} Weeks (${pct}%)` : "100%"}</span>
+              </div>
+              <div class="w-full h-3.5 rounded-full bg-zinc-950 border border-zinc-700 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-red-700 to-red-400 transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attendance Medals -->
+          <div class="space-y-3">
+            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">No-Call-In Attendance Medals (Auto-Unlock or Tap)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${streakMedalsHtml}</div>
+          </div>
+
+          <!-- Bonus Medals -->
+          <div class="space-y-3 pt-4 border-t border-zinc-800">
+            <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}</div>
+          </div>
+
+          <!-- Rank Ladder -->
+          <div class="space-y-3 pt-4 border-t border-zinc-800">
+            <h4 class="text-sm font-black uppercase tracking-widest text-zinc-300">Rank Progression Ladder</h4>
+            <div class="space-y-2.5">${ladderHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
     /* ============================================================================
        ACTION HANDLERS (Clean Event Delegation — Zero Inline JS Errors)
        ============================================================================ */
@@ -1060,7 +1308,7 @@
        BOOT & EVENT BINDINGS (DOMContentLoaded)
        ============================================================================ */
     document.addEventListener("DOMContentLoaded", () => {
-      // 1. Bind all 6 permanent sidebar navigation buttons explicitly via data-card
+      // 1. Bind all 7 permanent sidebar navigation buttons explicitly via data-card
       document.querySelectorAll("#sidebar-nav .nav-btn[data-card]").forEach(btn => {
         btn.addEventListener("click", () => {
           const targetCard = btn.getAttribute("data-card");
@@ -1081,13 +1329,7 @@
         saveState("2-Minute Warning dismissed");
       });
 
-      // 3. Bind Watermark Veil Slider
-      document.getElementById("veil-slider").addEventListener("input", (e) => {
-        applyVeil(e.target.value);
-        saveState();
-      });
-
-      // 4. Bind Sync Button
+      // 3. Bind Sync Button
       document.getElementById("sync-btn").addEventListener("click", () => {
         if (SYNC_URL) {
           pushCloudSync();
@@ -1097,7 +1339,7 @@
         }
       });
 
-      // 5. Delegated Click Events inside Card Viewport
+      // 4. Delegated Click Events inside Card Viewport
       const viewport = document.getElementById("card-viewport");
       viewport.addEventListener("click", (e) => {
         const target = e.target.closest("[data-action]");
@@ -1201,10 +1443,43 @@
             saveState("Feedback removed");
             renderActiveCard();
             break;
+          case "inc-streak": {
+            state.achievements.cleanWeeks = (state.achievements.cleanWeeks || 0) + 1;
+            if (state.achievements.cleanWeeks > (state.achievements.bestStreak || 0)) {
+              state.achievements.bestStreak = state.achievements.cleanWeeks;
+            }
+            state.achievements.lastUpdated = todayDate();
+            saveState(`Streak: ${state.achievements.cleanWeeks} clean weeks!`);
+            renderActiveCard();
+            break;
+          }
+          case "dec-streak": {
+            state.achievements.cleanWeeks = Math.max(0, (state.achievements.cleanWeeks || 0) - 1);
+            state.achievements.lastUpdated = todayDate();
+            saveState("Streak adjusted");
+            renderActiveCard();
+            break;
+          }
+          case "reset-streak": {
+            state.achievements.cleanWeeks = 0;
+            state.achievements.lastUpdated = todayDate();
+            saveState("Streak reset to 0");
+            renderActiveCard();
+            break;
+          }
+          case "toggle-medal": {
+            const medalId = target.getAttribute("data-medal");
+            if (!state.achievements.manualUnlocked) state.achievements.manualUnlocked = {};
+            state.achievements.manualUnlocked[medalId] = !state.achievements.manualUnlocked[medalId];
+            state.achievements.lastUpdated = todayDate();
+            saveState(state.achievements.manualUnlocked[medalId] ? "Medal awarded!" : "Medal removed");
+            renderActiveCard();
+            break;
+          }
         }
       });
 
-      // 6. Delegated Checkbox Change Events inside Card Viewport
+      // 5. Delegated Checkbox Change Events inside Card Viewport
       viewport.addEventListener("change", (e) => {
         const target = e.target;
         if (target.getAttribute("data-action") === "toggle-daily") {
@@ -1219,7 +1494,7 @@
         }
       });
 
-      // 7. Delegated Enter-to-Add Keydown Events inside Card Viewport
+      // 6. Delegated Enter-to-Add Keydown Events inside Card Viewport
       viewport.addEventListener("keydown", (e) => {
         if (e.key !== "Enter") return;
         const id = e.target.id;
@@ -1230,12 +1505,13 @@
         else if (id === "feedback-input") handleAddFeedback();
       });
 
-      // Initial UI Hydration
-      applyVeil(state.veilOpacity);
+      // Initial UI Hydration + Auto-Pull from Google Sheet
       applyWarningUI();
+      updateSidebarRank();
       updateSidebarHighlight();
       updateHeader();
       renderActiveCard();
+      pullCloudSync();
     });
   </script>
 </body>
