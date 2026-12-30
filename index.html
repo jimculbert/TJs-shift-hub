@@ -6,10 +6,10 @@
   <title>Shift Hub — Tony Rae</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter & Black Ops One (Stencil) Fonts -->
+  <!-- Inter, Black Ops One & Share Tech Mono (LCD) Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-matte: #0e0e10;
@@ -35,10 +35,6 @@
       overflow-x: hidden;
     }
 
-    /* =====================================================================
-       3D GLOSSY RED & BLACK HEXAGON WALLPAPER + BACKLIT GLOW
-       Strictly pointer-events: none and z-index: 0 so clicks are NEVER blocked
-       ===================================================================== */
     #hex-wallpaper {
       position: fixed;
       inset: 0;
@@ -51,85 +47,42 @@
       overflow: hidden;
     }
 
-    #hex-wallpaper svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.92;
-    }
+    #hex-wallpaper svg { width: 100%; height: 100%; object-fit: cover; opacity: 0.92; }
 
-    /* =====================================================================
-       BACKGROUND WATERMARK & TRANSLUCENT WHITE VEIL (LOCKED AT 27%)
-       ===================================================================== */
     #watermark-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
 
     #watermark-svg {
-      width: min(86vw, 880px);
-      height: min(86vh, 880px);
-      filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.8));
-      user-select: none;
-      opacity: 0.88;
+      width: min(86vw, 880px); height: min(86vh, 880px);
+      filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.8)); user-select: none; opacity: 0.88;
     }
 
     #watermark-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background-color: rgba(255, 255, 255, 0.27);
     }
 
-    /* =====================================================================
-       DESKTOP TWO-COLUMN LAYOUT (SIDEBAR + MAIN STAGE)
-       ===================================================================== */
     #app-layout {
-      position: relative;
-      z-index: 10;
-      display: grid;
-      grid-template-columns: clamp(200px, 24vw, 270px) minmax(0, 1fr);
-      min-height: 100vh;
-      width: 100%;
+      position: relative; z-index: 10; display: grid;
+      grid-template-columns: clamp(210px, 25vw, 280px) minmax(0, 1fr);
+      min-height: 100vh; width: 100%;
     }
 
-    /* Permanent Left Sidebar (Desktop) */
     #sidebar {
-      position: sticky;
-      top: 0;
-      height: 100vh;
+      position: sticky; top: 0; height: 100vh;
       background: linear-gradient(180deg, rgba(14, 14, 16, 0.88) 0%, rgba(22, 22, 26, 0.90) 100%);
       border-right: 3px solid var(--crimson);
       box-shadow: 6px 0 32px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      z-index: 15;
+      display: flex; flex-direction: column; overflow-y: auto; z-index: 15;
     }
 
-    /* Sidebar Navigation Items */
     .nav-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 9px 11px;
-      border-radius: 12px;
-      border: 1.5px solid transparent;
-      background: transparent;
-      color: #d4d4d8;
-      font-size: 0.86rem;
-      line-height: 1.25;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
+      width: 100%; display: flex; align-items: center; gap: 11px;
+      padding: 8px 10px; border-radius: 12px; border: 1.5px solid transparent;
+      background: transparent; color: #d4d4d8; font-size: 0.84rem;
+      line-height: 1.25; font-weight: 700; text-align: left; cursor: pointer;
       transition: all 0.2s ease;
     }
 
@@ -142,75 +95,84 @@
 
     .nav-btn.active {
       background: linear-gradient(90deg, rgba(220, 38, 38, 0.34) 0%, rgba(30, 30, 36, 0.95) 100%);
-      border-color: var(--crimson);
-      color: #ffffff;
+      border-color: var(--crimson); color: #ffffff;
       box-shadow: 0 4px 16px rgba(220, 38, 38, 0.25);
     }
 
-    /* 3D Futuristic Red Hexagon Icon with Hover Spin/Glow Animation */
+    .beta-tag {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #facc15;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      vertical-align: middle;
+    }
+
     .nav-hex-icon {
-      width: 40px;
-      height: 40px;
-      flex-shrink: 0;
+      width: 38px; height: 38px; flex-shrink: 0;
       filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
       transition: transform 0.25s ease, filter 0.25s ease;
       transform-style: preserve-3d;
     }
 
-    .nav-btn:hover .nav-hex-icon {
-      animation: navHexHover 1.8s ease-in-out infinite;
-    }
-
+    .nav-btn:hover .nav-hex-icon { animation: navHexHover 1.8s ease-in-out infinite; }
     .nav-btn.active .nav-hex-icon {
       transform: scale(1.08);
       filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
     }
 
     @keyframes navHexHover {
-      0%, 100% {
-        transform: translateY(-1px) scale(1.08) rotateY(0deg);
-        filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.8));
-      }
-      50% {
-        transform: translateY(-3px) scale(1.13) rotateY(18deg);
-        filter: drop-shadow(0 0 18px rgba(255, 110, 110, 1));
-      }
+      0%, 100% { transform: translateY(-1px) scale(1.08) rotateY(0deg); filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.8)); }
+      50%      { transform: translateY(-3px) scale(1.13) rotateY(18deg); filter: drop-shadow(0 0 18px rgba(255, 110, 110, 1)); }
     }
 
-    /* Main Stage */
+    /* Framed Red LCD Digital Clock */
+    .lcd-frame {
+      background: linear-gradient(145deg, #2b2b33 0%, #141418 100%);
+      border: 2.5px solid #4b4b57;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.9),
+        0 0 14px rgba(220, 38, 38, 0.28);
+      border-radius: 10px;
+      padding: 6px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lcd-screen {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.35rem;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      color: #ff2a2a;
+      background: #120404;
+      border: 1px solid #3f1010;
+      border-radius: 6px;
+      padding: 6px 10px;
+      text-shadow: 0 0 8px rgba(255, 30, 30, 0.9), 0 0 18px rgba(220, 38, 38, 0.65);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     #main-stage {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      padding: 20px 24px 40px;
+      position: relative; z-index: 10; display: flex; flex-direction: column;
+      min-width: 0; padding: 20px 24px 40px;
     }
 
-    /* 2-Minute Warning Alert Banner */
     @keyframes warnFlash {
-      0%, 100% {
-        background-color: rgba(153, 27, 27, 0.92);
-        border-color: #f87171;
-        box-shadow: 0 0 22px rgba(220, 38, 38, 0.55);
-      }
-      50% {
-        background-color: rgba(220, 38, 38, 0.95);
-        border-color: #fecaca;
-        box-shadow: 0 0 34px rgba(248, 113, 113, 0.75);
-      }
+      0%, 100% { background-color: rgba(153, 27, 27, 0.92); border-color: #f87171; box-shadow: 0 0 22px rgba(220, 38, 38, 0.55); }
+      50%      { background-color: rgba(220, 38, 38, 0.95); border-color: #fecaca; box-shadow: 0 0 34px rgba(248, 113, 113, 0.75); }
     }
 
-    #warning-banner {
-      display: none;
-      animation: warnFlash 1.5s infinite;
-    }
+    #warning-banner { display: none; animation: warnFlash 1.5s infinite; }
+    #warning-banner.visible { display: flex; }
 
-    #warning-banner.visible {
-      display: flex;
-    }
-
-    /* Riveted Industrial Card Frame — 10% more translucent (0.66 / 0.72) */
     .shift-card {
       position: relative;
       background: linear-gradient(180deg, rgba(22, 22, 26, 0.66) 0%, rgba(14, 14, 16, 0.72) 100%);
@@ -219,161 +181,63 @@
       border: 2.5px solid rgba(52, 52, 64, 0.9);
       border-top: 6px solid var(--crimson);
       border-radius: 18px;
-      box-shadow:
-        0 26px 65px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       animation: cardFadeIn 0.22s ease-out;
     }
 
     .rivet {
-      position: absolute;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
+      position: absolute; width: 11px; height: 11px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #9ca3af, #27272a);
-      border: 1px solid #09090b;
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      border: 1px solid #09090b; box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
       pointer-events: none;
     }
-    .rivet-tl { top: 14px; left: 14px; }
-    .rivet-tr { top: 14px; right: 14px; }
-    .rivet-bl { bottom: 14px; left: 14px; }
-    .rivet-br { bottom: 14px; right: 14px; }
+    .rivet-tl { top: 14px; left: 14px; } .rivet-tr { top: 14px; right: 14px; }
+    .rivet-bl { bottom: 14px; left: 14px; } .rivet-br { bottom: 14px; right: 14px; }
 
-    @keyframes cardFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes cardFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Animated 3D Medals, Ribbons, Coins & Cross + Hover-to-Preview */
     @keyframes medalFloat {
-      0%, 100% {
-        transform: translateY(0px) rotateY(0deg) scale(1);
-        filter: grayscale(0%) brightness(1) drop-shadow(0 4px 10px rgba(255, 255, 255, 0.2));
-      }
-      50% {
-        transform: translateY(-4px) rotateY(14deg) scale(1.06);
-        filter: grayscale(0%) brightness(1.18) drop-shadow(0 0 16px rgba(255, 220, 140, 0.65));
-      }
+      0%, 100% { transform: translateY(0px) rotateY(0deg) scale(1); filter: grayscale(0%) brightness(1) drop-shadow(0 4px 10px rgba(255, 255, 255, 0.2)); }
+      50%      { transform: translateY(-4px) rotateY(14deg) scale(1.06); filter: grayscale(0%) brightness(1.18) drop-shadow(0 0 16px rgba(255, 220, 140, 0.65)); }
     }
 
     @keyframes coinShimmer {
-      0%, 100% {
-        transform: rotateY(0deg) scale(1);
-        filter: grayscale(0%) brightness(1) drop-shadow(0 4px 10px rgba(255, 255, 255, 0.2));
-      }
-      50% {
-        transform: rotateY(22deg) scale(1.08);
-        filter: grayscale(0%) brightness(1.22) drop-shadow(0 0 18px rgba(255, 215, 110, 0.78));
-      }
+      0%, 100% { transform: rotateY(0deg) scale(1); filter: grayscale(0%) brightness(1) drop-shadow(0 4px 10px rgba(255, 255, 255, 0.2)); }
+      50%      { transform: rotateY(22deg) scale(1.08); filter: grayscale(0%) brightness(1.22) drop-shadow(0 0 18px rgba(255, 215, 110, 0.78)); }
     }
 
-    .award-card {
-      transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
-    }
+    .award-card { transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease; }
+    .award-card:hover { border-color: rgba(248, 113, 113, 0.85) !important; background-color: rgba(127, 29, 29, 0.35) !important; box-shadow: 0 0 22px rgba(220, 38, 38, 0.32); transform: translateY(-2px); }
+    .award-icon-earned-ribbon { animation: medalFloat 3.6s ease-in-out infinite; transform-style: preserve-3d; }
+    .award-icon-earned-coin { animation: coinShimmer 4.2s ease-in-out infinite; transform-style: preserve-3d; }
+    .award-icon-locked { filter: grayscale(100%) contrast(0.75) opacity(0.5); transition: filter 0.25s ease, transform 0.25s ease; transform-style: preserve-3d; }
+    .award-card:hover .award-icon-locked { filter: grayscale(0%) contrast(1.05) opacity(1); animation: coinShimmer 2.4s ease-in-out infinite; }
+    .award-card:hover .award-icon-locked-ribbon { filter: grayscale(0%) contrast(1.05) opacity(1); animation: medalFloat 2.2s ease-in-out infinite; }
+    .award-card:hover .award-title-locked { color: #ffffff !important; }
 
-    .award-card:hover {
-      border-color: rgba(248, 113, 113, 0.85) !important;
-      background-color: rgba(127, 29, 29, 0.35) !important;
-      box-shadow: 0 0 22px rgba(220, 38, 38, 0.32);
-      transform: translateY(-2px);
-    }
-
-    .award-icon-earned-ribbon {
-      animation: medalFloat 3.6s ease-in-out infinite;
-      transform-style: preserve-3d;
-    }
-
-    .award-icon-earned-coin {
-      animation: coinShimmer 4.2s ease-in-out infinite;
-      transform-style: preserve-3d;
-    }
-
-    .award-icon-locked {
-      filter: grayscale(100%) contrast(0.75) opacity(0.5);
-      transition: filter 0.25s ease, transform 0.25s ease;
-      transform-style: preserve-3d;
-    }
-
-    /* Hovering over a locked award card previews it in FULL COLOR with animation! */
-    .award-card:hover .award-icon-locked {
-      filter: grayscale(0%) contrast(1.05) opacity(1);
-      animation: coinShimmer 2.4s ease-in-out infinite;
-    }
-
-    .award-card:hover .award-icon-locked-ribbon {
-      filter: grayscale(0%) contrast(1.05) opacity(1);
-      animation: medalFloat 2.2s ease-in-out infinite;
-    }
-
-    .award-card:hover .award-title-locked {
-      color: #ffffff !important;
-    }
-
-    /* Scrollbars */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #141418; }
     ::-webkit-scrollbar-thumb { background: #3f3f4a; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--crimson); }
 
-    /* =====================================================================
-       MOBILE RESPONSIVE LAYOUT (<= 768px)
-       ===================================================================== */
     @media (max-width: 768px) {
-      #app-layout {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-      }
-
-      #sidebar {
-        position: sticky;
-        top: 0;
-        height: auto;
-        width: 100%;
-        border-right: none;
-        border-bottom: 3px solid var(--crimson);
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
-        overflow: visible;
-        z-index: 30;
-      }
-
+      #app-layout { display: flex; flex-direction: column; min-height: 100vh; }
+      #sidebar { position: sticky; top: 0; height: auto; width: 100%; border-right: none; border-bottom: 3px solid var(--crimson); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); overflow: visible; z-index: 30; }
       #sidebar-brand { padding: 12px 14px !important; }
       #sidebar-section-label { display: none; }
-
-      #sidebar-nav {
-        display: flex;
-        flex-direction: row;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        gap: 8px;
-        padding: 8px 12px 10px !important;
-      }
-
+      #sidebar-nav { display: flex; flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 8px; padding: 8px 12px 10px !important; }
       #sidebar-nav > * + * { margin-top: 0 !important; }
-
-      #sidebar-nav .nav-btn {
-        width: auto;
-        flex: 0 0 auto;
-        padding: 7px 10px;
-        gap: 7px;
-        font-size: 0.78rem;
-        white-space: nowrap;
-        border-color: rgba(255, 255, 255, 0.08);
-        background: rgba(255, 255, 255, 0.03);
-      }
-
+      #sidebar-nav .nav-btn { width: auto; flex: 0 0 auto; padding: 7px 10px; gap: 7px; font-size: 0.78rem; white-space: nowrap; border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); }
       #sidebar-nav .nav-btn .whitespace-normal { white-space: nowrap !important; }
       #sidebar-nav .nav-hex-icon { width: 32px; height: 32px; }
       #sidebar-footer { padding: 8px 12px 10px !important; }
       #main-stage { padding: 14px 12px 32px; }
       #main-stage > header { padding: 14px 16px; margin-bottom: 14px; }
+      .lcd-screen { font-size: 1.1rem; padding: 5px 8px; }
       .shift-card { padding: 20px 16px !important; border-radius: 14px; }
       .rivet { width: 8px; height: 8px; }
-      .rivet-tl { top: 9px; left: 9px; }
-      .rivet-tr { top: 9px; right: 9px; }
-      .rivet-bl { bottom: 9px; left: 9px; }
-      .rivet-br { bottom: 9px; right: 9px; }
+      .rivet-tl { top: 9px; left: 9px; } .rivet-tr { top: 9px; right: 9px; }
+      .rivet-bl { bottom: 9px; left: 9px; } .rivet-br { bottom: 9px; right: 9px; }
       #warning-banner { flex-direction: column; align-items: flex-start; font-size: 0.85rem; padding: 12px 14px; }
       #toast { left: 12px; right: 12px; bottom: 14px; text-align: center; }
     }
@@ -381,48 +245,24 @@
 </head>
 <body>
 
-  <!-- GLOBAL SVG GRADIENTS FOR 3D RED HEXAGONS -->
   <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
     <defs>
-      <linearGradient id="hex3dBody" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#ff5252" />
-        <stop offset="42%" stop-color="#dc2626" />
-        <stop offset="100%" stop-color="#5c0b0b" />
-      </linearGradient>
-      <linearGradient id="hex3dRim" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#fecaca" />
-        <stop offset="50%" stop-color="#b91c1c" />
-        <stop offset="100%" stop-color="#18181b" />
-      </linearGradient>
-      <linearGradient id="hex3dGloss" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="rgba(255,255,255,0.45)" />
-        <stop offset="100%" stop-color="rgba(255,255,255,0)" />
-      </linearGradient>
+      <linearGradient id="hex3dBody" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff5252" /><stop offset="42%" stop-color="#dc2626" /><stop offset="100%" stop-color="#5c0b0b" /></linearGradient>
+      <linearGradient id="hex3dRim" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fecaca" /><stop offset="50%" stop-color="#b91c1c" /><stop offset="100%" stop-color="#18181b" /></linearGradient>
+      <linearGradient id="hex3dGloss" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(255,255,255,0.45)" /><stop offset="100%" stop-color="rgba(255,255,255,0)" /></linearGradient>
     </defs>
   </svg>
 
-  <!-- 1. 3D GLOSSY RED & BLACK HEXAGON WALLPAPER -->
   <div id="hex-wallpaper" aria-hidden="true">
     <svg id="hex-wallpaper-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
 
-  <!-- 2. FULL-PAGE FIXED WATERMARK: Main Shift-Hub Badge -->
   <div id="watermark-layer" aria-hidden="true">
     <svg id="watermark-svg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="crimsonHexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ef4444" />
-          <stop offset="50%" stop-color="#dc2626" />
-          <stop offset="100%" stop-color="#7f1d1d" />
-        </linearGradient>
-        <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#fca5a5" />
-          <stop offset="50%" stop-color="#991b1b" />
-          <stop offset="100%" stop-color="#18181b" />
-        </linearGradient>
-        <clipPath id="hexClip">
-          <polygon points="300,44 522,172 522,428 300,556 78,428 78,172" />
-        </clipPath>
+        <linearGradient id="crimsonHexGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444" /><stop offset="50%" stop-color="#dc2626" /><stop offset="100%" stop-color="#7f1d1d" /></linearGradient>
+        <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fca5a5" /><stop offset="50%" stop-color="#991b1b" /><stop offset="100%" stop-color="#18181b" /></linearGradient>
+        <clipPath id="hexClip"><polygon points="300,44 522,172 522,428 300,556 78,428 78,172" /></clipPath>
       </defs>
       <polygon points="300,24 540,162 540,438 300,576 60,438 60,162" fill="#09090b" stroke="#27272a" stroke-width="4" />
       <polygon points="300,44 522,172 522,428 300,556 78,428 78,172" fill="url(#crimsonHexGrad)" stroke="url(#metalRim)" stroke-width="10" />
@@ -438,22 +278,14 @@
       <circle cx="486" cy="192" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
       <circle cx="114" cy="408" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
       <circle cx="486" cy="408" r="8" fill="#18181b" stroke="#fca5a5" stroke-width="2" />
-      <text x="300" y="278" text-anchor="middle"
-            font-family="'Black Ops One', Impact, sans-serif" font-size="94" letter-spacing="8"
-            fill="#ffffff" stroke="#0e0e10" stroke-width="6" paint-order="stroke">SHIFT</text>
-      <text x="300" y="380" text-anchor="middle"
-            font-family="'Black Ops One', Impact, sans-serif" font-size="94" letter-spacing="12"
-            fill="#f87171" stroke="#0e0e10" stroke-width="6" paint-order="stroke">HUB</text>
+      <text x="300" y="278" text-anchor="middle" font-family="'Black Ops One', Impact, sans-serif" font-size="94" letter-spacing="8" fill="#ffffff" stroke="#0e0e10" stroke-width="6" paint-order="stroke">SHIFT</text>
+      <text x="300" y="380" text-anchor="middle" font-family="'Black Ops One', Impact, sans-serif" font-size="94" letter-spacing="12" fill="#f87171" stroke="#0e0e10" stroke-width="6" paint-order="stroke">HUB</text>
     </svg>
   </div>
 
-  <!-- 3. TRANSLUCENT WHITE VEIL (Locked at 27%) -->
   <div id="watermark-veil" aria-hidden="true"></div>
 
-  <!-- PERMANENT TWO-COLUMN APPLICATION SHELL -->
   <div id="app-layout">
-
-    <!-- SIDEBAR -->
     <aside id="sidebar" aria-label="Shift Hub Navigation">
       <div id="sidebar-brand" class="p-5 border-b border-zinc-800 flex items-center gap-3.5">
         <svg class="w-11 h-11 md:w-12 md:h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 4px 10px rgba(220,38,38,0.5))">
@@ -470,11 +302,10 @@
         </div>
       </div>
 
-      <div id="sidebar-section-label" class="px-4 pt-5 pb-2">
-        <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-zinc-500 px-2">Card Pages</span>
+      <div id="sidebar-section-label" class="px-4 pt-4 pb-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-zinc-500 px-2">Modules</span>
       </div>
 
-      <!-- 3D Beveled Red Hexagon Nav Buttons with Hover Animation -->
       <nav id="sidebar-nav" class="flex-1 px-3 space-y-1.5 pb-4">
         <button type="button" class="nav-btn active" data-card="daily">
           <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">DT</text></svg>
@@ -510,9 +341,18 @@
           <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">AM</text></svg>
           <span class="whitespace-normal break-words">Achievements &amp; Medals</span>
         </button>
+
+        <button type="button" class="nav-btn" data-card="clockin">
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">CI</text></svg>
+          <span class="whitespace-normal break-words">Clock-In <span class="beta-tag">BETA</span></span>
+        </button>
+
+        <button type="button" class="nav-btn" data-card="faq">
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">IF</text></svg>
+          <span class="whitespace-normal break-words">Information/FAQ <span class="beta-tag">BETA</span></span>
+        </button>
       </nav>
 
-      <!-- Sidebar Footer: 2-Minute Warning Toggle -->
       <div id="sidebar-footer" class="p-4 border-t border-zinc-800 bg-zinc-950/90">
         <button type="button" id="warning-toggle-btn"
           class="w-full py-2 px-3 rounded-xl font-extrabold text-sm border-2 border-red-800 bg-red-950/60 text-red-200 hover:bg-red-800 hover:text-white transition flex items-center justify-center gap-2 cursor-pointer">
@@ -524,7 +364,6 @@
       </div>
     </aside>
 
-    <!-- MAIN CONTENT STAGE -->
     <main id="main-stage">
       <div id="warning-banner" class="mb-5 px-5 py-3.5 rounded-xl border-2 text-white font-black tracking-wide items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -541,27 +380,28 @@
           <h2 id="stage-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">Daily Tasks</h2>
           <p id="stage-subtitle" class="text-xs sm:text-sm font-medium text-zinc-300 mt-0.5"></p>
         </div>
-        <button type="button" id="sync-btn"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-800 bg-emerald-950/70 text-emerald-300 hover:bg-emerald-900/70 transition flex items-center gap-2 cursor-pointer">
-          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span id="sync-label">Local Saved</span>
-        </button>
+
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="lcd-frame" aria-label="Digital Clock">
+            <div id="lcd-clock" class="lcd-screen">12:00:00 AM</div>
+          </div>
+          <button type="button" id="sync-btn"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-800 bg-emerald-950/70 text-emerald-300 hover:bg-emerald-900/70 transition flex items-center gap-2 cursor-pointer">
+            <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="sync-label">Local Saved</span>
+          </button>
+        </div>
       </header>
 
       <div id="card-viewport" class="w-full max-w-4xl mx-auto"></div>
     </main>
   </div>
 
-  <!-- TOAST -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl bg-zinc-900 border-2 border-red-600 text-white font-bold shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
     Saved
   </div>
 
   <script>
-    /* ============================================================================
-     * SHIFT HUB — PERSISTENCE, ADMIN PIN & GOOGLE APPS SCRIPT HOOK
-     * ============================================================================
-     */
     const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
     const STORAGE_KEY = "tjs_shift_hub_v3_state";
     const ADMIN_PIN = "2556";
@@ -575,7 +415,9 @@
       swaps:        { title: "1-For-1 Swap Board",     subtitle: "Chore trade ledger & household swap rules" },
       food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
       feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
-      achievements: { title: "Achievements & Medals",  subtitle: "Attendance ribbons, service coins & rank progression" }
+      achievements: { title: "Achievements & Medals",  subtitle: "Attendance ribbons, weeks of service & rank progression" },
+      clockin:      { title: "Clock-In Log (BETA)",    subtitle: "Admin-only personal record for comparing New Hope shift times" },
+      faq:          { title: "Information / FAQ",      subtitle: "Module-by-module guide to how Shift Hub works" }
     };
 
     const QUICK_SUPPLIES = [
@@ -607,10 +449,14 @@
       { rank: "Captain",    minWeeks: 52, insignia: "O-3", desc: "52 weeks of service." }
     ];
 
-    const STREAK_MEDALS = [
-      { id: "w1",  weeks: 1,  label: "1-Week Ribbon",      tier: "Week 1",   desc: "1 full week without a single call-in." },
-      { id: "w2",  weeks: 2,  label: "2-Week Ribbon",      tier: "Week 2",   desc: "2 consecutive weeks without a call-in." },
-      { id: "w3",  weeks: 3,  label: "3-Week Ribbon",      tier: "Week 3",   desc: "3 consecutive weeks without a call-in." },
+    const ATTENDANCE_RIBBONS = [
+      { id: "w1",  weeks: 1, label: "1-Week Ribbon", tier: "Week 1", desc: "1 full week without a single call-in." },
+      { id: "w2",  weeks: 2, label: "2-Week Ribbon", tier: "Week 2", desc: "2 consecutive weeks without a call-in." },
+      { id: "w3",  weeks: 3, label: "3-Week Ribbon", tier: "Week 3", desc: "3 consecutive weeks without a call-in." },
+      { id: "w4r", weeks: 4, label: "4-Week Ribbon", tier: "Week 4", desc: "4 consecutive weeks without a call-in." }
+    ];
+
+    const SERVICE_AWARDS = [
       { id: "w4",  weeks: 4,  label: "1-Month Corporal",   tier: "4 Weeks",  desc: "4 weeks of service." },
       { id: "m3",  weeks: 12, label: "3-Month Sergeant",   tier: "12 Weeks", desc: "12 weeks of service." },
       { id: "m6",  weeks: 26, label: "6-Month Lieutenant", tier: "26 Weeks", desc: "26 weeks of service." },
@@ -623,10 +469,19 @@
       { id: "cs", code: "CS", label: "Clean Sweep",          desc: "Check off every shift task in a single week." }
     ];
 
-    /* ============================================================================
-     * 3D HEXAGON WALLPAPER GENERATOR
-     * ============================================================================
-     */
+    function updateLcdClock() {
+      const el = document.getElementById("lcd-clock");
+      if (!el) return;
+      const now = new Date();
+      let h = now.getHours();
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      el.textContent = `${hh}:${mm}:${ss} ${ampm}`;
+    }
+
     function buildHexWallpaper() {
       const svg = document.getElementById("hex-wallpaper-svg");
       if (!svg) return;
@@ -635,27 +490,10 @@
       const dy = r * 1.5;
       let defs = `
         <defs>
-          <linearGradient id="wpBlackTop" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2e2e36"/>
-            <stop offset="50%" stop-color="#141418"/>
-            <stop offset="100%" stop-color="#09090b"/>
-          </linearGradient>
-          <linearGradient id="wpRedTop" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ff4d4d"/>
-            <stop offset="45%" stop-color="#b91c1c"/>
-            <stop offset="100%" stop-color="#450a0a"/>
-          </linearGradient>
-          <linearGradient id="wpSide" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#7f1d1d"/>
-            <stop offset="100%" stop-color="#050507"/>
-          </linearGradient>
-          <filter id="wpGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="5" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
+          <linearGradient id="wpBlackTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2e2e36"/><stop offset="50%" stop-color="#141418"/><stop offset="100%" stop-color="#09090b"/></linearGradient>
+          <linearGradient id="wpRedTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4d4d"/><stop offset="45%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#450a0a"/></linearGradient>
+          <linearGradient id="wpSide" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#050507"/></linearGradient>
+          <filter id="wpGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
       `;
       let shapes = "";
@@ -686,124 +524,41 @@
       svg.innerHTML = defs + shapes;
     }
 
-    /* ============================================================================
-     * 3D AWARD ICON SVGs (RIBBONS, COINS & TEMPLAR CAPTAIN CROSS)
-     * Hover previews locked awards in full color with animation!
-     * ============================================================================
-     */
     function getAwardSvg(id, earned) {
-      const isRibbon = (id === "w1" || id === "w2" || id === "w3");
+      const isRibbon = (id === "w1" || id === "w2" || id === "w3" || id === "w4r");
       const cls = earned
         ? (isRibbon ? "award-icon-earned-ribbon" : "award-icon-earned-coin")
         : (isRibbon ? "award-icon-locked award-icon-locked-ribbon" : "award-icon-locked");
 
-      if (id === "w1") {
-        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
-          <defs><linearGradient id="rib1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="50%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs>
-          <rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/>
-          <rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib1)"/>
-          <rect x="26" y="28" width="6" height="24" fill="#1d4ed8"/>
-          <rect x="37" y="28" width="6" height="24" fill="#f8fafc"/>
-          <rect x="48" y="28" width="6" height="24" fill="#1d4ed8"/>
-          <rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/>
-          <text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#fca5a5">WK 1</text>
-        </svg>`;
-      }
-      if (id === "w2") {
-        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
-          <defs><linearGradient id="rib2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="50%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs>
-          <rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/>
-          <rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib2)"/>
-          <rect x="22" y="28" width="8" height="24" fill="#fbbf24"/>
-          <rect x="36" y="28" width="8" height="24" fill="#064e3b"/>
-          <rect x="50" y="28" width="8" height="24" fill="#fbbf24"/>
-          <rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/>
-          <text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#6ee7b7">WK 2</text>
-        </svg>`;
-      }
-      if (id === "w3") {
-        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
-          <defs><linearGradient id="rib3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="50%" stop-color="#6d28d9"/><stop offset="100%" stop-color="#3b0764"/></linearGradient></defs>
-          <rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/>
-          <rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib3)"/>
-          <rect x="20" y="28" width="6" height="24" fill="#e5e7eb"/>
-          <rect x="37" y="28" width="6" height="24" fill="#facc15"/>
-          <rect x="54" y="28" width="6" height="24" fill="#e5e7eb"/>
-          <rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/>
-          <text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#ddd6fe">WK 3</text>
-        </svg>`;
-      }
-      if (id === "w4") {
-        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
-          <defs><radialGradient id="coinRed" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs>
-          <circle cx="40" cy="42" r="34" fill="#2a0808"/>
-          <circle cx="40" cy="40" r="34" fill="url(#coinRed)" stroke="#fca5a5" stroke-width="3"/>
-          <circle cx="40" cy="40" r="27" fill="none" stroke="#7f1d1d" stroke-width="2" stroke-dasharray="3 2"/>
-          <text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fecaca">E-4</text>
-          <text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">CORPORAL</text>
-        </svg>`;
-      }
-      if (id === "m3") {
-        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
-          <defs><radialGradient id="coinBronze" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f6c48a"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></radialGradient></defs>
-          <circle cx="40" cy="42" r="34" fill="#2b1204"/>
-          <circle cx="40" cy="40" r="34" fill="url(#coinBronze)" stroke="#fde68a" stroke-width="3"/>
-          <circle cx="40" cy="40" r="27" fill="none" stroke="#78350f" stroke-width="2" stroke-dasharray="3 2"/>
-          <text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fef3c7">E-5</text>
-          <text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">SERGEANT</text>
-        </svg>`;
-      }
-      if (id === "m6") {
-        return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
-          <defs><radialGradient id="coinSilver" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#1e293b"/></radialGradient></defs>
-          <circle cx="40" cy="42" r="34" fill="#0f172a"/>
-          <circle cx="40" cy="40" r="34" fill="url(#coinSilver)" stroke="#ffffff" stroke-width="3"/>
-          <circle cx="40" cy="40" r="27" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="3 2"/>
-          <text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">O-1</text>
-          <text x="40" y="48" text-anchor="middle" font-size="7.3" font-weight="900" letter-spacing="0.2" fill="#0f172a">LIEUTENANT</text>
-        </svg>`;
-      }
-      return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
-        <defs><linearGradient id="goldCross" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#eab308"/><stop offset="100%" stop-color="#713f12"/></linearGradient></defs>
-        <path d="M24,6 L56,6 L49,29 L74,24 L74,56 L51,49 L56,74 L24,74 L31,51 L6,56 L6,24 L29,31 Z"
-              fill="#291704" transform="translate(0,2)"/>
-        <path d="M24,6 L56,6 L49,29 L74,24 L74,56 L51,49 L56,74 L24,74 L31,51 L6,56 L6,24 L29,31 Z"
-              fill="url(#goldCross)" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="round"/>
-        <circle cx="40" cy="40" r="14" fill="#422006" stroke="#fde047" stroke-width="1.5"/>
-        <text x="40" y="42.5" text-anchor="middle" font-size="6.4" font-weight="900" letter-spacing="0.2" fill="#fef08a">CAPTAIN</text>
-      </svg>`;
+      if (id === "w1") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="rib1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="50%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs><rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/><rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib1)"/><rect x="26" y="28" width="6" height="24" fill="#1d4ed8"/><rect x="37" y="28" width="6" height="24" fill="#f8fafc"/><rect x="48" y="28" width="6" height="24" fill="#1d4ed8"/><rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/><text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#fca5a5">WK 1</text></svg>`;
+      if (id === "w2") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="rib2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="50%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/><rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib2)"/><rect x="22" y="28" width="8" height="24" fill="#fbbf24"/><rect x="36" y="28" width="8" height="24" fill="#064e3b"/><rect x="50" y="28" width="8" height="24" fill="#fbbf24"/><rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/><text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#6ee7b7">WK 2</text></svg>`;
+      if (id === "w3") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="rib3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="50%" stop-color="#6d28d9"/><stop offset="100%" stop-color="#3b0764"/></linearGradient></defs><rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/><rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib3)"/><rect x="20" y="28" width="6" height="24" fill="#e5e7eb"/><rect x="37" y="28" width="6" height="24" fill="#facc15"/><rect x="54" y="28" width="6" height="24" fill="#e5e7eb"/><rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/><text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#ddd6fe">WK 3</text></svg>`;
+      if (id === "w4r") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="rib4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient></defs><rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#eab308" stroke-width="2.2"/><rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib4)"/><rect x="18" y="28" width="6" height="24" fill="#fef08a"/><rect x="37" y="28" width="6" height="24" fill="#f8fafc"/><rect x="56" y="28" width="6" height="24" fill="#fef08a"/><rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.3)"/><text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#bae6fd">WK 4</text></svg>`;
+      if (id === "w4") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><radialGradient id="coinRed" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs><circle cx="40" cy="42" r="34" fill="#2a0808"/><circle cx="40" cy="40" r="34" fill="url(#coinRed)" stroke="#fca5a5" stroke-width="3"/><circle cx="40" cy="40" r="27" fill="none" stroke="#7f1d1d" stroke-width="2" stroke-dasharray="3 2"/><text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fecaca">E-4</text><text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">CORPORAL</text></svg>`;
+      if (id === "m3") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><radialGradient id="coinBronze" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f6c48a"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></radialGradient></defs><circle cx="40" cy="42" r="34" fill="#2b1204"/><circle cx="40" cy="40" r="34" fill="url(#coinBronze)" stroke="#fde68a" stroke-width="3"/><circle cx="40" cy="40" r="27" fill="none" stroke="#78350f" stroke-width="2" stroke-dasharray="3 2"/><text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fef3c7">E-5</text><text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">SERGEANT</text></svg>`;
+      if (id === "m6") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><radialGradient id="coinSilver" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#1e293b"/></radialGradient></defs><circle cx="40" cy="42" r="34" fill="#0f172a"/><circle cx="40" cy="40" r="34" fill="url(#coinSilver)" stroke="#ffffff" stroke-width="3"/><circle cx="40" cy="40" r="27" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="3 2"/><text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">O-1</text><text x="40" y="48" text-anchor="middle" font-size="7.3" font-weight="900" letter-spacing="0.2" fill="#0f172a">LIEUTENANT</text></svg>`;
+      return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="goldCross" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#eab308"/><stop offset="100%" stop-color="#713f12"/></linearGradient></defs><path d="M24,6 L56,6 L49,29 L74,24 L74,56 L51,49 L56,74 L24,74 L31,51 L6,56 L6,24 L29,31 Z" fill="#291704" transform="translate(0,2)"/><path d="M24,6 L56,6 L49,29 L74,24 L74,56 L51,49 L56,74 L24,74 L31,51 L6,56 L6,24 L29,31 Z" fill="url(#goldCross)" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="round"/><circle cx="40" cy="40" r="14" fill="#422006" stroke="#fde047" stroke-width="1.5"/><text x="40" y="42.5" text-anchor="middle" font-size="6.4" font-weight="900" letter-spacing="0.2" fill="#fef08a">CAPTAIN</text></svg>`;
     }
 
-    function uid() {
-      return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
-    }
-
-    function todayDate() {
-      return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-    }
-
-    function isoToday() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
+    function uid() { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); }
+    function todayDate() { return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+    function isoToday() { return new Date().toISOString().slice(0, 10); }
     function currentWeekKey() {
       const d = new Date();
       const first = new Date(d.getFullYear(), 0, 1);
       const week = Math.ceil((((d - first) / 86400000) + first.getDay() + 1) / 7);
       return `${d.getFullYear()}-W${week}`;
     }
-
-    function nowTimestamp() {
-      return new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    function nowTimestamp() { return new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+    function formatDuration(ms) {
+      if (!ms || ms < 0) return "—";
+      const totalMins = Math.floor(ms / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return `${hrs}h ${mins}m`;
     }
-
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function getDefaultState() {
@@ -812,6 +567,7 @@
         veilOpacity: 27,
         warningActive: false,
         achievements: {
+          serviceWeeks: 0,
           cleanWeeks: 0,
           bestStreak: 0,
           lastUpdated: todayDate(),
@@ -819,25 +575,22 @@
           awardedWeeks: [],
           manualUnlocked: {}
         },
+        clockInLog: [],
         dailyTasks: [
           { id: uid(), text: "Mon/Wed/Fri Meals & Dishes", status: "Locked", done: false },
           { id: uid(), text: "Tuesday Laundry", status: "Scheduled", done: false },
           { id: uid(), text: "Wipe Countertops", status: "Daily", done: false }
         ],
-        suppliesRequested: [
-          { id: uid(), item: "Dishwasher Pods", dateRequested: todayDate() }
-        ],
+        suppliesRequested: [ { id: uid(), item: "Dishwasher Pods", dateRequested: todayDate() } ],
         suppliesFulfilled: [],
-        swaps: [
-          { id: uid(), offered: "Tuesday Laundry", requested: "2nd Thu Sweeping/Mopping", status: "Pending", date: todayDate() }
-        ],
+        swaps: [ { id: uid(), offered: "Tuesday Laundry", requested: "2nd Thu Sweeping/Mopping", status: "Pending", date: todayDate() } ],
         foodItems: [
           { id: uid(), name: "Chicken & Rice Bake (Wed Meal)", category: "Meal Plan", status: "Planned" },
           { id: uid(), name: "Pasta & Marinara", category: "Pantry", status: "In Stock" },
           { id: uid(), name: "Milk & Eggs", category: "Fridge", status: "Low" }
         ],
         feedbackLog: [
-          { id: uid(), text: "Updated service award descriptions and removed Hover Preview labels.", timestamp: nowTimestamp() }
+          { id: uid(), text: "Added Red LCD Clock, Admin Clock-In module with CSV export, and Information/FAQ module.", timestamp: nowTimestamp() }
         ]
       };
     }
@@ -855,6 +608,7 @@
             ...defaults,
             ...parsed,
             veilOpacity: 27,
+            clockInLog: Array.isArray(parsed.clockInLog) ? parsed.clockInLog : [],
             achievements: { ...defaults.achievements, ...(parsed.achievements || {}) }
           };
         }
@@ -877,25 +631,27 @@
         const recentCount = ach.attendanceDates.filter(d => d >= sevenDaysAgo).length;
         if (recentCount >= 5 && !ach.awardedWeeks.includes(wk)) {
           ach.awardedWeeks.push(wk);
+          ach.serviceWeeks = (ach.serviceWeeks || 0) + 1;
           ach.cleanWeeks = (ach.cleanWeeks || 0) + 1;
           if (ach.cleanWeeks > (ach.bestStreak || 0)) ach.bestStreak = ach.cleanWeeks;
           ach.lastUpdated = todayDate();
-          showToast(`5 shift days logged! +1 Clean Week (${ach.cleanWeeks})`);
+          showToast(`5 shift days logged! +1 Service & Clean Week`);
         }
       }
     }
 
     function getCurrentRankInfo() {
-      const weeks = state.achievements ? (state.achievements.cleanWeeks || 0) : 0;
+      const serviceWeeks = state.achievements ? (state.achievements.serviceWeeks || 0) : 0;
+      const cleanWeeks = state.achievements ? (state.achievements.cleanWeeks || 0) : 0;
       let current = RANK_LADDER[0];
       let next = null;
       for (let i = 0; i < RANK_LADDER.length; i++) {
-        if (weeks >= RANK_LADDER[i].minWeeks) {
+        if (serviceWeeks >= RANK_LADDER[i].minWeeks) {
           current = RANK_LADDER[i];
           next = RANK_LADDER[i + 1] || null;
         }
       }
-      return { current, next, weeks };
+      return { current, next, serviceWeeks, cleanWeeks };
     }
 
     function updateSidebarRank() {
@@ -926,12 +682,13 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const remote = (data && data.state && typeof data.state === "object") ? data.state : data;
-        if (remote && typeof remote === "object" && (remote.dailyTasks || remote.suppliesRequested || remote.achievements || remote.feedbackLog)) {
+        if (remote && typeof remote === "object" && (remote.dailyTasks || remote.suppliesRequested || remote.achievements || remote.feedbackLog || remote.clockInLog)) {
           const defaults = getDefaultState();
           state = {
             ...defaults,
             ...remote,
             veilOpacity: 27,
+            clockInLog: Array.isArray(remote.clockInLog) ? remote.clockInLog : [],
             achievements: { ...defaults.achievements, ...(remote.achievements || {}) }
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -970,12 +727,7 @@
       const lbl = document.getElementById("sync-label");
       const dot = document.getElementById("sync-dot");
       if (lbl) lbl.textContent = label;
-      if (dot) {
-        dot.className = "w-2.5 h-2.5 rounded-full " + (
-          color === "amber" ? "bg-amber-400" :
-          color === "red"   ? "bg-red-400"   : "bg-emerald-400"
-        );
-      }
+      if (dot) dot.className = "w-2.5 h-2.5 rounded-full " + (color === "amber" ? "bg-amber-400" : color === "red" ? "bg-red-400" : "bg-emerald-400");
     }
 
     let toastTimer = null;
@@ -1010,9 +762,7 @@
     function updateHeader() {
       const meta = CARD_META[state.activeCard] || CARD_META.daily;
       document.getElementById("stage-title").textContent = meta.title;
-      const dateStr = new Date().toLocaleDateString("en-US", {
-        weekday: "long", month: "long", day: "numeric", year: "numeric"
-      });
+      const dateStr = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
       document.getElementById("stage-subtitle").textContent = `${dateStr} • ${meta.subtitle}`;
     }
 
@@ -1033,10 +783,8 @@
     function wrapCard(contentHtml) {
       return `
         <section class="shift-card p-6 sm:p-9 lg:p-11">
-          <span class="rivet rivet-tl"></span>
-          <span class="rivet rivet-tr"></span>
-          <span class="rivet rivet-bl"></span>
-          <span class="rivet rivet-br"></span>
+          <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+          <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
           ${contentHtml}
         </section>
       `;
@@ -1053,29 +801,24 @@
         case "food":         vp.innerHTML = wrapCard(buildFoodCard()); break;
         case "feedback":     vp.innerHTML = wrapCard(buildFeedbackCard()); break;
         case "achievements": vp.innerHTML = wrapCard(buildAchievementsCard()); break;
+        case "clockin":      vp.innerHTML = wrapCard(buildClockInCard()); break;
+        case "faq":          vp.innerHTML = wrapCard(buildFaqCard()); break;
         default:             vp.innerHTML = wrapCard(buildDailyCard());
       }
     }
 
-    /* ==================== 1. DAILY TASKS ==================== */
     function buildDailyCard() {
       const doneCount = state.dailyTasks.filter(t => t.done).length;
       const itemsHtml = state.dailyTasks.map(t => {
-        const badgeClass = t.status === "Locked"
-          ? "bg-red-950/80 text-red-300 border-red-700"
-          : "bg-zinc-800 text-zinc-300 border-zinc-600";
+        const badgeClass = t.status === "Locked" ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-300 border-zinc-600";
         return `
           <li class="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/75 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
-            <input type="checkbox" data-action="toggle-daily" data-id="${t.id}" ${t.done ? "checked" : ""}
-              class="w-6 h-6 accent-red-600 cursor-pointer flex-shrink-0" />
+            <input type="checkbox" data-action="toggle-daily" data-id="${t.id}" ${t.done ? "checked" : ""} class="w-6 h-6 accent-red-600 cursor-pointer flex-shrink-0" />
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase border ${badgeClass}">${escapeHtml(t.status)}</span>
-              </div>
+              <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase border ${badgeClass}">${escapeHtml(t.status)}</span>
               <p class="mt-1 text-lg font-semibold ${t.done ? "line-through text-zinc-500" : "text-white"} break-words">${escapeHtml(t.text)}</p>
             </div>
-            <button type="button" data-action="delete-daily" data-id="${t.id}"
-              class="p-2.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete task">
+            <button type="button" data-action="delete-daily" data-id="${t.id}" class="p-2.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete task">
               <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
             </button>
           </li>
@@ -1085,362 +828,208 @@
       return `
         <div class="space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
-            <div>
-              <h3 class="text-3xl font-black text-white">Daily Tasks</h3>
-              <p class="text-zinc-200 text-base mt-1">Checking off shift tasks logs your daily attendance automatically.</p>
-            </div>
+            <div><h3 class="text-3xl font-black text-white">Daily Tasks</h3><p class="text-zinc-200 text-base mt-1">Checking off shift tasks logs your daily attendance automatically.</p></div>
             <div class="flex items-center gap-3">
               <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
-                class="px-4 py-2 rounded-xl text-sm font-bold border-2 transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900/80 text-zinc-600 cursor-not-allowed"}">
-                Undo Last Action
-              </button>
-              <span class="px-3.5 py-2 rounded-xl bg-zinc-800/90 border border-zinc-700 text-sm font-extrabold text-zinc-200">
-                ${doneCount} / ${state.dailyTasks.length} Done
-              </span>
+                class="px-4 py-2 rounded-xl text-sm font-bold border-2 transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900/80 text-zinc-600 cursor-not-allowed"}">Undo Last Action</button>
+              <span class="px-3.5 py-2 rounded-xl bg-zinc-800/90 border border-zinc-700 text-sm font-extrabold text-zinc-200">${doneCount} / ${state.dailyTasks.length} Done</span>
             </div>
           </div>
-
           <div class="flex flex-col sm:flex-row gap-3">
             <select id="daily-status-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
-              <option value="Daily">Daily</option>
-              <option value="Scheduled">Scheduled</option>
-              <option value="Locked">Locked</option>
+              <option value="Daily">Daily</option><option value="Scheduled">Scheduled</option><option value="Locked">Locked</option>
             </select>
-            <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <button type="button" data-action="add-daily"
-              class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
-              Add Task
-            </button>
+            <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..." class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-daily" class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">Add Task</button>
           </div>
-
-          <ul class="space-y-3">
-            ${itemsHtml || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No tasks yet. Add one above!</li>`}
-          </ul>
+          <ul class="space-y-3">${itemsHtml || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No tasks yet. Add one above!</li>`}</ul>
         </div>
       `;
     }
 
-    /* ==================== 2. WEEKLY SCHEDULE ==================== */
     function buildScheduleCard() {
       const currentWeek = Math.min(5, Math.ceil(new Date().getDate() / 7));
       const weekRows = WEEKLY_STRUCTURE.map(w => `
         <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/75 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
-          <div>
-            <p class="text-lg font-black text-white">${escapeHtml(w.day)}</p>
-            <p class="text-base text-zinc-200 font-medium">${escapeHtml(w.focus)}</p>
-          </div>
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${
-            w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-200 border-zinc-600"
-          }">${escapeHtml(w.badge)}</span>
+          <div><p class="text-lg font-black text-white">${escapeHtml(w.day)}</p><p class="text-base text-zinc-200 font-medium">${escapeHtml(w.focus)}</p></div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-200 border-zinc-600"}">${escapeHtml(w.badge)}</span>
         </div>
       `).join("");
-
       const thuRows = ROTATING_THURSDAYS.map(r => {
         const active = r.week === currentWeek;
         return `
           <div class="p-5 rounded-xl border-2 transition ${active ? "bg-red-950/45 border-red-500 shadow-lg" : "bg-zinc-900/70 border-zinc-800"}">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <h5 class="text-lg font-black ${active ? "text-white" : "text-zinc-200"}">${escapeHtml(r.title)}</h5>
-              ${active
-                ? `<span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black uppercase">Current Week</span>`
-                : `<span class="px-3 py-1 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold uppercase">Week ${r.week}</span>`
-              }
+              ${active ? `<span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black uppercase">Current Week</span>` : `<span class="px-3 py-1 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold uppercase">Week ${r.week}</span>`}
             </div>
             <p class="mt-2 text-base text-zinc-200">${escapeHtml(r.desc)}</p>
           </div>
         `;
       }).join("");
-
       return `
         <div class="space-y-8">
-          <div class="border-b border-zinc-800 pb-5">
-            <h3 class="text-3xl font-black text-white">Weekly Schedule</h3>
-            <p class="text-zinc-200 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p>
-          </div>
-          <div class="space-y-3">
-            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4>
-            <div class="grid grid-cols-1 gap-3">${weekRows}</div>
-          </div>
-          <div class="space-y-3 pt-4 border-t border-zinc-800">
-            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Rotating Thursday Schedule (Currently Week ${currentWeek})</h4>
-            <div class="space-y-3">${thuRows}</div>
-          </div>
+          <div class="border-b border-zinc-800 pb-5"><h3 class="text-3xl font-black text-white">Weekly Schedule</h3><p class="text-zinc-200 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p></div>
+          <div class="space-y-3"><h4 class="text-sm font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4><div class="grid grid-cols-1 gap-3">${weekRows}</div></div>
+          <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-red-400">Rotating Thursday Schedule (Currently Week ${currentWeek})</h4><div class="space-y-3">${thuRows}</div></div>
         </div>
       `;
     }
 
-    /* ==================== 3. SUPPLIES REQUEST ==================== */
     function buildSuppliesCard() {
-      const quickBtns = QUICK_SUPPLIES.map(item => `
-        <button type="button" data-action="quick-supply" data-item="${escapeHtml(item)}"
-          class="px-4 py-2.5 rounded-xl bg-zinc-800/85 hover:bg-red-600 border-2 border-zinc-600 hover:border-red-400 text-white font-bold text-sm transition cursor-pointer">
-          + ${escapeHtml(item)}
-        </button>
-      `).join("");
-
+      const quickBtns = QUICK_SUPPLIES.map(item => `<button type="button" data-action="quick-supply" data-item="${escapeHtml(item)}" class="px-4 py-2.5 rounded-xl bg-zinc-800/85 hover:bg-red-600 border-2 border-zinc-600 hover:border-red-400 text-white font-bold text-sm transition cursor-pointer">+ ${escapeHtml(item)}</button>`).join("");
       const reqHtml = state.suppliesRequested.map(s => `
         <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/75 border-2 border-amber-700/60">
-          <div>
-            <p class="text-lg font-bold text-white">${escapeHtml(s.item)}</p>
-            <p class="text-xs font-mono text-amber-300 mt-0.5">Date Requested: ${escapeHtml(s.dateRequested)}</p>
-          </div>
+          <div><p class="text-lg font-bold text-white">${escapeHtml(s.item)}</p><p class="text-xs font-mono text-amber-300 mt-0.5">Date Requested: ${escapeHtml(s.dateRequested)}</p></div>
           <div class="flex items-center gap-2">
-            <button type="button" data-action="fulfill-supply" data-id="${s.id}"
-              class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-extrabold transition cursor-pointer">
-              Fulfill
-            </button>
-            <button type="button" data-action="delete-req-supply" data-id="${s.id}"
-              class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete requested supply">
-              <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
-            </button>
+            <button type="button" data-action="fulfill-supply" data-id="${s.id}" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-extrabold transition cursor-pointer">Fulfill</button>
+            <button type="button" data-action="delete-req-supply" data-id="${s.id}" class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete requested supply"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg></button>
           </div>
         </li>
       `).join("");
-
       const fulHtml = state.suppliesFulfilled.map(s => `
         <li class="flex items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/55 border border-emerald-900/70">
-          <div>
-            <p class="text-base font-semibold text-zinc-300 line-through">${escapeHtml(s.item)}</p>
-            <p class="text-xs font-mono text-emerald-400 mt-0.5">Date Fulfilled: ${escapeHtml(s.dateFulfilled)}</p>
-          </div>
-          <button type="button" data-action="delete-ful-supply" data-id="${s.id}"
-            class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete fulfilled supply">
-            <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+          <div><p class="text-base font-semibold text-zinc-300 line-through">${escapeHtml(s.item)}</p><p class="text-xs font-mono text-emerald-400 mt-0.5">Date Fulfilled: ${escapeHtml(s.dateFulfilled)}</p></div>
+          <button type="button" data-action="delete-ful-supply" data-id="${s.id}" class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete fulfilled supply"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
         </li>
       `).join("");
-
       return `
         <div class="space-y-6">
-          <div class="border-b border-zinc-800 pb-5">
-            <h3 class="text-3xl font-black text-white">Supplies Request</h3>
-            <p class="text-zinc-200 text-base mt-1">Tap a quick-select button or type a custom item and press Enter.</p>
-          </div>
+          <div class="border-b border-zinc-800 pb-5"><h3 class="text-3xl font-black text-white">Supplies Request</h3><p class="text-zinc-200 text-base mt-1">Tap a quick-select button or type a custom item and press Enter.</p></div>
           <div class="flex flex-wrap gap-2.5">${quickBtns}</div>
           <div class="flex flex-col sm:flex-row gap-3">
-            <input id="supply-input" type="text" placeholder="Type custom supply item and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <button type="button" data-action="add-custom-supply"
-              class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
-              Request
-            </button>
+            <input id="supply-input" type="text" placeholder="Type custom supply item and press Enter..." class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-custom-supply" class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">Request</button>
           </div>
-          <div class="space-y-3 pt-2">
-            <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Requested (${state.suppliesRequested.length})</h4>
-            <ul class="space-y-3">${reqHtml || `<li class="p-5 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">All stocked up! No pending requests.</li>`}</ul>
-          </div>
-          <div class="space-y-3 pt-4 border-t border-zinc-800">
-            <h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">Fulfilled (${state.suppliesFulfilled.length})</h4>
-            <ul class="space-y-2.5">${fulHtml || `<li class="p-4 text-center text-zinc-400 border border-dashed border-zinc-800 rounded-xl text-sm">No fulfilled items yet.</li>`}</ul>
-          </div>
+          <div class="space-y-3 pt-2"><h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Requested (${state.suppliesRequested.length})</h4><ul class="space-y-3">${reqHtml || `<li class="p-5 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">All stocked up! No pending requests.</li>`}</ul></div>
+          <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">Fulfilled (${state.suppliesFulfilled.length})</h4><ul class="space-y-2.5">${fulHtml || `<li class="p-4 text-center text-zinc-400 border border-dashed border-zinc-800 rounded-xl text-sm">No fulfilled items yet.</li>`}</ul></div>
         </div>
       `;
     }
 
-    /* ==================== 4. 1-FOR-1 SWAP BOARD ==================== */
     function buildSwapsCard() {
       const rows = state.swaps.map(s => {
         const approved = s.status === "Approved";
         return `
           <li class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/75 border-2 ${approved ? "border-emerald-700/70" : "border-zinc-800"}">
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap text-lg font-bold text-white">
-                <span>${escapeHtml(s.offered)}</span>
-                <span class="text-red-400 font-black">&rarr;</span>
-                <span>${escapeHtml(s.requested)}</span>
-              </div>
+              <div class="flex items-center gap-2 flex-wrap text-lg font-bold text-white"><span>${escapeHtml(s.offered)}</span><span class="text-red-400 font-black">&rarr;</span><span>${escapeHtml(s.requested)}</span></div>
               <p class="text-xs font-mono text-zinc-400 mt-1">Logged ${escapeHtml(s.date)}</p>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" data-action="toggle-swap-status" data-id="${s.id}"
-                class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${
-                  approved ? "bg-emerald-900/70 text-emerald-200 border-emerald-500" : "bg-amber-950/70 text-amber-300 border-amber-700 hover:bg-amber-900/70"
-                }">${escapeHtml(s.status)}</button>
-              <button type="button" data-action="delete-swap" data-id="${s.id}"
-                class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete swap">
-                <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
-              </button>
+              <button type="button" data-action="toggle-swap-status" data-id="${s.id}" class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${approved ? "bg-emerald-900/70 text-emerald-200 border-emerald-500" : "bg-amber-950/70 text-amber-300 border-amber-700 hover:bg-amber-900/70"}">${escapeHtml(s.status)}</button>
+              <button type="button" data-action="delete-swap" data-id="${s.id}" class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete swap"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg></button>
             </div>
           </li>
         `;
       }).join("");
-
       return `
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">1-For-1 Swap Board</h3>
-            <div class="mt-3 p-4 rounded-xl bg-red-950/40 border border-red-800/80 text-sm text-zinc-200 space-y-1">
-              <p><strong class="text-red-400">Core Swap Rules:</strong> Light/Heavy 1-for-1 swaps allowed &bull; <strong>Mon/Wed/Fri Meals &amp; Dishes are LOCKED from swaps</strong> &bull; 1 Weekly Free Day.</p>
-            </div>
+            <div class="mt-3 p-4 rounded-xl bg-red-950/40 border border-red-800/80 text-sm text-zinc-200 space-y-1"><p><strong class="text-red-400">Core Swap Rules:</strong> Light/Heavy 1-for-1 swaps allowed &bull; <strong>Mon/Wed/Fri Meals &amp; Dishes are LOCKED from swaps</strong> &bull; 1 Weekly Free Day.</p></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
-            <input id="swap-offered-input" type="text" placeholder="Chore Offered..."
-              class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <input id="swap-requested-input" type="text" placeholder="Chore Requested (press Enter)..."
-              class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <button type="button" data-action="add-swap"
-              class="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
-              Log Swap
-            </button>
+            <input id="swap-offered-input" type="text" placeholder="Chore Offered..." class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+            <input id="swap-requested-input" type="text" placeholder="Chore Requested (press Enter)..." class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-swap" class="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">Log Swap</button>
           </div>
           <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No swaps logged yet.</li>`}</ul>
         </div>
       `;
     }
 
-    /* ==================== 5. FOOD INVENTORY & MEALS ==================== */
     function buildFoodCard() {
       const rows = state.foodItems.map(f => {
         const isLow = f.status === "Low" || f.status === "Out";
         return `
           <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/75 border-2 border-zinc-800">
-            <div class="flex-1 min-w-0">
-              <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase bg-zinc-800 text-red-300 border border-zinc-700">${escapeHtml(f.category)}</span>
-              <p class="mt-1 text-lg font-semibold text-white break-words">${escapeHtml(f.name)}</p>
-            </div>
+            <div class="flex-1 min-w-0"><span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase bg-zinc-800 text-red-300 border border-zinc-700">${escapeHtml(f.category)}</span><p class="mt-1 text-lg font-semibold text-white break-words">${escapeHtml(f.name)}</p></div>
             <div class="flex items-center gap-2">
-              <button type="button" data-action="cycle-food-status" data-id="${f.id}"
-                class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${
-                  isLow ? "bg-amber-950/80 text-amber-300 border-amber-600" : "bg-emerald-950/70 text-emerald-300 border-emerald-700"
-                }">${escapeHtml(f.status)}</button>
-              <button type="button" data-action="delete-food" data-id="${f.id}"
-                class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete food item">
-                <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
-              </button>
+              <button type="button" data-action="cycle-food-status" data-id="${f.id}" class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${isLow ? "bg-amber-950/80 text-amber-300 border-amber-600" : "bg-emerald-950/70 text-emerald-300 border-emerald-700"}">${escapeHtml(f.status)}</button>
+              <button type="button" data-action="delete-food" data-id="${f.id}" class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete food item"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg></button>
             </div>
           </li>
         `;
       }).join("");
-
       return `
         <div class="space-y-6">
-          <div class="border-b border-zinc-800 pb-5">
-            <h3 class="text-3xl font-black text-white">Food Inventory &amp; Meals</h3>
-            <p class="text-zinc-200 text-base mt-1">Track Fridge, Pantry, Freezer staples and Mon/Wed/Fri Meal Plans. Tap status to cycle.</p>
-          </div>
+          <div class="border-b border-zinc-800 pb-5"><h3 class="text-3xl font-black text-white">Food Inventory &amp; Meals</h3><p class="text-zinc-200 text-base mt-1">Track Fridge, Pantry, Freezer staples and Mon/Wed/Fri Meal Plans. Tap status to cycle.</p></div>
           <div class="flex flex-col sm:flex-row gap-3">
             <select id="food-category-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
-              <option value="Fridge">Fridge</option>
-              <option value="Pantry">Pantry</option>
-              <option value="Freezer">Freezer</option>
-              <option value="Meal Plan">Meal Plan</option>
+              <option value="Fridge">Fridge</option><option value="Pantry">Pantry</option><option value="Freezer">Freezer</option><option value="Meal Plan">Meal Plan</option>
             </select>
-            <input id="food-input" type="text" placeholder="Add staple or planned meal and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <button type="button" data-action="add-food"
-              class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
-              Add Item
-            </button>
+            <input id="food-input" type="text" placeholder="Add staple or planned meal and press Enter..." class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-food" class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">Add Item</button>
           </div>
           <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No food items logged yet.</li>`}</ul>
         </div>
       `;
     }
 
-    /* ==================== 6. BETA FEEDBACK LOG ==================== */
     function buildFeedbackCard() {
       const rows = state.feedbackLog.map(f => `
         <li class="flex items-start gap-4 p-4 rounded-xl bg-zinc-900/75 border-2 border-zinc-800">
           <span class="mt-2 w-2.5 h-2.5 rounded-sm bg-red-500 flex-shrink-0"></span>
-          <div class="flex-1 min-w-0">
-            <p class="text-lg font-medium text-white break-words">${escapeHtml(f.text)}</p>
-            <p class="text-xs font-mono text-zinc-400 mt-1">${escapeHtml(f.timestamp)}</p>
-          </div>
-          <button type="button" data-action="delete-feedback" data-id="${f.id}"
-            class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete feedback">
-            <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
-          </button>
+          <div class="flex-1 min-w-0"><p class="text-lg font-medium text-white break-words">${escapeHtml(f.text)}</p><p class="text-xs font-mono text-zinc-400 mt-1">${escapeHtml(f.timestamp)}</p></div>
+          <button type="button" data-action="delete-feedback" data-id="${f.id}" class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete feedback"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg></button>
         </li>
       `).join("");
-
       return `
         <div class="space-y-6">
-          <div class="border-b border-zinc-800 pb-5">
-            <h3 class="text-3xl font-black text-white">Beta Feedback Log</h3>
-            <p class="text-zinc-200 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p>
-          </div>
+          <div class="border-b border-zinc-800 pb-5"><h3 class="text-3xl font-black text-white">Beta Feedback Log</h3><p class="text-zinc-200 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p></div>
           <div class="flex flex-col sm:flex-row gap-3">
-            <input id="feedback-input" type="text" placeholder="Type a note, bug, or idea and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <button type="button" data-action="add-feedback"
-              class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
-              Log Note
-            </button>
+            <input id="feedback-input" type="text" placeholder="Type a note, bug, or idea and press Enter..." class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+            <button type="button" data-action="add-feedback" class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">Log Note</button>
           </div>
           <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No feedback logged yet.</li>`}</ul>
         </div>
       `;
     }
 
-    /* ==================== 7. ACHIEVEMENTS & MEDALS ==================== */
+    function renderAwardTile(m, earned) {
+      const btnAttrs = adminUnlocked ? `data-action="admin-toggle-medal" data-medal="${m.id}"` : `aria-disabled="true"`;
+      return `
+        <div role="button" ${btnAttrs}
+          class="award-card text-left p-4 rounded-xl border-2 flex items-center gap-4 ${adminUnlocked ? "cursor-pointer" : "cursor-default"} ${earned ? "bg-red-950/50 border-red-500 shadow-lg" : "bg-zinc-900/65 border-zinc-800"}">
+          ${getAwardSvg(m.id, earned)}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400 award-title-locked"}">${escapeHtml(m.label)}</p>
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"}">${earned ? (adminUnlocked ? "Earned (Tap)" : "Earned") : (adminUnlocked ? "Admin Grant" : "Locked")}</span>
+            </div>
+            <p class="text-xs ${earned ? "text-zinc-200" : "text-zinc-500"} mt-1">${escapeHtml(m.desc)}</p>
+          </div>
+        </div>
+      `;
+    }
+
     function buildAchievementsCard() {
-      const ach = state.achievements || { cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), attendanceDates: [], manualUnlocked: {} };
-      const { current, next, weeks } = getCurrentRankInfo();
+      const ach = state.achievements || { serviceWeeks: 0, cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), attendanceDates: [], manualUnlocked: {} };
+      const { current, next, serviceWeeks, cleanWeeks } = getCurrentRankInfo();
       const manual = ach.manualUnlocked || {};
       const fulfilledCount = state.suppliesFulfilled ? state.suppliesFulfilled.length : 0;
 
       const sevenDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
-      const daysThisWeek = Array.isArray(ach.attendanceDates)
-        ? ach.attendanceDates.filter(d => d >= sevenDaysAgo).length
-        : 0;
+      const daysThisWeek = Array.isArray(ach.attendanceDates) ? ach.attendanceDates.filter(d => d >= sevenDaysAgo).length : 0;
 
-      const pct = next
-        ? Math.min(100, Math.round(((weeks - current.minWeeks) / (next.minWeeks - current.minWeeks)) * 100))
-        : 100;
+      const pct = next ? Math.min(100, Math.round(((serviceWeeks - current.minWeeks) / (next.minWeeks - current.minWeeks)) * 100)) : 100;
 
-      const streakMedalsHtml = STREAK_MEDALS.map(m => {
-        const earned = weeks >= m.weeks || Boolean(manual[m.id]);
-        const btnAttrs = adminUnlocked
-          ? `data-action="admin-toggle-medal" data-medal="${m.id}"`
-          : `aria-disabled="true"`;
-        return `
-          <div role="button" ${btnAttrs}
-            class="award-card text-left p-4 rounded-xl border-2 flex items-center gap-4 ${
-              adminUnlocked ? "cursor-pointer" : "cursor-default"
-            } ${
-              earned ? "bg-red-950/50 border-red-500 shadow-lg" : "bg-zinc-900/65 border-zinc-800"
-            }">
-            ${getAwardSvg(m.id, earned)}
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400 award-title-locked"}">${escapeHtml(m.label)}</p>
-                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
-                  earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"
-                }">${earned ? (adminUnlocked ? "Earned (Tap)" : "Earned") : (adminUnlocked ? "Admin Grant" : "Locked")}</span>
-              </div>
-              <p class="text-xs ${earned ? "text-zinc-200" : "text-zinc-500"} mt-1">${escapeHtml(m.desc)}</p>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const ribbonsHtml = ATTENDANCE_RIBBONS.map(m => renderAwardTile(m, cleanWeeks >= m.weeks || Boolean(manual[m.id]))).join("");
+      const serviceAwardsHtml = SERVICE_AWARDS.map(m => renderAwardTile(m, serviceWeeks >= m.weeks || Boolean(manual[m.id]))).join("");
 
       const bonusMedalsHtml = BONUS_MEDALS.map(m => {
         const autoEarned = (m.id === "qm" && fulfilledCount >= 10);
         const earned = autoEarned || Boolean(manual[m.id]);
-        const btnAttrs = adminUnlocked
-          ? `data-action="admin-toggle-medal" data-medal="${m.id}"`
-          : `aria-disabled="true"`;
+        const btnAttrs = adminUnlocked ? `data-action="admin-toggle-medal" data-medal="${m.id}"` : `aria-disabled="true"`;
         return `
           <div role="button" ${btnAttrs}
-            class="award-card text-left p-4 rounded-xl border-2 flex items-start gap-3.5 ${
-              adminUnlocked ? "cursor-pointer" : "cursor-default"
-            } ${
-              earned
-                ? "bg-amber-950/45 border-amber-500 shadow-lg"
-                : "bg-zinc-900/65 border-zinc-800"
-            }">
-            <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 transition ${
-              earned
-                ? "bg-amber-600 border-amber-300 text-white"
-                : "bg-zinc-800 border-zinc-700 text-zinc-500"
-            }">${escapeHtml(m.code)}</div>
+            class="award-card text-left p-4 rounded-xl border-2 flex items-start gap-3.5 ${adminUnlocked ? "cursor-pointer" : "cursor-default"} ${earned ? "bg-amber-950/45 border-amber-500 shadow-lg" : "bg-zinc-900/65 border-zinc-800"}">
+            <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 transition ${earned ? "bg-amber-600 border-amber-300 text-white" : "bg-zinc-800 border-zinc-700 text-zinc-500"}">${escapeHtml(m.code)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400 award-title-locked"}">${escapeHtml(m.label)}</p>
-                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
-                  earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"
-                }">${earned ? "Earned" : adminUnlocked ? "Admin Grant" : "Admin Only"}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"}">${earned ? "Earned" : adminUnlocked ? "Admin Grant" : "Admin Only"}</span>
               </div>
               <p class="text-xs ${earned ? "text-zinc-200" : "text-zinc-500"} mt-1">${escapeHtml(m.desc)}</p>
             </div>
@@ -1450,31 +1039,14 @@
 
       const ladderHtml = RANK_LADDER.map(r => {
         const isCurrent = r.rank === current.rank;
-        const unlocked = weeks >= r.minWeeks;
+        const unlocked = serviceWeeks >= r.minWeeks;
         return `
-          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border-2 ${
-            isCurrent
-              ? "bg-red-950/50 border-red-500"
-              : unlocked
-                ? "bg-zinc-900/75 border-emerald-800/70"
-                : "bg-zinc-900/55 border-zinc-800 opacity-70"
-          }">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border-2 ${isCurrent ? "bg-red-950/50 border-red-500" : unlocked ? "bg-zinc-900/75 border-emerald-800/70" : "bg-zinc-900/55 border-zinc-800 opacity-70"}">
             <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-black text-xs border ${
-                isCurrent ? "bg-red-600 border-red-300 text-white" : "bg-zinc-800 border-zinc-700 text-zinc-300"
-              }">${escapeHtml(r.insignia)}</span>
-              <div>
-                <p class="font-black text-base text-white">${escapeHtml(r.rank)} Tony Rae</p>
-                <p class="text-xs text-zinc-300">${escapeHtml(r.desc)}</p>
-              </div>
+              <span class="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-black text-xs border ${isCurrent ? "bg-red-600 border-red-300 text-white" : "bg-zinc-800 border-zinc-700 text-zinc-300"}">${escapeHtml(r.insignia)}</span>
+              <div><p class="font-black text-base text-white">${escapeHtml(r.rank)} Tony Rae</p><p class="text-xs text-zinc-300">${escapeHtml(r.desc)}</p></div>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase border ${
-              isCurrent
-                ? "bg-red-600 text-white border-red-400"
-                : unlocked
-                  ? "bg-emerald-950 text-emerald-300 border-emerald-700"
-                  : "bg-zinc-800 text-zinc-400 border-zinc-700"
-            }">${isCurrent ? "Current Rank" : r.minWeeks === 0 ? "Start" : `${r.minWeeks} Weeks`}</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase border ${isCurrent ? "bg-red-600 text-white border-red-400" : unlocked ? "bg-emerald-950 text-emerald-300 border-emerald-700" : "bg-zinc-800 text-zinc-400 border-zinc-700"}">${isCurrent ? "Current Rank" : r.minWeeks === 0 ? "Start" : `${r.minWeeks} Weeks`}</span>
           </div>
         `;
       }).join("");
@@ -1482,17 +1054,10 @@
       return `
         <div class="space-y-7">
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
-            <div>
-              <h3 class="text-3xl font-black text-white">Achievements &amp; Medals</h3>
-              <p class="text-zinc-200 text-base mt-1">Attendance ribbons, service rank milestones, and bonus awards.</p>
-            </div>
+            <div><h3 class="text-3xl font-black text-white">Achievements &amp; Medals</h3><p class="text-zinc-200 text-base mt-1">Weeks of service track rank independently from the no-call-in streak.</p></div>
             <div class="flex items-center gap-3">
               <button type="button" data-action="admin-lock-btn"
-                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
-                  adminUnlocked
-                    ? "border-amber-400 bg-amber-950/70 text-amber-200 hover:bg-amber-900"
-                    : "border-zinc-700 bg-zinc-900/90 text-zinc-300 hover:border-red-500"
-                }">
+                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${adminUnlocked ? "border-amber-400 bg-amber-950/70 text-amber-200 hover:bg-amber-900" : "border-zinc-700 bg-zinc-900/90 text-zinc-300 hover:border-red-500"}">
                 ${adminUnlocked ? "🔓 Admin Unlocked (Lock)" : "🔒 Admin Unlock (PIN)"}
               </button>
               <div class="px-4 py-2 rounded-xl bg-red-950/60 border-2 border-red-600 text-right">
@@ -1502,72 +1067,159 @@
             </div>
           </div>
 
-          <div class="p-5 rounded-xl bg-zinc-900/75 border-2 border-zinc-800 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-xl bg-zinc-900/75 border-2 border-zinc-800 space-y-3">
               <div>
-                <p class="text-xs font-bold uppercase tracking-widest text-zinc-300">Current No-Call-In Streak</p>
-                <p class="text-4xl font-black text-white mt-0.5">${weeks} <span class="text-lg font-bold text-red-400">${weeks === 1 ? "Week" : "Weeks"}</span></p>
-                <p class="text-xs font-mono text-zinc-300 mt-1">
-                  Auto-Attendance (last 7 days): <strong class="text-emerald-400">${daysThisWeek} / 5</strong> shift days &bull; Best: ${ach.bestStreak || 0} wks
-                </p>
+                <p class="text-xs font-bold uppercase tracking-widest text-zinc-300">Total Weeks of Service</p>
+                <p class="text-4xl font-black text-white mt-0.5">${serviceWeeks} <span class="text-lg font-bold text-red-400">${serviceWeeks === 1 ? "Week" : "Weeks"}</span></p>
+                <p class="text-xs text-zinc-400 mt-1">Does not drop on a call-in. Drives rank progression.</p>
               </div>
-              ${adminUnlocked ? `
-              <div class="flex flex-wrap gap-2">
-                <button type="button" data-action="inc-streak"
-                  class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 border-2 border-emerald-400 text-white font-extrabold text-sm cursor-pointer transition">
-                  +1 Clean Week
-                </button>
-                <button type="button" data-action="dec-streak"
-                  class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-zinc-200 font-bold text-sm cursor-pointer transition">
-                  -1 Week
-                </button>
-                <button type="button" data-action="reset-streak"
-                  class="px-4 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-800 border-2 border-red-800 text-red-200 font-bold text-sm cursor-pointer transition">
-                  Call-In (Reset)
-                </button>
-              </div>` : `
-              <span class="px-3.5 py-2 rounded-xl bg-zinc-950/85 border border-zinc-800 text-xs font-bold text-zinc-400">
-                Streak controls locked to Admin PIN
-              </span>`}
+              ${adminUnlocked ? `<div class="flex flex-wrap gap-2 pt-1"><button type="button" data-action="inc-service" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 border-2 border-emerald-400 text-white font-extrabold text-xs cursor-pointer transition">+1 Service Week</button><button type="button" data-action="dec-service" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-zinc-200 font-bold text-xs cursor-pointer transition">-1 Week</button></div>` : ``}
+              <div class="pt-1">
+                <div class="flex justify-between text-xs font-bold text-zinc-300 mb-1"><span>${next ? `Rank: ${next.rank}` : "Max Rank Achieved"}</span><span>${next ? `${serviceWeeks} / ${next.minWeeks} wks` : "100%"}</span></div>
+                <div class="w-full h-3 rounded-full bg-zinc-950 border border-zinc-700 overflow-hidden"><div class="h-full bg-gradient-to-r from-red-700 to-red-400 transition-all duration-300" style="width:${pct}%"></div></div>
+              </div>
             </div>
 
+            <div class="p-5 rounded-xl bg-zinc-900/75 border-2 border-zinc-800 space-y-3">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-zinc-300">No-Call-In Streak</p>
+                <p class="text-4xl font-black text-white mt-0.5">${cleanWeeks} <span class="text-lg font-bold text-emerald-400">${cleanWeeks === 1 ? "Week" : "Weeks"}</span></p>
+                <p class="text-xs font-mono text-zinc-300 mt-1">Auto-Attendance (7d): <strong class="text-emerald-400">${daysThisWeek} / 5</strong> &bull; Best: ${ach.bestStreak || 0} wks</p>
+              </div>
+              ${adminUnlocked ? `<div class="flex flex-wrap gap-2 pt-1"><button type="button" data-action="inc-streak" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 border-2 border-emerald-400 text-white font-extrabold text-xs cursor-pointer transition">+1 Clean Week</button><button type="button" data-action="dec-streak" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-zinc-200 font-bold text-xs cursor-pointer transition">-1 Week</button><button type="button" data-action="callin-drop" class="px-3 py-2 rounded-xl bg-red-950/70 hover:bg-red-800 border-2 border-red-800 text-red-200 font-bold text-xs cursor-pointer transition">Call-In (-1 Wk)</button></div>` : `<span class="inline-block px-3 py-1.5 rounded-lg bg-zinc-950/85 border border-zinc-800 text-xs font-bold text-zinc-400">Admin PIN required to adjust</span>`}
+            </div>
+          </div>
+
+          <div class="space-y-3"><h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">No-Call-In Ribbons ${adminUnlocked ? "(Admin Edit Active)" : "(Auto-Unlock)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ribbonsHtml}</div></div>
+          <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-red-400">Service Rank Coins &amp; Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Weeks of Service)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${serviceAwardsHtml}</div></div>
+          <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Admin PIN Required)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}</div></div>
+          <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-zinc-200">Rank Progression Ladder</h4><div class="space-y-2.5">${ladderHtml}</div></div>
+        </div>
+      `;
+    }
+
+    /* ==================== 8. CLOCK-IN MODULE (ADMIN ONLY + CSV EXPORT) ==================== */
+    function buildClockInCard() {
+      const log = Array.isArray(state.clockInLog) ? state.clockInLog : [];
+      const activeShift = log.find(e => !e.outMs);
+
+      const rowsHtml = log.map(e => {
+        const dur = e.outMs ? formatDuration(e.outMs - e.inMs) : "In Progress";
+        return `
+          <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/75 border-2 ${e.outMs ? "border-zinc-800" : "border-emerald-600"}">
+            <div class="min-w-0">
+              <p class="text-base font-black text-white">${escapeHtml(e.dateStr)}</p>
+              <p class="text-xs font-mono text-zinc-300 mt-0.5">
+                In: <strong class="text-emerald-400">${escapeHtml(e.inTimeStr)}</strong>
+                &nbsp;&bull;&nbsp;
+                Out: <strong class="${e.outMs ? "text-amber-300" : "text-zinc-500"}">${e.outTimeStr ? escapeHtml(e.outTimeStr) : "—"}</strong>
+                &nbsp;&bull;&nbsp;
+                Duration: <strong class="text-white">${dur}</strong>
+              </p>
+              ${e.note ? `<p class="text-xs text-zinc-400 mt-1">${escapeHtml(e.note)}</p>` : ""}
+            </div>
+            ${adminUnlocked ? `
+            <button type="button" data-action="delete-clockin" data-id="${e.id}"
+              class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete entry">
+              <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+            </button>` : ""}
+          </li>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
-              <div class="flex justify-between text-xs font-bold text-zinc-300 mb-1.5">
-                <span>${next ? `Progress to ${next.rank}` : "Max Rank Achieved"}</span>
-                <span>${next ? `${weeks} / ${next.minWeeks} Weeks (${pct}%)` : "100%"}</span>
-              </div>
-              <div class="w-full h-3.5 rounded-full bg-zinc-950 border border-zinc-700 overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-red-700 to-red-400 transition-all duration-300" style="width:${pct}%"></div>
-              </div>
+              <h3 class="text-3xl font-black text-white">Clock-In <span class="beta-tag" style="font-size:11px;padding:2px 6px;">BETA</span></h3>
+              <p class="text-zinc-200 text-base mt-1">Admin-only personal log for comparing against New Hope payroll times.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              ${adminUnlocked ? `
+              <button type="button" data-action="export-clockin-csv"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-950/70 text-emerald-200 hover:bg-emerald-900 transition cursor-pointer">
+                ⬇ Export CSV
+              </button>` : ""}
+              <button type="button" data-action="admin-lock-btn"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${adminUnlocked ? "border-amber-400 bg-amber-950/70 text-amber-200 hover:bg-amber-900" : "border-zinc-700 bg-zinc-900/90 text-zinc-300 hover:border-red-500"}">
+                ${adminUnlocked ? "🔓 Admin Unlocked (Lock)" : "🔒 Admin Unlock (PIN)"}
+              </button>
             </div>
           </div>
 
-          <div class="space-y-3">
-            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Ribbons, Coins &amp; Rank Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Auto-Unlock)"}</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${streakMedalsHtml}</div>
+          <div class="p-4 rounded-xl bg-amber-950/35 border border-amber-700/70 text-sm text-amber-100">
+            <strong>Personal Reference Only:</strong> This log is not official payroll and does not connect to New Hope. It is strictly for tracking actual arrival and departure times side-by-side in case payroll adjustments are needed.
           </div>
 
-          <div class="space-y-3 pt-4 border-t border-zinc-800">
-            <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Admin PIN Required)"}</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}</div>
-          </div>
+          ${adminUnlocked ? `
+          <div class="p-5 rounded-xl bg-zinc-900/75 border-2 border-zinc-800 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="clockin-note-input" type="text" placeholder="Optional note (e.g. arrived 10 min early, New Hope app glitch)..."
+                class="flex-1 px-4 py-3 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-sm placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+              ${activeShift ? `
+              <button type="button" data-action="clock-out-btn"
+                class="px-7 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-base border-2 border-amber-300 shadow-lg transition cursor-pointer">
+                CLOCK OUT NOW
+              </button>` : `
+              <button type="button" data-action="clock-in-btn"
+                class="px-7 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-base border-2 border-emerald-400 shadow-lg transition cursor-pointer">
+                CLOCK IN NOW
+              </button>`}
+            </div>
+            ${activeShift ? `<p class="text-xs font-mono text-emerald-400">Active shift started ${escapeHtml(activeShift.dateStr)} at ${escapeHtml(activeShift.inTimeStr)}</p>` : ""}
+          </div>` : `
+          <div class="p-6 text-center rounded-xl bg-zinc-900/75 border-2 border-dashed border-zinc-700 text-zinc-300">
+            <p class="font-bold text-base">Clock-In controls are locked to Admin PIN.</p>
+            <p class="text-xs text-zinc-400 mt-1">Click <strong>Admin Unlock (PIN)</strong> above to clock a shift in or out.</p>
+          </div>`}
 
-          <div class="space-y-3 pt-4 border-t border-zinc-800">
-            <h4 class="text-sm font-black uppercase tracking-widest text-zinc-200">Rank Progression Ladder</h4>
-            <div class="space-y-2.5">${ladderHtml}</div>
+          <div class="space-y-3 pt-2">
+            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Recorded Shifts (${log.length})</h4>
+            <ul class="space-y-3">${rowsHtml || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No shifts logged yet.</li>`}</ul>
           </div>
         </div>
       `;
     }
 
-    /* ============================================================================
-     * ACTION HANDLERS
-     * ============================================================================
-     */
-    function snapshotDaily() {
-      lastDailySnapshot = JSON.parse(JSON.stringify(state.dailyTasks));
+    /* ==================== 9. INFORMATION / FAQ MODULE ==================== */
+    function buildFaqCard() {
+      const modules = [
+        { name: "Daily Tasks", tag: "DT", body: "This module is your active shift checklist. Check the box next to each task as you finish it, or type a new task in the bar and press Enter. You can also tag tasks as Daily, Scheduled, or Locked, and use the Undo Last Action button if you check off or delete something by mistake. Checking off shift tasks automatically records your attendance for that day toward your weekly count." },
+        { name: "Weekly Schedule", tag: "WS", body: "Shows the core weekly layout (Mon/Wed/Fri Meals & Dishes, Tuesday Laundry, Rotating Thursday, Saturday Makeup Shift, and Sunday Closed) along with the 5-week Rotating Thursday calendar. The current Thursday week is automatically highlighted so you always know which deep-clean or kitchen organization focus applies." },
+        { name: "Supplies Request", tag: "SR", body: "Use the quick-select buttons (like Dishwasher Pods, Latex Gloves, or Bleach) or type a custom item and press Enter to add it to the Requested list with an automatic Date Requested. When an item is restocked, tap Fulfill to move it to the Fulfilled list with the Date Fulfilled recorded." },
+        { name: "1-For-1 Swap Board", tag: "1-4-1", body: "Log proposed chore trades here by entering the Chore Offered and the Chore Requested. Tap the status badge to toggle between Pending and Approved. Remember the core rule: Mon/Wed/Fri Meals & Dishes are locked from swaps, and everyone gets one weekly Free Day." },
+        { name: "Food Inventory & Meals", tag: "FIM", body: "Keep track of Fridge, Pantry, and Freezer staples plus Mon/Wed/Fri Meal Plans. Select a category, type the item, and press Enter. Tap the status pill on any row to cycle between In Stock, Low, Out, and Planned." },
+        { name: "Beta Feedback Log", tag: "FB", body: "A timestamped scratchpad for bugs, layout tweaks, or ideas you notice while using Shift Hub. Everything you type is stamped with the date and time so it is easy to review during updates." },
+        { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Hovering over any grayed-out award previews it in full color. A call-in drops the active streak by 1 week instead of resetting to zero, and earned ribbons remain permanently unlocked. All manual adjustments require the Admin PIN." },
+        { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. It does not connect to payroll or calculate paychecks; it simply records exact clock-in/clock-out times, shift duration, and optional notes, with a CSV export button available when unlocked." }
+      ];
+
+      const itemsHtml = modules.map(m => `
+        <div class="p-5 rounded-xl bg-zinc-900/75 border-2 border-zinc-800 space-y-1.5">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded bg-red-950/90 border border-red-600 text-red-300 font-mono font-black text-xs">${escapeHtml(m.tag)}</span>
+            <h4 class="text-lg font-black text-white">${escapeHtml(m.name)}</h4>
+          </div>
+          <p class="text-sm text-zinc-200 leading-relaxed">${escapeHtml(m.body)}</p>
+        </div>
+      `).join("");
+
+      return `
+        <div class="space-y-6">
+          <div class="border-b border-zinc-800 pb-5">
+            <h3 class="text-3xl font-black text-white">Information / FAQ <span class="beta-tag" style="font-size:11px;padding:2px 6px;">BETA</span></h3>
+            <p class="text-zinc-200 text-base mt-1">A plain-English walkthrough of every module inside Shift Hub.</p>
+          </div>
+          <div class="space-y-3">${itemsHtml}</div>
+          <div class="p-4 rounded-xl bg-zinc-950/80 border border-zinc-800 text-xs text-zinc-400">
+            <strong>Quick Tip — Digital Clock &amp; Sync:</strong> The framed red LCD clock at the top always displays your device's live local time. Changes save automatically to this device first, and push to the connected Google Sheet when online.
+          </div>
+        </div>
+      `;
     }
 
+    function snapshotDaily() { lastDailySnapshot = JSON.parse(JSON.stringify(state.dailyTasks)); }
     function handleAddDaily() {
       const inp = document.getElementById("daily-input");
       const sel = document.getElementById("daily-status-select");
@@ -1576,35 +1228,26 @@
       if (!text) return;
       snapshotDaily();
       state.dailyTasks.unshift({ id: uid(), text, status: sel ? sel.value : "Daily", done: false });
-      saveState("Task added");
-      renderActiveCard();
+      saveState("Task added"); renderActiveCard();
     }
-
     function handleAddCustomSupply() {
       const inp = document.getElementById("supply-input");
       if (!inp) return;
       const item = inp.value.trim();
       if (!item) return;
       state.suppliesRequested.unshift({ id: uid(), item, dateRequested: todayDate() });
-      saveState(`Requested: ${item}`);
-      renderActiveCard();
+      saveState(`Requested: ${item}`); renderActiveCard();
     }
-
     function handleAddSwap() {
       const off = document.getElementById("swap-offered-input");
       const req = document.getElementById("swap-requested-input");
       if (!off || !req) return;
       const offered = off.value.trim();
       const requested = req.value.trim();
-      if (!offered || !requested) {
-        showToast("Enter both Chore Offered and Chore Requested");
-        return;
-      }
+      if (!offered || !requested) { showToast("Enter both Chore Offered and Chore Requested"); return; }
       state.swaps.unshift({ id: uid(), offered, requested, status: "Pending", date: todayDate() });
-      saveState("Swap logged");
-      renderActiveCard();
+      saveState("Swap logged"); renderActiveCard();
     }
-
     function handleAddFood() {
       const inp = document.getElementById("food-input");
       const sel = document.getElementById("food-category-select");
@@ -1614,26 +1257,58 @@
       const category = sel ? sel.value : "Fridge";
       const status = category === "Meal Plan" ? "Planned" : "In Stock";
       state.foodItems.unshift({ id: uid(), name, category, status });
-      saveState("Food item added");
-      renderActiveCard();
+      saveState("Food item added"); renderActiveCard();
     }
-
     function handleAddFeedback() {
       const inp = document.getElementById("feedback-input");
       if (!inp) return;
       const text = inp.value.trim();
       if (!text) return;
       state.feedbackLog.unshift({ id: uid(), text, timestamp: nowTimestamp() });
-      saveState("Feedback logged");
-      renderActiveCard();
+      saveState("Feedback logged"); renderActiveCard();
     }
 
-    /* ============================================================================
-     * BOOT & EVENT BINDINGS
-     * ============================================================================
-     */
+    function csvEscape(val) {
+      const s = String(val == null ? "" : val).replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function exportClockInCsv() {
+      const log = Array.isArray(state.clockInLog) ? state.clockInLog : [];
+      if (!log.length) {
+        showToast("No Clock-In entries to export");
+        return;
+      }
+      const header = ["Date", "Clock In", "Clock Out", "Duration", "Duration (Minutes)", "Note"];
+      const rows = log.map(e => {
+        const mins = e.outMs ? Math.round((e.outMs - e.inMs) / 60000) : "";
+        const dur = e.outMs ? formatDuration(e.outMs - e.inMs) : "In Progress";
+        return [
+          csvEscape(e.dateStr),
+          csvEscape(e.inTimeStr),
+          csvEscape(e.outTimeStr || ""),
+          csvEscape(dur),
+          csvEscape(mins),
+          csvEscape(e.note || "")
+        ].join(",");
+      });
+      const csv = [header.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `shift-hub-clock-in-log-${isoToday()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${log.length} shift${log.length === 1 ? "" : "s"} to CSV`);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       buildHexWallpaper();
+      updateLcdClock();
+      setInterval(updateLcdClock, 1000);
 
       document.querySelectorAll("#sidebar-nav .nav-btn[data-card]").forEach(btn => {
         btn.addEventListener("click", () => selectCard(btn.getAttribute("data-card")));
@@ -1652,12 +1327,8 @@
       });
 
       document.getElementById("sync-btn").addEventListener("click", () => {
-        if (SYNC_URL) {
-          pushCloudSync();
-          showToast("Synced with Google Apps Script");
-        } else {
-          saveState("Saved to localStorage");
-        }
+        if (SYNC_URL) { pushCloudSync(); showToast("Synced with Google Apps Script"); }
+        else { saveState("Saved to localStorage"); }
       });
 
       const viewport = document.getElementById("card-viewport");
@@ -1672,130 +1343,95 @@
           case "delete-daily":
             snapshotDaily();
             state.dailyTasks = state.dailyTasks.filter(t => t.id !== id);
-            saveState("Task deleted");
-            renderActiveCard();
-            break;
+            saveState("Task deleted"); renderActiveCard(); break;
           case "undo-daily":
             if (lastDailySnapshot) {
-              state.dailyTasks = lastDailySnapshot;
-              lastDailySnapshot = null;
-              saveState("Last action undone");
-              renderActiveCard();
+              state.dailyTasks = lastDailySnapshot; lastDailySnapshot = null;
+              saveState("Last action undone"); renderActiveCard();
             }
             break;
           case "quick-supply": {
             const item = target.getAttribute("data-item");
             state.suppliesRequested.unshift({ id: uid(), item, dateRequested: todayDate() });
-            saveState(`Requested: ${item}`);
-            renderActiveCard();
-            break;
+            saveState(`Requested: ${item}`); renderActiveCard(); break;
           }
           case "add-custom-supply": handleAddCustomSupply(); break;
           case "fulfill-supply": {
             const idx = state.suppliesRequested.findIndex(s => s.id === id);
             if (idx !== -1) {
               const [moved] = state.suppliesRequested.splice(idx, 1);
-              state.suppliesFulfilled.unshift({
-                id: uid(),
-                item: moved.item,
-                dateRequested: moved.dateRequested,
-                dateFulfilled: todayDate()
-              });
-              saveState(`Fulfilled: ${moved.item}`);
-              renderActiveCard();
+              state.suppliesFulfilled.unshift({ id: uid(), item: moved.item, dateRequested: moved.dateRequested, dateFulfilled: todayDate() });
+              saveState(`Fulfilled: ${moved.item}`); renderActiveCard();
             }
             break;
           }
           case "delete-req-supply":
             state.suppliesRequested = state.suppliesRequested.filter(s => s.id !== id);
-            saveState("Request removed");
-            renderActiveCard();
-            break;
+            saveState("Request removed"); renderActiveCard(); break;
           case "delete-ful-supply":
             state.suppliesFulfilled = state.suppliesFulfilled.filter(s => s.id !== id);
-            saveState("Fulfilled item removed");
-            renderActiveCard();
-            break;
+            saveState("Fulfilled item removed"); renderActiveCard(); break;
           case "add-swap": handleAddSwap(); break;
           case "toggle-swap-status": {
             const sw = state.swaps.find(s => s.id === id);
-            if (sw) {
-              sw.status = sw.status === "Pending" ? "Approved" : "Pending";
-              saveState(`Swap marked ${sw.status}`);
-              renderActiveCard();
-            }
+            if (sw) { sw.status = sw.status === "Pending" ? "Approved" : "Pending"; saveState(`Swap marked ${sw.status}`); renderActiveCard(); }
             break;
           }
           case "delete-swap":
             state.swaps = state.swaps.filter(s => s.id !== id);
-            saveState("Swap removed");
-            renderActiveCard();
-            break;
+            saveState("Swap removed"); renderActiveCard(); break;
           case "add-food": handleAddFood(); break;
           case "cycle-food-status": {
             const f = state.foodItems.find(x => x.id === id);
-            if (f) {
-              const order = ["In Stock", "Low", "Out", "Planned"];
-              f.status = order[(order.indexOf(f.status) + 1) % order.length];
-              saveState(`Status: ${f.status}`);
-              renderActiveCard();
-            }
+            if (f) { const order = ["In Stock", "Low", "Out", "Planned"]; f.status = order[(order.indexOf(f.status) + 1) % order.length]; saveState(`Status: ${f.status}`); renderActiveCard(); }
             break;
           }
           case "delete-food":
             state.foodItems = state.foodItems.filter(x => x.id !== id);
-            saveState("Food item removed");
-            renderActiveCard();
-            break;
+            saveState("Food item removed"); renderActiveCard(); break;
           case "add-feedback": handleAddFeedback(); break;
           case "delete-feedback":
             state.feedbackLog = state.feedbackLog.filter(x => x.id !== id);
-            saveState("Feedback removed");
-            renderActiveCard();
-            break;
+            saveState("Feedback removed"); renderActiveCard(); break;
           case "admin-lock-btn": {
-            if (adminUnlocked) {
-              adminUnlocked = false;
-              showToast("Admin mode locked");
-              renderActiveCard();
-            } else {
+            if (adminUnlocked) { adminUnlocked = false; showToast("Admin mode locked"); renderActiveCard(); }
+            else {
               const entered = prompt("Enter 4-digit Admin PIN:");
-              if (entered === ADMIN_PIN) {
-                adminUnlocked = true;
-                showToast("Admin unlocked");
-                renderActiveCard();
-              } else if (entered !== null) {
-                showToast("Incorrect PIN");
-              }
+              if (entered === ADMIN_PIN) { adminUnlocked = true; showToast("Admin unlocked"); renderActiveCard(); }
+              else if (entered !== null) { showToast("Incorrect PIN"); }
             }
             break;
+          }
+          case "inc-service": {
+            if (!adminUnlocked) return;
+            state.achievements.serviceWeeks = (state.achievements.serviceWeeks || 0) + 1;
+            state.achievements.lastUpdated = todayDate();
+            saveState(`Service: ${state.achievements.serviceWeeks} weeks!`); renderActiveCard(); break;
+          }
+          case "dec-service": {
+            if (!adminUnlocked) return;
+            state.achievements.serviceWeeks = Math.max(0, (state.achievements.serviceWeeks || 0) - 1);
+            state.achievements.lastUpdated = todayDate();
+            saveState("Service weeks adjusted"); renderActiveCard(); break;
           }
           case "inc-streak": {
             if (!adminUnlocked) return;
             state.achievements.cleanWeeks = (state.achievements.cleanWeeks || 0) + 1;
-            if (state.achievements.cleanWeeks > (state.achievements.bestStreak || 0)) {
-              state.achievements.bestStreak = state.achievements.cleanWeeks;
-            }
+            if (state.achievements.cleanWeeks > (state.achievements.bestStreak || 0)) state.achievements.bestStreak = state.achievements.cleanWeeks;
             state.achievements.lastUpdated = todayDate();
-            saveState(`Streak: ${state.achievements.cleanWeeks} clean weeks!`);
-            renderActiveCard();
-            break;
+            saveState(`Streak: ${state.achievements.cleanWeeks} clean weeks!`); renderActiveCard(); break;
           }
           case "dec-streak": {
             if (!adminUnlocked) return;
             state.achievements.cleanWeeks = Math.max(0, (state.achievements.cleanWeeks || 0) - 1);
             state.achievements.lastUpdated = todayDate();
-            saveState("Streak adjusted");
-            renderActiveCard();
-            break;
+            saveState("Streak adjusted"); renderActiveCard(); break;
           }
-          case "reset-streak": {
+          case "callin-drop": {
             if (!adminUnlocked) return;
-            state.achievements.cleanWeeks = 0;
+            state.achievements.cleanWeeks = Math.max(0, (state.achievements.cleanWeeks || 0) - 1);
             state.achievements.lastUpdated = todayDate();
-            saveState("Streak reset to 0");
-            renderActiveCard();
-            break;
+            saveState(`Call-In logged: streak now ${state.achievements.cleanWeeks} wk (ribbons kept)`); renderActiveCard(); break;
           }
           case "admin-toggle-medal": {
             if (!adminUnlocked) return;
@@ -1803,8 +1439,48 @@
             if (!state.achievements.manualUnlocked) state.achievements.manualUnlocked = {};
             state.achievements.manualUnlocked[medalId] = !state.achievements.manualUnlocked[medalId];
             state.achievements.lastUpdated = todayDate();
-            saveState(state.achievements.manualUnlocked[medalId] ? "Medal unlocked!" : "Medal locked");
-            renderActiveCard();
+            saveState(state.achievements.manualUnlocked[medalId] ? "Medal unlocked!" : "Medal locked"); renderActiveCard(); break;
+          }
+          case "clock-in-btn": {
+            if (!adminUnlocked) return;
+            const noteEl = document.getElementById("clockin-note-input");
+            const now = new Date();
+            if (!Array.isArray(state.clockInLog)) state.clockInLog = [];
+            state.clockInLog.unshift({
+              id: uid(),
+              dateStr: todayDate(),
+              inMs: now.getTime(),
+              inTimeStr: now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }),
+              outMs: null,
+              outTimeStr: null,
+              note: noteEl ? noteEl.value.trim() : ""
+            });
+            saveState("Shift clocked IN"); renderActiveCard(); break;
+          }
+          case "clock-out-btn": {
+            if (!adminUnlocked) return;
+            const active = (state.clockInLog || []).find(e => !e.outMs);
+            if (active) {
+              const now = new Date();
+              const noteEl = document.getElementById("clockin-note-input");
+              active.outMs = now.getTime();
+              active.outTimeStr = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+              if (noteEl && noteEl.value.trim()) {
+                active.note = active.note ? `${active.note} | ${noteEl.value.trim()}` : noteEl.value.trim();
+              }
+              saveState(`Shift clocked OUT (${formatDuration(active.outMs - active.inMs)})`);
+              renderActiveCard();
+            }
+            break;
+          }
+          case "delete-clockin": {
+            if (!adminUnlocked) return;
+            state.clockInLog = (state.clockInLog || []).filter(e => e.id !== id);
+            saveState("Clock-In entry removed"); renderActiveCard(); break;
+          }
+          case "export-clockin-csv": {
+            if (!adminUnlocked) return;
+            exportClockInCsv();
             break;
           }
         }
@@ -1815,13 +1491,7 @@
         if (target.getAttribute("data-action") === "toggle-daily") {
           const id = target.getAttribute("data-id");
           const task = state.dailyTasks.find(t => t.id === id);
-          if (task) {
-            snapshotDaily();
-            task.done = target.checked;
-            recordAutoAttendance();
-            saveState();
-            renderActiveCard();
-          }
+          if (task) { snapshotDaily(); task.done = target.checked; recordAutoAttendance(); saveState(); renderActiveCard(); }
         }
       });
 
