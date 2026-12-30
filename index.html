@@ -105,7 +105,7 @@
       position: sticky;
       top: 0;
       height: 100vh;
-      background: linear-gradient(180deg, rgba(14, 14, 16, 0.92) 0%, rgba(22, 22, 26, 0.94) 100%);
+      background: linear-gradient(180deg, rgba(14, 14, 16, 0.88) 0%, rgba(22, 22, 26, 0.90) 100%);
       border-right: 3px solid var(--crimson);
       box-shadow: 6px 0 32px rgba(0, 0, 0, 0.55);
       display: flex;
@@ -130,13 +130,14 @@
       font-weight: 700;
       text-align: left;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.2s ease;
     }
 
     .nav-btn:hover {
-      background: rgba(220, 38, 38, 0.14);
-      border-color: rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(248, 113, 113, 0.65);
       color: #ffffff;
+      box-shadow: 0 0 14px rgba(220, 38, 38, 0.28);
     }
 
     .nav-btn.active {
@@ -146,23 +147,34 @@
       box-shadow: 0 4px 16px rgba(220, 38, 38, 0.25);
     }
 
-    /* 3D Futuristic Red Hexagon Icon */
+    /* 3D Futuristic Red Hexagon Icon with Hover Spin/Glow Animation */
     .nav-hex-icon {
       width: 40px;
       height: 40px;
       flex-shrink: 0;
       filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
-      transition: transform 0.2s ease, filter 0.2s ease;
+      transition: transform 0.25s ease, filter 0.25s ease;
+      transform-style: preserve-3d;
     }
 
     .nav-btn:hover .nav-hex-icon {
-      transform: translateY(-1px) scale(1.06);
-      filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.7));
+      animation: navHexHover 1.8s ease-in-out infinite;
     }
 
     .nav-btn.active .nav-hex-icon {
-      transform: scale(1.1);
+      transform: scale(1.08);
       filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
+    }
+
+    @keyframes navHexHover {
+      0%, 100% {
+        transform: translateY(-1px) scale(1.08) rotateY(0deg);
+        filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.8));
+      }
+      50% {
+        transform: translateY(-3px) scale(1.13) rotateY(18deg);
+        filter: drop-shadow(0 0 18px rgba(255, 110, 110, 1));
+      }
     }
 
     /* Main Stage */
@@ -198,10 +210,10 @@
       display: flex;
     }
 
-    /* Riveted Industrial Card Frame — Translucent so wallpaper shows through */
+    /* Riveted Industrial Card Frame — 10% more translucent (0.66 / 0.72) */
     .shift-card {
       position: relative;
-      background: linear-gradient(180deg, rgba(22, 22, 26, 0.76) 0%, rgba(14, 14, 16, 0.82) 100%);
+      background: linear-gradient(180deg, rgba(22, 22, 26, 0.66) 0%, rgba(14, 14, 16, 0.72) 100%);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       border: 2.5px solid rgba(52, 52, 64, 0.9);
@@ -209,7 +221,7 @@
       border-radius: 18px;
       box-shadow:
         0 26px 65px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       animation: cardFadeIn 0.22s ease-out;
     }
 
@@ -233,15 +245,38 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Animated 3D Medals, Ribbons, Coins & Cross */
+    /* Animated 3D Medals, Ribbons, Coins & Cross + Hover-to-Preview */
     @keyframes medalFloat {
-      0%, 100% { transform: translateY(0px) rotateY(0deg); }
-      50% { transform: translateY(-3px) rotateY(8deg); }
+      0%, 100% {
+        transform: translateY(0px) rotateY(0deg) scale(1);
+        filter: grayscale(0%) brightness(1) drop-shadow(0 4px 10px rgba(255, 255, 255, 0.2));
+      }
+      50% {
+        transform: translateY(-4px) rotateY(14deg) scale(1.06);
+        filter: grayscale(0%) brightness(1.18) drop-shadow(0 0 16px rgba(255, 220, 140, 0.65));
+      }
     }
 
     @keyframes coinShimmer {
-      0%, 100% { filter: drop-shadow(0 4px 10px rgba(255, 255, 255, 0.15)) brightness(1); transform: rotateY(0deg); }
-      50% { filter: drop-shadow(0 0 16px rgba(255, 215, 130, 0.55)) brightness(1.18); transform: rotateY(14deg); }
+      0%, 100% {
+        transform: rotateY(0deg) scale(1);
+        filter: grayscale(0%) brightness(1) drop-shadow(0 4px 10px rgba(255, 255, 255, 0.2));
+      }
+      50% {
+        transform: rotateY(22deg) scale(1.08);
+        filter: grayscale(0%) brightness(1.22) drop-shadow(0 0 18px rgba(255, 215, 110, 0.78));
+      }
+    }
+
+    .award-card {
+      transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .award-card:hover {
+      border-color: rgba(248, 113, 113, 0.85) !important;
+      background-color: rgba(127, 29, 29, 0.35) !important;
+      box-shadow: 0 0 22px rgba(220, 38, 38, 0.32);
+      transform: translateY(-2px);
     }
 
     .award-icon-earned-ribbon {
@@ -255,9 +290,24 @@
     }
 
     .award-icon-locked {
-      filter: grayscale(100%) contrast(0.7) opacity(0.45);
-      transform: none;
-      animation: none;
+      filter: grayscale(100%) contrast(0.75) opacity(0.5);
+      transition: filter 0.25s ease, transform 0.25s ease;
+      transform-style: preserve-3d;
+    }
+
+    /* Hovering over a locked award card previews it in FULL COLOR with animation! */
+    .award-card:hover .award-icon-locked {
+      filter: grayscale(0%) contrast(1.05) opacity(1);
+      animation: coinShimmer 2.4s ease-in-out infinite;
+    }
+
+    .award-card:hover .award-icon-locked-ribbon {
+      filter: grayscale(0%) contrast(1.05) opacity(1);
+      animation: medalFloat 2.2s ease-in-out infinite;
+    }
+
+    .award-card:hover .award-title-locked {
+      color: #ffffff !important;
     }
 
     /* Scrollbars */
@@ -424,7 +474,7 @@
         <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-zinc-500 px-2">Card Pages</span>
       </div>
 
-      <!-- 3D Beveled Red Hexagon Nav Buttons -->
+      <!-- 3D Beveled Red Hexagon Nav Buttons with Hover Animation -->
       <nav id="sidebar-nav" class="flex-1 px-3 space-y-1.5 pb-4">
         <button type="button" class="nav-btn active" data-card="daily">
           <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">DT</text></svg>
@@ -486,10 +536,10 @@
         </button>
       </div>
 
-      <header class="mb-6 px-6 py-4 rounded-2xl bg-[#16161a]/82 backdrop-blur-sm border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
+      <header class="mb-6 px-6 py-4 rounded-2xl bg-[#16161a]/72 backdrop-blur-sm border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
           <h2 id="stage-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">Daily Tasks</h2>
-          <p id="stage-subtitle" class="text-xs sm:text-sm font-medium text-zinc-400 mt-0.5"></p>
+          <p id="stage-subtitle" class="text-xs sm:text-sm font-medium text-zinc-300 mt-0.5"></p>
         </div>
         <button type="button" id="sync-btn"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-800 bg-emerald-950/70 text-emerald-300 hover:bg-emerald-900/70 transition flex items-center gap-2 cursor-pointer">
@@ -525,7 +575,7 @@
       swaps:        { title: "1-For-1 Swap Board",     subtitle: "Chore trade ledger & household swap rules" },
       food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
       feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
-      achievements: { title: "Achievements & Medals",  subtitle: "No-call-in attendance streaks, 3D ribbons, coins & rank cross" }
+      achievements: { title: "Achievements & Medals",  subtitle: "Hover any award to preview in color • Admin PIN locks changes" }
     };
 
     const QUICK_SUPPLIES = [
@@ -638,12 +688,14 @@
 
     /* ============================================================================
      * 3D AWARD ICON SVGs (RIBBONS, COINS & TEMPLAR CAPTAIN CROSS)
+     * Hover previews locked awards in full color with animation!
      * ============================================================================
      */
     function getAwardSvg(id, earned) {
+      const isRibbon = (id === "w1" || id === "w2" || id === "w3");
       const cls = earned
-        ? (id.startsWith("w") && id !== "w4" ? "award-icon-earned-ribbon" : "award-icon-earned-coin")
-        : "award-icon-locked";
+        ? (isRibbon ? "award-icon-earned-ribbon" : "award-icon-earned-coin")
+        : (isRibbon ? "award-icon-locked award-icon-locked-ribbon" : "award-icon-locked");
 
       if (id === "w1") {
         return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
@@ -785,7 +837,7 @@
           { id: uid(), name: "Milk & Eggs", category: "Fridge", status: "Low" }
         ],
         feedbackLog: [
-          { id: uid(), text: "Translucent cards & Admin PIN unlock enabled for all ribbons, coins, and Captain cross.", timestamp: nowTimestamp() }
+          { id: uid(), text: "10% more card translucency + hover-to-preview animations on awards & left menu.", timestamp: nowTimestamp() }
         ]
       };
     }
@@ -1013,7 +1065,7 @@
           ? "bg-red-950/80 text-red-300 border-red-700"
           : "bg-zinc-800 text-zinc-300 border-zinc-600";
         return `
-          <li class="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/80 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
+          <li class="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/75 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
             <input type="checkbox" data-action="toggle-daily" data-id="${t.id}" ${t.done ? "checked" : ""}
               class="w-6 h-6 accent-red-600 cursor-pointer flex-shrink-0" />
             <div class="flex-1 min-w-0">
@@ -1035,7 +1087,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
               <h3 class="text-3xl font-black text-white">Daily Tasks</h3>
-              <p class="text-zinc-300 text-base mt-1">Checking off shift tasks logs your daily attendance automatically.</p>
+              <p class="text-zinc-200 text-base mt-1">Checking off shift tasks logs your daily attendance automatically.</p>
             </div>
             <div class="flex items-center gap-3">
               <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
@@ -1049,13 +1101,13 @@
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3">
-            <select id="daily-status-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
+            <select id="daily-status-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
               <option value="Daily">Daily</option>
               <option value="Scheduled">Scheduled</option>
               <option value="Locked">Locked</option>
             </select>
             <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-daily"
               class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Add Task
@@ -1063,7 +1115,7 @@
           </div>
 
           <ul class="space-y-3">
-            ${itemsHtml || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No tasks yet. Add one above!</li>`}
+            ${itemsHtml || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No tasks yet. Add one above!</li>`}
           </ul>
         </div>
       `;
@@ -1073,13 +1125,13 @@
     function buildScheduleCard() {
       const currentWeek = Math.min(5, Math.ceil(new Date().getDate() / 7));
       const weekRows = WEEKLY_STRUCTURE.map(w => `
-        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/75 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
           <div>
             <p class="text-lg font-black text-white">${escapeHtml(w.day)}</p>
-            <p class="text-base text-zinc-300 font-medium">${escapeHtml(w.focus)}</p>
+            <p class="text-base text-zinc-200 font-medium">${escapeHtml(w.focus)}</p>
           </div>
           <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${
-            w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-300 border-zinc-600"
+            w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-200 border-zinc-600"
           }">${escapeHtml(w.badge)}</span>
         </div>
       `).join("");
@@ -1087,7 +1139,7 @@
       const thuRows = ROTATING_THURSDAYS.map(r => {
         const active = r.week === currentWeek;
         return `
-          <div class="p-5 rounded-xl border-2 transition ${active ? "bg-red-950/45 border-red-500 shadow-lg" : "bg-zinc-900/75 border-zinc-800"}">
+          <div class="p-5 rounded-xl border-2 transition ${active ? "bg-red-950/45 border-red-500 shadow-lg" : "bg-zinc-900/70 border-zinc-800"}">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <h5 class="text-lg font-black ${active ? "text-white" : "text-zinc-200"}">${escapeHtml(r.title)}</h5>
               ${active
@@ -1095,7 +1147,7 @@
                 : `<span class="px-3 py-1 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold uppercase">Week ${r.week}</span>`
               }
             </div>
-            <p class="mt-2 text-base text-zinc-300">${escapeHtml(r.desc)}</p>
+            <p class="mt-2 text-base text-zinc-200">${escapeHtml(r.desc)}</p>
           </div>
         `;
       }).join("");
@@ -1104,7 +1156,7 @@
         <div class="space-y-8">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">Weekly Schedule</h3>
-            <p class="text-zinc-300 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p>
+            <p class="text-zinc-200 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p>
           </div>
           <div class="space-y-3">
             <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4>
@@ -1122,13 +1174,13 @@
     function buildSuppliesCard() {
       const quickBtns = QUICK_SUPPLIES.map(item => `
         <button type="button" data-action="quick-supply" data-item="${escapeHtml(item)}"
-          class="px-4 py-2.5 rounded-xl bg-zinc-800/90 hover:bg-red-600 border-2 border-zinc-600 hover:border-red-400 text-white font-bold text-sm transition cursor-pointer">
+          class="px-4 py-2.5 rounded-xl bg-zinc-800/85 hover:bg-red-600 border-2 border-zinc-600 hover:border-red-400 text-white font-bold text-sm transition cursor-pointer">
           + ${escapeHtml(item)}
         </button>
       `).join("");
 
       const reqHtml = state.suppliesRequested.map(s => `
-        <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 border-amber-700/60">
+        <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/75 border-2 border-amber-700/60">
           <div>
             <p class="text-lg font-bold text-white">${escapeHtml(s.item)}</p>
             <p class="text-xs font-mono text-amber-300 mt-0.5">Date Requested: ${escapeHtml(s.dateRequested)}</p>
@@ -1163,12 +1215,12 @@
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">Supplies Request</h3>
-            <p class="text-zinc-300 text-base mt-1">Tap a quick-select button or type a custom item and press Enter.</p>
+            <p class="text-zinc-200 text-base mt-1">Tap a quick-select button or type a custom item and press Enter.</p>
           </div>
           <div class="flex flex-wrap gap-2.5">${quickBtns}</div>
           <div class="flex flex-col sm:flex-row gap-3">
             <input id="supply-input" type="text" placeholder="Type custom supply item and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-custom-supply"
               class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Request
@@ -1176,11 +1228,11 @@
           </div>
           <div class="space-y-3 pt-2">
             <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Requested (${state.suppliesRequested.length})</h4>
-            <ul class="space-y-3">${reqHtml || `<li class="p-5 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">All stocked up! No pending requests.</li>`}</ul>
+            <ul class="space-y-3">${reqHtml || `<li class="p-5 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">All stocked up! No pending requests.</li>`}</ul>
           </div>
           <div class="space-y-3 pt-4 border-t border-zinc-800">
             <h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">Fulfilled (${state.suppliesFulfilled.length})</h4>
-            <ul class="space-y-2.5">${fulHtml || `<li class="p-4 text-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl text-sm">No fulfilled items yet.</li>`}</ul>
+            <ul class="space-y-2.5">${fulHtml || `<li class="p-4 text-center text-zinc-400 border border-dashed border-zinc-800 rounded-xl text-sm">No fulfilled items yet.</li>`}</ul>
           </div>
         </div>
       `;
@@ -1191,14 +1243,14 @@
       const rows = state.swaps.map(s => {
         const approved = s.status === "Approved";
         return `
-          <li class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/80 border-2 ${approved ? "border-emerald-700/70" : "border-zinc-800"}">
+          <li class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/75 border-2 ${approved ? "border-emerald-700/70" : "border-zinc-800"}">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap text-lg font-bold text-white">
                 <span>${escapeHtml(s.offered)}</span>
                 <span class="text-red-400 font-black">&rarr;</span>
                 <span>${escapeHtml(s.requested)}</span>
               </div>
-              <p class="text-xs font-mono text-zinc-500 mt-1">Logged ${escapeHtml(s.date)}</p>
+              <p class="text-xs font-mono text-zinc-400 mt-1">Logged ${escapeHtml(s.date)}</p>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" data-action="toggle-swap-status" data-id="${s.id}"
@@ -1224,15 +1276,15 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
             <input id="swap-offered-input" type="text" placeholder="Chore Offered..."
-              class="px-4 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
             <input id="swap-requested-input" type="text" placeholder="Chore Requested (press Enter)..."
-              class="px-4 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-swap"
               class="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Log Swap
             </button>
           </div>
-          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No swaps logged yet.</li>`}</ul>
+          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No swaps logged yet.</li>`}</ul>
         </div>
       `;
     }
@@ -1242,7 +1294,7 @@
       const rows = state.foodItems.map(f => {
         const isLow = f.status === "Low" || f.status === "Out";
         return `
-          <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 border-zinc-800">
+          <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/75 border-2 border-zinc-800">
             <div class="flex-1 min-w-0">
               <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase bg-zinc-800 text-red-300 border border-zinc-700">${escapeHtml(f.category)}</span>
               <p class="mt-1 text-lg font-semibold text-white break-words">${escapeHtml(f.name)}</p>
@@ -1265,23 +1317,23 @@
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">Food Inventory &amp; Meals</h3>
-            <p class="text-zinc-300 text-base mt-1">Track Fridge, Pantry, Freezer staples and Mon/Wed/Fri Meal Plans. Tap status to cycle.</p>
+            <p class="text-zinc-200 text-base mt-1">Track Fridge, Pantry, Freezer staples and Mon/Wed/Fri Meal Plans. Tap status to cycle.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-3">
-            <select id="food-category-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
+            <select id="food-category-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
               <option value="Fridge">Fridge</option>
               <option value="Pantry">Pantry</option>
               <option value="Freezer">Freezer</option>
               <option value="Meal Plan">Meal Plan</option>
             </select>
             <input id="food-input" type="text" placeholder="Add staple or planned meal and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-food"
               class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Add Item
             </button>
           </div>
-          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No food items logged yet.</li>`}</ul>
+          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No food items logged yet.</li>`}</ul>
         </div>
       `;
     }
@@ -1289,11 +1341,11 @@
     /* ==================== 6. BETA FEEDBACK LOG ==================== */
     function buildFeedbackCard() {
       const rows = state.feedbackLog.map(f => `
-        <li class="flex items-start gap-4 p-4 rounded-xl bg-zinc-900/80 border-2 border-zinc-800">
+        <li class="flex items-start gap-4 p-4 rounded-xl bg-zinc-900/75 border-2 border-zinc-800">
           <span class="mt-2 w-2.5 h-2.5 rounded-sm bg-red-500 flex-shrink-0"></span>
           <div class="flex-1 min-w-0">
             <p class="text-lg font-medium text-white break-words">${escapeHtml(f.text)}</p>
-            <p class="text-xs font-mono text-zinc-500 mt-1">${escapeHtml(f.timestamp)}</p>
+            <p class="text-xs font-mono text-zinc-400 mt-1">${escapeHtml(f.timestamp)}</p>
           </div>
           <button type="button" data-action="delete-feedback" data-id="${f.id}"
             class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete feedback">
@@ -1306,17 +1358,17 @@
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">Beta Feedback Log</h3>
-            <p class="text-zinc-300 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p>
+            <p class="text-zinc-200 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-3">
             <input id="feedback-input" type="text" placeholder="Type a note, bug, or idea and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-feedback"
               class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Log Note
             </button>
           </div>
-          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-500 border-2 border-dashed border-zinc-800 rounded-xl">No feedback logged yet.</li>`}</ul>
+          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No feedback logged yet.</li>`}</ul>
         </div>
       `;
     }
@@ -1341,25 +1393,25 @@
         const earned = weeks >= m.weeks || Boolean(manual[m.id]);
         const btnAttrs = adminUnlocked
           ? `data-action="admin-toggle-medal" data-medal="${m.id}"`
-          : `disabled`;
+          : `aria-disabled="true"`;
         return `
-          <button type="button" ${btnAttrs}
-            class="text-left p-4 rounded-xl border-2 transition flex items-center gap-4 ${
-              adminUnlocked ? "cursor-pointer hover:border-red-400" : "cursor-default"
+          <div role="button" ${btnAttrs}
+            class="award-card text-left p-4 rounded-xl border-2 flex items-center gap-4 ${
+              adminUnlocked ? "cursor-pointer" : "cursor-default"
             } ${
-              earned ? "bg-red-950/50 border-red-500 shadow-lg" : "bg-zinc-900/70 border-zinc-800"
+              earned ? "bg-red-950/50 border-red-500 shadow-lg" : "bg-zinc-900/65 border-zinc-800"
             }">
             ${getAwardSvg(m.id, earned)}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-500"}">${escapeHtml(m.label)}</p>
+                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400 award-title-locked"}">${escapeHtml(m.label)}</p>
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
-                  earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-500 border-zinc-700"
-                }">${earned ? (adminUnlocked ? "Earned (Tap)" : "Earned") : (adminUnlocked ? "Admin Grant" : "Locked")}</span>
+                  earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"
+                }">${earned ? (adminUnlocked ? "Earned (Tap)" : "Earned") : (adminUnlocked ? "Admin Grant" : "Hover Preview")}</span>
               </div>
-              <p class="text-xs ${earned ? "text-zinc-300" : "text-zinc-600"} mt-1">${escapeHtml(m.desc)}</p>
+              <p class="text-xs ${earned ? "text-zinc-200" : "text-zinc-500"} mt-1">${escapeHtml(m.desc)}</p>
             </div>
-          </button>
+          </div>
         `;
       }).join("");
 
@@ -1368,31 +1420,31 @@
         const earned = autoEarned || Boolean(manual[m.id]);
         const btnAttrs = adminUnlocked
           ? `data-action="admin-toggle-medal" data-medal="${m.id}"`
-          : `disabled`;
+          : `aria-disabled="true"`;
         return `
-          <button type="button" ${btnAttrs}
-            class="text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${
-              adminUnlocked ? "cursor-pointer hover:border-amber-400" : "cursor-default"
+          <div role="button" ${btnAttrs}
+            class="award-card text-left p-4 rounded-xl border-2 flex items-start gap-3.5 ${
+              adminUnlocked ? "cursor-pointer" : "cursor-default"
             } ${
               earned
                 ? "bg-amber-950/45 border-amber-500 shadow-lg"
-                : "bg-zinc-900/70 border-zinc-800"
+                : "bg-zinc-900/65 border-zinc-800"
             }">
-            <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 ${
+            <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 transition ${
               earned
                 ? "bg-amber-600 border-amber-300 text-white"
-                : "bg-zinc-800 border-zinc-700 text-zinc-600"
+                : "bg-zinc-800 border-zinc-700 text-zinc-500"
             }">${escapeHtml(m.code)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-500"}">${escapeHtml(m.label)}</p>
+                <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400 award-title-locked"}">${escapeHtml(m.label)}</p>
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
-                  earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-500 border-zinc-700"
+                  earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"
                 }">${earned ? "Earned" : adminUnlocked ? "Admin Grant" : "Admin Only"}</span>
               </div>
-              <p class="text-xs ${earned ? "text-zinc-300" : "text-zinc-600"} mt-1">${escapeHtml(m.desc)}</p>
+              <p class="text-xs ${earned ? "text-zinc-200" : "text-zinc-500"} mt-1">${escapeHtml(m.desc)}</p>
             </div>
-          </button>
+          </div>
         `;
       }).join("");
 
@@ -1404,8 +1456,8 @@
             isCurrent
               ? "bg-red-950/50 border-red-500"
               : unlocked
-                ? "bg-zinc-900/80 border-emerald-800/70"
-                : "bg-zinc-900/55 border-zinc-800 opacity-65"
+                ? "bg-zinc-900/75 border-emerald-800/70"
+                : "bg-zinc-900/55 border-zinc-800 opacity-70"
           }">
             <div class="flex items-center gap-3">
               <span class="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-black text-xs border ${
@@ -1413,7 +1465,7 @@
               }">${escapeHtml(r.insignia)}</span>
               <div>
                 <p class="font-black text-base text-white">${escapeHtml(r.rank)} Tony Rae</p>
-                <p class="text-xs text-zinc-400">${escapeHtml(r.desc)}</p>
+                <p class="text-xs text-zinc-300">${escapeHtml(r.desc)}</p>
               </div>
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase border ${
@@ -1432,7 +1484,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
               <h3 class="text-3xl font-black text-white">Achievements &amp; Medals</h3>
-              <p class="text-zinc-300 text-base mt-1">Auto-unlocked from Daily Tasks attendance, or grant manually with Admin PIN.</p>
+              <p class="text-zinc-200 text-base mt-1">Hover any locked award to preview it in color. Permanent edits require Admin PIN.</p>
             </div>
             <div class="flex items-center gap-3">
               <button type="button" data-action="admin-lock-btn"
@@ -1450,12 +1502,12 @@
             </div>
           </div>
 
-          <div class="p-5 rounded-xl bg-zinc-900/80 border-2 border-zinc-800 space-y-4">
+          <div class="p-5 rounded-xl bg-zinc-900/75 border-2 border-zinc-800 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p class="text-xs font-bold uppercase tracking-widest text-zinc-400">Current No-Call-In Streak</p>
+                <p class="text-xs font-bold uppercase tracking-widest text-zinc-300">Current No-Call-In Streak</p>
                 <p class="text-4xl font-black text-white mt-0.5">${weeks} <span class="text-lg font-bold text-red-400">${weeks === 1 ? "Week" : "Weeks"}</span></p>
-                <p class="text-xs font-mono text-zinc-400 mt-1">
+                <p class="text-xs font-mono text-zinc-300 mt-1">
                   Auto-Attendance (last 7 days): <strong class="text-emerald-400">${daysThisWeek} / 5</strong> shift days &bull; Best: ${ach.bestStreak || 0} wks
                 </p>
               </div>
@@ -1474,13 +1526,13 @@
                   Call-In (Reset)
                 </button>
               </div>` : `
-              <span class="px-3.5 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs font-bold text-zinc-500">
+              <span class="px-3.5 py-2 rounded-xl bg-zinc-950/85 border border-zinc-800 text-xs font-bold text-zinc-400">
                 Streak controls locked to Admin PIN
               </span>`}
             </div>
 
             <div>
-              <div class="flex justify-between text-xs font-bold text-zinc-400 mb-1.5">
+              <div class="flex justify-between text-xs font-bold text-zinc-300 mb-1.5">
                 <span>${next ? `Progress to ${next.rank}` : "Max Rank Achieved"}</span>
                 <span>${next ? `${weeks} / ${next.minWeeks} Weeks (${pct}%)` : "100%"}</span>
               </div>
@@ -1491,17 +1543,17 @@
           </div>
 
           <div class="space-y-3">
-            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Ribbons, Coins &amp; Rank Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Auto-Unlock)"}</h4>
+            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Ribbons, Coins &amp; Rank Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Hover to Preview)"}</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${streakMedalsHtml}</div>
           </div>
 
           <div class="space-y-3 pt-4 border-t border-zinc-800">
-            <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Locked — Admin PIN Required)"}</h4>
+            <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Admin PIN Required)"}</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}</div>
           </div>
 
           <div class="space-y-3 pt-4 border-t border-zinc-800">
-            <h4 class="text-sm font-black uppercase tracking-widest text-zinc-300">Rank Progression Ladder</h4>
+            <h4 class="text-sm font-black uppercase tracking-widest text-zinc-200">Rank Progression Ladder</h4>
             <div class="space-y-2.5">${ladderHtml}</div>
           </div>
         </div>
