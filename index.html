@@ -575,7 +575,7 @@
       swaps:        { title: "1-For-1 Swap Board",     subtitle: "Chore trade ledger & household swap rules" },
       food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
       feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
-      achievements: { title: "Achievements & Medals",  subtitle: "Hover any award to preview in color • Admin PIN locks changes" }
+      achievements: { title: "Achievements & Medals",  subtitle: "Attendance ribbons, service coins & rank progression" }
     };
 
     const QUICK_SUPPLIES = [
@@ -600,21 +600,21 @@
     ];
 
     const RANK_LADDER = [
-      { rank: "Private",    minWeeks: 0,  insignia: "E-1", desc: "Starting rank — build momentum one clean week at a time." },
-      { rank: "Corporal",   minWeeks: 4,  insignia: "E-4", desc: "1 full month (4 clean weeks) — Red Corporal Coin." },
-      { rank: "Sergeant",   minWeeks: 12, insignia: "E-5", desc: "3 months (12 clean weeks) — Bronze Sergeant Coin." },
-      { rank: "Lieutenant", minWeeks: 26, insignia: "O-1", desc: "6 months (26 clean weeks) — Silver Lieutenant Coin." },
-      { rank: "Captain",    minWeeks: 52, insignia: "O-3", desc: "1 full year (52 clean weeks) — Gold Captain Cross." }
+      { rank: "Private",    minWeeks: 0,  insignia: "E-1", desc: "Starting rank." },
+      { rank: "Corporal",   minWeeks: 4,  insignia: "E-4", desc: "4 weeks of service." },
+      { rank: "Sergeant",   minWeeks: 12, insignia: "E-5", desc: "12 weeks of service." },
+      { rank: "Lieutenant", minWeeks: 26, insignia: "O-1", desc: "26 weeks of service." },
+      { rank: "Captain",    minWeeks: 52, insignia: "O-3", desc: "52 weeks of service." }
     ];
 
     const STREAK_MEDALS = [
       { id: "w1",  weeks: 1,  label: "1-Week Ribbon",      tier: "Week 1",   desc: "1 full week without a single call-in." },
       { id: "w2",  weeks: 2,  label: "2-Week Ribbon",      tier: "Week 2",   desc: "2 consecutive weeks without a call-in." },
       { id: "w3",  weeks: 3,  label: "3-Week Ribbon",      tier: "Week 3",   desc: "3 consecutive weeks without a call-in." },
-      { id: "w4",  weeks: 4,  label: "1-Month Corporal",   tier: "4 Weeks",  desc: "4 clean weeks — engraved Red Corporal Coin." },
-      { id: "m3",  weeks: 12, label: "3-Month Sergeant",   tier: "12 Weeks", desc: "12 clean weeks — engraved Bronze Sergeant Coin." },
-      { id: "m6",  weeks: 26, label: "6-Month Lieutenant", tier: "26 Weeks", desc: "26 clean weeks — engraved Silver Lieutenant Coin." },
-      { id: "m12", weeks: 52, label: "1-Year Captain",     tier: "52 Weeks", desc: "52 clean weeks — Gold Templar Cross engraved Captain." }
+      { id: "w4",  weeks: 4,  label: "1-Month Corporal",   tier: "4 Weeks",  desc: "4 weeks of service." },
+      { id: "m3",  weeks: 12, label: "3-Month Sergeant",   tier: "12 Weeks", desc: "12 weeks of service." },
+      { id: "m6",  weeks: 26, label: "6-Month Lieutenant", tier: "26 Weeks", desc: "26 weeks of service." },
+      { id: "m12", weeks: 52, label: "1-Year Captain",     tier: "52 Weeks", desc: "52 weeks of service." }
     ];
 
     const BONUS_MEDALS = [
@@ -837,7 +837,7 @@
           { id: uid(), name: "Milk & Eggs", category: "Fridge", status: "Low" }
         ],
         feedbackLog: [
-          { id: uid(), text: "10% more card translucency + hover-to-preview animations on awards & left menu.", timestamp: nowTimestamp() }
+          { id: uid(), text: "Updated service award descriptions and removed Hover Preview labels.", timestamp: nowTimestamp() }
         ]
       };
     }
@@ -1407,7 +1407,7 @@
                 <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400 award-title-locked"}">${escapeHtml(m.label)}</p>
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
                   earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"
-                }">${earned ? (adminUnlocked ? "Earned (Tap)" : "Earned") : (adminUnlocked ? "Admin Grant" : "Hover Preview")}</span>
+                }">${earned ? (adminUnlocked ? "Earned (Tap)" : "Earned") : (adminUnlocked ? "Admin Grant" : "Locked")}</span>
               </div>
               <p class="text-xs ${earned ? "text-zinc-200" : "text-zinc-500"} mt-1">${escapeHtml(m.desc)}</p>
             </div>
@@ -1484,7 +1484,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
               <h3 class="text-3xl font-black text-white">Achievements &amp; Medals</h3>
-              <p class="text-zinc-200 text-base mt-1">Hover any locked award to preview it in color. Permanent edits require Admin PIN.</p>
+              <p class="text-zinc-200 text-base mt-1">Attendance ribbons, service rank milestones, and bonus awards.</p>
             </div>
             <div class="flex items-center gap-3">
               <button type="button" data-action="admin-lock-btn"
@@ -1543,7 +1543,7 @@
           </div>
 
           <div class="space-y-3">
-            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Ribbons, Coins &amp; Rank Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Hover to Preview)"}</h4>
+            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Ribbons, Coins &amp; Rank Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Auto-Unlock)"}</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${streakMedalsHtml}</div>
           </div>
 
