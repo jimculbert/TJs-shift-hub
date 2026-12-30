@@ -105,7 +105,7 @@
       position: sticky;
       top: 0;
       height: 100vh;
-      background: linear-gradient(180deg, rgba(14, 14, 16, 0.97) 0%, rgba(22, 22, 26, 0.98) 100%);
+      background: linear-gradient(180deg, rgba(14, 14, 16, 0.92) 0%, rgba(22, 22, 26, 0.94) 100%);
       border-right: 3px solid var(--crimson);
       box-shadow: 6px 0 32px rgba(0, 0, 0, 0.55);
       display: flex;
@@ -198,16 +198,18 @@
       display: flex;
     }
 
-    /* Riveted Industrial Card Frame */
+    /* Riveted Industrial Card Frame — Translucent so wallpaper shows through */
     .shift-card {
       position: relative;
-      background: linear-gradient(180deg, rgba(22, 22, 26, 0.95) 0%, rgba(14, 14, 16, 0.97) 100%);
-      border: 2.5px solid #343440;
+      background: linear-gradient(180deg, rgba(22, 22, 26, 0.76) 0%, rgba(14, 14, 16, 0.82) 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 2.5px solid rgba(52, 52, 64, 0.9);
       border-top: 6px solid var(--crimson);
       border-radius: 18px;
       box-shadow:
         0 26px 65px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
       animation: cardFadeIn 0.22s ease-out;
     }
 
@@ -484,7 +486,7 @@
         </button>
       </div>
 
-      <header class="mb-6 px-6 py-4 rounded-2xl bg-[#16161a]/95 border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
+      <header class="mb-6 px-6 py-4 rounded-2xl bg-[#16161a]/82 backdrop-blur-sm border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
           <h2 id="stage-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">Daily Tasks</h2>
           <p id="stage-subtitle" class="text-xs sm:text-sm font-medium text-zinc-400 mt-0.5"></p>
@@ -556,13 +558,13 @@
     ];
 
     const STREAK_MEDALS = [
-      { id: "w1",  weeks: 1,  label: "1-Week Ribbon",     tier: "Week 1",  desc: "1 full week without a single call-in." },
-      { id: "w2",  weeks: 2,  label: "2-Week Ribbon",     tier: "Week 2",  desc: "2 consecutive weeks without a call-in." },
-      { id: "w3",  weeks: 3,  label: "3-Week Ribbon",     tier: "Week 3",  desc: "3 consecutive weeks without a call-in." },
-      { id: "w4",  weeks: 4,  label: "1-Month Corporal",  tier: "4 Weeks", desc: "4 clean weeks — engraved Red Corporal Coin." },
-      { id: "m3",  weeks: 12, label: "3-Month Sergeant",  tier: "12 Weeks", desc: "12 clean weeks — engraved Bronze Sergeant Coin." },
+      { id: "w1",  weeks: 1,  label: "1-Week Ribbon",      tier: "Week 1",   desc: "1 full week without a single call-in." },
+      { id: "w2",  weeks: 2,  label: "2-Week Ribbon",      tier: "Week 2",   desc: "2 consecutive weeks without a call-in." },
+      { id: "w3",  weeks: 3,  label: "3-Week Ribbon",      tier: "Week 3",   desc: "3 consecutive weeks without a call-in." },
+      { id: "w4",  weeks: 4,  label: "1-Month Corporal",   tier: "4 Weeks",  desc: "4 clean weeks — engraved Red Corporal Coin." },
+      { id: "m3",  weeks: 12, label: "3-Month Sergeant",   tier: "12 Weeks", desc: "12 clean weeks — engraved Bronze Sergeant Coin." },
       { id: "m6",  weeks: 26, label: "6-Month Lieutenant", tier: "26 Weeks", desc: "26 clean weeks — engraved Silver Lieutenant Coin." },
-      { id: "m12", weeks: 52, label: "1-Year Captain",    tier: "52 Weeks", desc: "52 clean weeks — Gold Templar Cross engraved Captain." }
+      { id: "m12", weeks: 52, label: "1-Year Captain",     tier: "52 Weeks", desc: "52 clean weeks — Gold Templar Cross engraved Captain." }
     ];
 
     const BONUS_MEDALS = [
@@ -607,7 +609,6 @@
         </defs>
       `;
       let shapes = "";
-      // Deterministic pseudo-random heights for staggered 3D look
       let seed = 42;
       const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
@@ -627,11 +628,8 @@
           };
           const glowAttr = isRed && lift > 11 ? 'filter="url(#wpGlow)"' : "";
           const strokeCol = isRed ? "#ff6b6b" : "#3f3f4a";
-          // Base glow / extrusion shadow
           shapes += `<polygon points="${pts(cx, cy + 4, r - 2)}" fill="${isRed ? 'rgba(220,38,38,0.45)' : 'rgba(0,0,0,0.85)'}" ${glowAttr}/>`;
-          // Extruded 3D side skirt
           shapes += `<polygon points="${pts(cx, cy, r - 3)}" fill="url(#wpSide)"/>`;
-          // Raised glossy top cap
           shapes += `<polygon points="${pts(cx, cy - lift * 0.45, r - 3.5)}" fill="${isRed ? 'url(#wpRedTop)' : 'url(#wpBlackTop)'}" stroke="${strokeCol}" stroke-width="${isRed ? '1.3' : '0.8'}"/>`;
         }
       }
@@ -647,7 +645,6 @@
         ? (id.startsWith("w") && id !== "w4" ? "award-icon-earned-ribbon" : "award-icon-earned-coin")
         : "award-icon-locked";
 
-      // Weeks 1–3: 3D Colored Military Ribbons
       if (id === "w1") {
         return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
           <defs><linearGradient id="rib1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="50%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs>
@@ -684,8 +681,6 @@
           <text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#ddd6fe">WK 3</text>
         </svg>`;
       }
-
-      // Week 4 / 1-Month: Red Corporal Coin
       if (id === "w4") {
         return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
           <defs><radialGradient id="coinRed" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs>
@@ -696,8 +691,6 @@
           <text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">CORPORAL</text>
         </svg>`;
       }
-
-      // 3-Month: Bronze Sergeant Coin
       if (id === "m3") {
         return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
           <defs><radialGradient id="coinBronze" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f6c48a"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></radialGradient></defs>
@@ -708,8 +701,6 @@
           <text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">SERGEANT</text>
         </svg>`;
       }
-
-      // 6-Month: Silver Lieutenant Coin
       if (id === "m6") {
         return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
           <defs><radialGradient id="coinSilver" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#1e293b"/></radialGradient></defs>
@@ -720,8 +711,6 @@
           <text x="40" y="48" text-anchor="middle" font-size="7.3" font-weight="900" letter-spacing="0.2" fill="#0f172a">LIEUTENANT</text>
         </svg>`;
       }
-
-      // 1-Year: Gold Iron/Templar Cross engraved CAPTAIN
       return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80">
         <defs><linearGradient id="goldCross" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#eab308"/><stop offset="100%" stop-color="#713f12"/></linearGradient></defs>
         <path d="M24,6 L56,6 L49,29 L74,24 L74,56 L51,49 L56,74 L24,74 L31,51 L6,56 L6,24 L29,31 Z"
@@ -796,7 +785,7 @@
           { id: uid(), name: "Milk & Eggs", category: "Fridge", status: "Low" }
         ],
         feedbackLog: [
-          { id: uid(), text: "Upgraded 3D hexagon wallpaper, animated medals, Option A auto-attendance & Admin PIN.", timestamp: nowTimestamp() }
+          { id: uid(), text: "Translucent cards & Admin PIN unlock enabled for all ribbons, coins, and Captain cross.", timestamp: nowTimestamp() }
         ]
       };
     }
@@ -832,7 +821,6 @@
       if (anyDone && !ach.attendanceDates.includes(today)) {
         ach.attendanceDates.push(today);
         const wk = currentWeekKey();
-        // Count unique dates logged in the last 7 days
         const sevenDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
         const recentCount = ach.attendanceDates.filter(d => d >= sevenDaysAgo).length;
         if (recentCount >= 5 && !ach.awardedWeeks.includes(wk)) {
@@ -1025,7 +1013,7 @@
           ? "bg-red-950/80 text-red-300 border-red-700"
           : "bg-zinc-800 text-zinc-300 border-zinc-600";
         return `
-          <li class="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/90 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
+          <li class="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/80 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
             <input type="checkbox" data-action="toggle-daily" data-id="${t.id}" ${t.done ? "checked" : ""}
               class="w-6 h-6 accent-red-600 cursor-pointer flex-shrink-0" />
             <div class="flex-1 min-w-0">
@@ -1047,27 +1035,27 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
               <h3 class="text-3xl font-black text-white">Daily Tasks</h3>
-              <p class="text-zinc-400 text-base mt-1">Checking off shift tasks logs your daily attendance automatically.</p>
+              <p class="text-zinc-300 text-base mt-1">Checking off shift tasks logs your daily attendance automatically.</p>
             </div>
             <div class="flex items-center gap-3">
               <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
-                class="px-4 py-2 rounded-xl text-sm font-bold border-2 transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900 text-zinc-600 cursor-not-allowed"}">
+                class="px-4 py-2 rounded-xl text-sm font-bold border-2 transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900/80 text-zinc-600 cursor-not-allowed"}">
                 Undo Last Action
               </button>
-              <span class="px-3.5 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-sm font-extrabold text-zinc-200">
+              <span class="px-3.5 py-2 rounded-xl bg-zinc-800/90 border border-zinc-700 text-sm font-extrabold text-zinc-200">
                 ${doneCount} / ${state.dailyTasks.length} Done
               </span>
             </div>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3">
-            <select id="daily-status-select" class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
+            <select id="daily-status-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
               <option value="Daily">Daily</option>
               <option value="Scheduled">Scheduled</option>
               <option value="Locked">Locked</option>
             </select>
             <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-daily"
               class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Add Task
@@ -1085,7 +1073,7 @@
     function buildScheduleCard() {
       const currentWeek = Math.min(5, Math.ceil(new Date().getDate() / 7));
       const weekRows = WEEKLY_STRUCTURE.map(w => `
-        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/90 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
           <div>
             <p class="text-lg font-black text-white">${escapeHtml(w.day)}</p>
             <p class="text-base text-zinc-300 font-medium">${escapeHtml(w.focus)}</p>
@@ -1099,7 +1087,7 @@
       const thuRows = ROTATING_THURSDAYS.map(r => {
         const active = r.week === currentWeek;
         return `
-          <div class="p-5 rounded-xl border-2 transition ${active ? "bg-red-950/40 border-red-500 shadow-lg" : "bg-zinc-900/85 border-zinc-800"}">
+          <div class="p-5 rounded-xl border-2 transition ${active ? "bg-red-950/45 border-red-500 shadow-lg" : "bg-zinc-900/75 border-zinc-800"}">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <h5 class="text-lg font-black ${active ? "text-white" : "text-zinc-200"}">${escapeHtml(r.title)}</h5>
               ${active
@@ -1116,7 +1104,7 @@
         <div class="space-y-8">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">Weekly Schedule</h3>
-            <p class="text-zinc-400 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p>
+            <p class="text-zinc-300 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p>
           </div>
           <div class="space-y-3">
             <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4>
@@ -1134,13 +1122,13 @@
     function buildSuppliesCard() {
       const quickBtns = QUICK_SUPPLIES.map(item => `
         <button type="button" data-action="quick-supply" data-item="${escapeHtml(item)}"
-          class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-red-600 border-2 border-zinc-600 hover:border-red-400 text-white font-bold text-sm transition cursor-pointer">
+          class="px-4 py-2.5 rounded-xl bg-zinc-800/90 hover:bg-red-600 border-2 border-zinc-600 hover:border-red-400 text-white font-bold text-sm transition cursor-pointer">
           + ${escapeHtml(item)}
         </button>
       `).join("");
 
       const reqHtml = state.suppliesRequested.map(s => `
-        <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/90 border-2 border-amber-700/60">
+        <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 border-amber-700/60">
           <div>
             <p class="text-lg font-bold text-white">${escapeHtml(s.item)}</p>
             <p class="text-xs font-mono text-amber-300 mt-0.5">Date Requested: ${escapeHtml(s.dateRequested)}</p>
@@ -1159,7 +1147,7 @@
       `).join("");
 
       const fulHtml = state.suppliesFulfilled.map(s => `
-        <li class="flex items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/60 border border-emerald-900/70">
+        <li class="flex items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/55 border border-emerald-900/70">
           <div>
             <p class="text-base font-semibold text-zinc-300 line-through">${escapeHtml(s.item)}</p>
             <p class="text-xs font-mono text-emerald-400 mt-0.5">Date Fulfilled: ${escapeHtml(s.dateFulfilled)}</p>
@@ -1175,12 +1163,12 @@
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">Supplies Request</h3>
-            <p class="text-zinc-400 text-base mt-1">Tap a quick-select button or type a custom item and press Enter.</p>
+            <p class="text-zinc-300 text-base mt-1">Tap a quick-select button or type a custom item and press Enter.</p>
           </div>
           <div class="flex flex-wrap gap-2.5">${quickBtns}</div>
           <div class="flex flex-col sm:flex-row gap-3">
             <input id="supply-input" type="text" placeholder="Type custom supply item and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-custom-supply"
               class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Request
@@ -1203,7 +1191,7 @@
       const rows = state.swaps.map(s => {
         const approved = s.status === "Approved";
         return `
-          <li class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/90 border-2 ${approved ? "border-emerald-700/70" : "border-zinc-800"}">
+          <li class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/80 border-2 ${approved ? "border-emerald-700/70" : "border-zinc-800"}">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap text-lg font-bold text-white">
                 <span>${escapeHtml(s.offered)}</span>
@@ -1230,15 +1218,15 @@
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">1-For-1 Swap Board</h3>
-            <div class="mt-3 p-4 rounded-xl bg-red-950/35 border border-red-800/80 text-sm text-zinc-200 space-y-1">
+            <div class="mt-3 p-4 rounded-xl bg-red-950/40 border border-red-800/80 text-sm text-zinc-200 space-y-1">
               <p><strong class="text-red-400">Core Swap Rules:</strong> Light/Heavy 1-for-1 swaps allowed &bull; <strong>Mon/Wed/Fri Meals &amp; Dishes are LOCKED from swaps</strong> &bull; 1 Weekly Free Day.</p>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
             <input id="swap-offered-input" type="text" placeholder="Chore Offered..."
-              class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="px-4 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
             <input id="swap-requested-input" type="text" placeholder="Chore Requested (press Enter)..."
-              class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="px-4 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-swap"
               class="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Log Swap
@@ -1254,7 +1242,7 @@
       const rows = state.foodItems.map(f => {
         const isLow = f.status === "Low" || f.status === "Out";
         return `
-          <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/90 border-2 border-zinc-800">
+          <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 border-zinc-800">
             <div class="flex-1 min-w-0">
               <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase bg-zinc-800 text-red-300 border border-zinc-700">${escapeHtml(f.category)}</span>
               <p class="mt-1 text-lg font-semibold text-white break-words">${escapeHtml(f.name)}</p>
@@ -1277,17 +1265,17 @@
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">Food Inventory &amp; Meals</h3>
-            <p class="text-zinc-400 text-base mt-1">Track Fridge, Pantry, Freezer staples and Mon/Wed/Fri Meal Plans. Tap status to cycle.</p>
+            <p class="text-zinc-300 text-base mt-1">Track Fridge, Pantry, Freezer staples and Mon/Wed/Fri Meal Plans. Tap status to cycle.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-3">
-            <select id="food-category-select" class="px-4 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
+            <select id="food-category-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
               <option value="Fridge">Fridge</option>
               <option value="Pantry">Pantry</option>
               <option value="Freezer">Freezer</option>
               <option value="Meal Plan">Meal Plan</option>
             </select>
             <input id="food-input" type="text" placeholder="Add staple or planned meal and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-food"
               class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Add Item
@@ -1301,7 +1289,7 @@
     /* ==================== 6. BETA FEEDBACK LOG ==================== */
     function buildFeedbackCard() {
       const rows = state.feedbackLog.map(f => `
-        <li class="flex items-start gap-4 p-4 rounded-xl bg-zinc-900/90 border-2 border-zinc-800">
+        <li class="flex items-start gap-4 p-4 rounded-xl bg-zinc-900/80 border-2 border-zinc-800">
           <span class="mt-2 w-2.5 h-2.5 rounded-sm bg-red-500 flex-shrink-0"></span>
           <div class="flex-1 min-w-0">
             <p class="text-lg font-medium text-white break-words">${escapeHtml(f.text)}</p>
@@ -1318,11 +1306,11 @@
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <h3 class="text-3xl font-black text-white">Beta Feedback Log</h3>
-            <p class="text-zinc-400 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p>
+            <p class="text-zinc-300 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-3">
             <input id="feedback-input" type="text" placeholder="Type a note, bug, or idea and press Enter..."
-              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/90 border-2 border-zinc-700 text-white text-lg placeholder-zinc-500 focus:outline-none focus:border-red-500" />
             <button type="button" data-action="add-feedback"
               class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">
               Log Note
@@ -1350,22 +1338,28 @@
         : 100;
 
       const streakMedalsHtml = STREAK_MEDALS.map(m => {
-        const earned = weeks >= m.weeks;
+        const earned = weeks >= m.weeks || Boolean(manual[m.id]);
+        const btnAttrs = adminUnlocked
+          ? `data-action="admin-toggle-medal" data-medal="${m.id}"`
+          : `disabled`;
         return `
-          <div class="text-left p-4 rounded-xl border-2 flex items-center gap-4 ${
-            earned ? "bg-red-950/45 border-red-500 shadow-lg" : "bg-zinc-900/70 border-zinc-800"
-          }">
+          <button type="button" ${btnAttrs}
+            class="text-left p-4 rounded-xl border-2 transition flex items-center gap-4 ${
+              adminUnlocked ? "cursor-pointer hover:border-red-400" : "cursor-default"
+            } ${
+              earned ? "bg-red-950/50 border-red-500 shadow-lg" : "bg-zinc-900/70 border-zinc-800"
+            }">
             ${getAwardSvg(m.id, earned)}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <p class="font-black text-base ${earned ? "text-white" : "text-zinc-500"}">${escapeHtml(m.label)}</p>
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
                   earned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-500 border-zinc-700"
-                }">${earned ? "Earned" : "Locked"}</span>
+                }">${earned ? (adminUnlocked ? "Earned (Tap)" : "Earned") : (adminUnlocked ? "Admin Grant" : "Locked")}</span>
               </div>
               <p class="text-xs ${earned ? "text-zinc-300" : "text-zinc-600"} mt-1">${escapeHtml(m.desc)}</p>
             </div>
-          </div>
+          </button>
         `;
       }).join("");
 
@@ -1381,7 +1375,7 @@
               adminUnlocked ? "cursor-pointer hover:border-amber-400" : "cursor-default"
             } ${
               earned
-                ? "bg-amber-950/40 border-amber-500 shadow-lg"
+                ? "bg-amber-950/45 border-amber-500 shadow-lg"
                 : "bg-zinc-900/70 border-zinc-800"
             }">
             <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 ${
@@ -1408,10 +1402,10 @@
         return `
           <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border-2 ${
             isCurrent
-              ? "bg-red-950/45 border-red-500"
+              ? "bg-red-950/50 border-red-500"
               : unlocked
-                ? "bg-zinc-900/90 border-emerald-800/70"
-                : "bg-zinc-900/60 border-zinc-800 opacity-65"
+                ? "bg-zinc-900/80 border-emerald-800/70"
+                : "bg-zinc-900/55 border-zinc-800 opacity-65"
           }">
             <div class="flex items-center gap-3">
               <span class="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-black text-xs border ${
@@ -1438,14 +1432,14 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
               <h3 class="text-3xl font-black text-white">Achievements &amp; Medals</h3>
-              <p class="text-zinc-400 text-base mt-1">Auto-unlocked from Daily Tasks attendance. Unearned awards stay grayed out.</p>
+              <p class="text-zinc-300 text-base mt-1">Auto-unlocked from Daily Tasks attendance, or grant manually with Admin PIN.</p>
             </div>
             <div class="flex items-center gap-3">
               <button type="button" data-action="admin-lock-btn"
                 class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
                   adminUnlocked
                     ? "border-amber-400 bg-amber-950/70 text-amber-200 hover:bg-amber-900"
-                    : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-red-500"
+                    : "border-zinc-700 bg-zinc-900/90 text-zinc-300 hover:border-red-500"
                 }">
                 ${adminUnlocked ? "🔓 Admin Unlocked (Lock)" : "🔒 Admin Unlock (PIN)"}
               </button>
@@ -1456,8 +1450,7 @@
             </div>
           </div>
 
-          <!-- Active Streak & Auto-Attendance Readout -->
-          <div class="p-5 rounded-xl bg-zinc-900/90 border-2 border-zinc-800 space-y-4">
+          <div class="p-5 rounded-xl bg-zinc-900/80 border-2 border-zinc-800 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p class="text-xs font-bold uppercase tracking-widest text-zinc-400">Current No-Call-In Streak</p>
@@ -1481,7 +1474,7 @@
                   Call-In (Reset)
                 </button>
               </div>` : `
-              <span class="px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-500">
+              <span class="px-3.5 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs font-bold text-zinc-500">
                 Streak controls locked to Admin PIN
               </span>`}
             </div>
@@ -1497,19 +1490,16 @@
             </div>
           </div>
 
-          <!-- Ribbons, Coins & Captain Cross -->
           <div class="space-y-3">
-            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Ribbons, Coins &amp; Rank Cross (Auto-Unlock)</h4>
+            <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Ribbons, Coins &amp; Rank Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Auto-Unlock)"}</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${streakMedalsHtml}</div>
           </div>
 
-          <!-- Bonus Medals (Admin Only) -->
           <div class="space-y-3 pt-4 border-t border-zinc-800">
             <h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Locked — Admin PIN Required)"}</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}</div>
           </div>
 
-          <!-- Rank Ladder -->
           <div class="space-y-3 pt-4 border-t border-zinc-800">
             <h4 class="text-sm font-black uppercase tracking-widest text-zinc-300">Rank Progression Ladder</h4>
             <div class="space-y-2.5">${ladderHtml}</div>
@@ -1761,7 +1751,7 @@
             if (!state.achievements.manualUnlocked) state.achievements.manualUnlocked = {};
             state.achievements.manualUnlocked[medalId] = !state.achievements.manualUnlocked[medalId];
             state.achievements.lastUpdated = todayDate();
-            saveState(state.achievements.manualUnlocked[medalId] ? "Bonus medal granted!" : "Bonus medal removed");
+            saveState(state.achievements.manualUnlocked[medalId] ? "Medal unlocked!" : "Medal locked");
             renderActiveCard();
             break;
           }
