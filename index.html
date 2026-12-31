@@ -66,7 +66,7 @@
 
     #app-layout {
       position: relative; z-index: 10; display: grid;
-      grid-template-columns: clamp(210px, 25vw, 280px) minmax(0, 1fr);
+      grid-template-columns: clamp(220px, 25vw, 285px) minmax(0, 1fr);
       min-height: 100vh; width: 100%;
     }
 
@@ -131,30 +131,33 @@
       50%      { transform: translateY(-3px) scale(1.13) rotateY(18deg); filter: drop-shadow(0 0 18px rgba(255, 110, 110, 1)); }
     }
 
-    /* Framed Red LCD Digital Clock */
+    /* Framed Red LCD Digital Clock (Nested in Sidebar Above Divider) */
     .lcd-frame {
+      width: 100%;
       background: linear-gradient(145deg, #2b2b33 0%, #141418 100%);
       border: 2.5px solid #4b4b57;
       box-shadow:
         inset 0 2px 6px rgba(0, 0, 0, 0.9),
         0 0 14px rgba(220, 38, 38, 0.28);
       border-radius: 10px;
-      padding: 6px 14px;
-      display: inline-flex;
+      padding: 5px 8px;
+      display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .lcd-screen {
+      width: 100%;
+      text-align: center;
       font-family: 'Share Tech Mono', monospace;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       line-height: 1;
       letter-spacing: 0.08em;
       color: #ff2a2a;
       background: #120404;
       border: 1px solid #3f1010;
       border-radius: 6px;
-      padding: 6px 10px;
+      padding: 6px 8px;
       text-shadow: 0 0 8px rgba(255, 30, 30, 0.9), 0 0 18px rgba(220, 38, 38, 0.65);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -233,7 +236,7 @@
       #sidebar-footer { padding: 8px 12px 10px !important; }
       #main-stage { padding: 14px 12px 32px; }
       #main-stage > header { padding: 14px 16px; margin-bottom: 14px; }
-      .lcd-screen { font-size: 1.1rem; padding: 5px 8px; }
+      .lcd-screen { font-size: 1.05rem; padding: 5px 8px; }
       .shift-card { padding: 20px 16px !important; border-radius: 14px; }
       .rivet { width: 8px; height: 8px; }
       .rivet-tl { top: 9px; left: 9px; } .rivet-tr { top: 9px; right: 9px; }
@@ -287,18 +290,24 @@
 
   <div id="app-layout">
     <aside id="sidebar" aria-label="Shift Hub Navigation">
-      <div id="sidebar-brand" class="p-5 border-b border-zinc-800 flex items-center gap-3.5">
-        <svg class="w-11 h-11 md:w-12 md:h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 4px 10px rgba(220,38,38,0.5))">
-          <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="4" />
-          <polygon points="50,15 82,32 82,68 50,85 18,68 18,32" fill="#0e0e10" />
-          <polygon points="50,15 82,32 50,42 18,32" fill="url(#hex3dGloss)" opacity="0.5" />
-          <text x="50" y="59" text-anchor="middle" font-family="'Black Ops One', Impact, sans-serif" font-size="30" fill="#ffffff">SH</text>
-        </svg>
-        <div class="min-w-0">
-          <h1 class="text-xl font-black tracking-wider text-white leading-none" style="font-family:'Black Ops One', sans-serif;">SHIFT HUB</h1>
-          <p class="text-[10.5px] font-bold uppercase tracking-wider text-red-400 mt-1 leading-snug">
-            <span id="sidebar-rank">Private</span> Tony Rae<br />Attendant Services Specialist
-          </p>
+      <!-- Brand + Nested Red LCD Clock ABOVE the dividing line -->
+      <div id="sidebar-brand" class="p-5 border-b border-zinc-800 flex flex-col gap-3.5">
+        <div class="flex items-center gap-3.5">
+          <svg class="w-11 h-11 md:w-12 md:h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 4px 10px rgba(220,38,38,0.5))">
+            <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="4" />
+            <polygon points="50,15 82,32 82,68 50,85 18,68 18,32" fill="#0e0e10" />
+            <polygon points="50,15 82,32 50,42 18,32" fill="url(#hex3dGloss)" opacity="0.5" />
+            <text x="50" y="59" text-anchor="middle" font-family="'Black Ops One', Impact, sans-serif" font-size="30" fill="#ffffff">SH</text>
+          </svg>
+          <div class="min-w-0">
+            <h1 class="text-xl font-black tracking-wider text-white leading-none" style="font-family:'Black Ops One', sans-serif;">SHIFT HUB</h1>
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-red-400 mt-1 leading-snug">
+              <span id="sidebar-rank">Private</span> Tony Rae<br />Attendant Services Specialist
+            </p>
+          </div>
+        </div>
+        <div class="lcd-frame" aria-label="Digital Clock">
+          <div id="lcd-clock" class="lcd-screen">12:00:00 AM</div>
         </div>
       </div>
 
@@ -307,24 +316,14 @@
       </div>
 
       <nav id="sidebar-nav" class="flex-1 px-3 space-y-1.5 pb-4">
-        <button type="button" class="nav-btn active" data-card="daily">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">DT</text></svg>
-          <span class="whitespace-normal break-words">Daily Tasks</span>
-        </button>
-
-        <button type="button" class="nav-btn" data-card="schedule">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">WS</text></svg>
-          <span class="whitespace-normal break-words">Weekly Schedule</span>
+        <button type="button" class="nav-btn active" data-card="tasks">
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">TS</text></svg>
+          <span class="whitespace-normal break-words">Task Schedule</span>
         </button>
 
         <button type="button" class="nav-btn" data-card="supplies">
           <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">SR</text></svg>
           <span class="whitespace-normal break-words">Supplies Request</span>
-        </button>
-
-        <button type="button" class="nav-btn" data-card="swaps">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="10.2" font-weight="900" letter-spacing="-0.3" fill="#ffffff">1-4-1</text></svg>
-          <span class="whitespace-normal break-words">1-For-1 Swap Board</span>
         </button>
 
         <button type="button" class="nav-btn" data-card="food">
@@ -377,14 +376,11 @@
 
       <header class="mb-6 px-6 py-4 rounded-2xl bg-[#16161a]/72 backdrop-blur-sm border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
-          <h2 id="stage-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">Daily Tasks</h2>
+          <h2 id="stage-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">Task Schedule</h2>
           <p id="stage-subtitle" class="text-xs sm:text-sm font-medium text-zinc-300 mt-0.5"></p>
         </div>
 
         <div class="flex items-center gap-3 flex-wrap">
-          <div class="lcd-frame" aria-label="Digital Clock">
-            <div id="lcd-clock" class="lcd-screen">12:00:00 AM</div>
-          </div>
           <button type="button" id="sync-btn"
             class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-800 bg-emerald-950/70 text-emerald-300 hover:bg-emerald-900/70 transition flex items-center gap-2 cursor-pointer">
             <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -393,7 +389,7 @@
         </div>
       </header>
 
-      <div id="card-viewport" class="w-full max-w-4xl mx-auto"></div>
+      <div id="card-viewport" class="w-full max-w-5xl mx-auto"></div>
     </main>
   </div>
 
@@ -409,13 +405,11 @@
     let adminUnlocked = false;
 
     const CARD_META = {
-      daily:        { title: "Daily Tasks",            subtitle: "Active shift checklist with auto-attendance & undo" },
-      schedule:     { title: "Weekly Schedule",        subtitle: "Core shift structure & 5-week Rotating Thursday schedule" },
+      tasks:        { title: "Task Schedule",          subtitle: "Weekly shift structure, rotating Thursdays, live block meter & daily checklist" },
       supplies:     { title: "Supplies Request",       subtitle: "Quick-select household restock & fulfillment tracker" },
-      swaps:        { title: "1-For-1 Swap Board",     subtitle: "Chore trade ledger & household swap rules" },
       food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
       feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
-      achievements: { title: "Achievements & Medals",  subtitle: "Attendance ribbons, weeks of service & rank progression" },
+      achievements: { title: "Achievements & Medals",  subtitle: "Attendance ribbons, sick-day log, weeks of service & rank progression" },
       clockin:      { title: "Clock-In Log (BETA)",    subtitle: "Admin-only personal record for comparing New Hope shift times" },
       faq:          { title: "Information / FAQ",      subtitle: "Module-by-module guide to how Shift Hub works" }
     };
@@ -426,11 +420,11 @@
     ];
 
     const WEEKLY_STRUCTURE = [
-      { day: "Mon / Wed / Fri", focus: "Meals & Dishes", badge: "LOCKED FROM SWAPS", locked: true },
-      { day: "Tuesday",         focus: "Laundry",        badge: "Swappable",         locked: false },
-      { day: "Thursday",        focus: "Rotating Focus", badge: "See Below",         locked: false },
-      { day: "Saturday",        focus: "Makeup Shift",   badge: "Catch-Up",          locked: false },
-      { day: "Sunday",          focus: "Closed",         badge: "Rest Day",          locked: true }
+      { day: "Mon / Wed / Fri", focus: "Meals & Dishes", badge: "Fixed",     locked: true },
+      { day: "Tuesday",         focus: "Laundry",        badge: "Scheduled", locked: false },
+      { day: "Thursday",        focus: "Rotating Focus", badge: "See Right", locked: false },
+      { day: "Saturday",        focus: "Makeup Shift",   badge: "Catch-Up",  locked: false },
+      { day: "Sunday",          focus: "Closed",         badge: "Rest Day",  locked: true }
     ];
 
     const ROTATING_THURSDAYS = [
@@ -471,15 +465,69 @@
 
     function updateLcdClock() {
       const el = document.getElementById("lcd-clock");
-      if (!el) return;
-      const now = new Date();
-      let h = now.getHours();
-      const ampm = h >= 12 ? "PM" : "AM";
-      h = h % 12 || 12;
-      const hh = String(h).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
-      el.textContent = `${hh}:${mm}:${ss} ${ampm}`;
+      if (el) {
+        const now = new Date();
+        let h = now.getHours();
+        const ampm = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        const hh = String(h).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        el.textContent = `${hh}:${mm}:${ss} ${ampm}`;
+      }
+      updateTaskMeterDisplay();
+    }
+
+    function formatMsMinSec(ms) {
+      const clamped = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(clamped / 3600);
+      const m = Math.floor((clamped % 3600) / 60);
+      const s = clamped % 60;
+      if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+      return `${m}m ${String(s).padStart(2, "0")}s`;
+    }
+
+    function updateTaskMeterDisplay() {
+      const bar = document.getElementById("task-meter-bar");
+      if (!bar) return;
+      const tb = state.taskBlock || { label: "Current Task Block", startMs: null, durationMins: 60 };
+      const totalMs = Math.max(1, (tb.durationMins || 60) * 60000);
+      const lbl = document.getElementById("task-meter-label");
+      const elapsedEl = document.getElementById("task-meter-elapsed");
+      const remainEl = document.getElementById("task-meter-remaining");
+      const pctEl = document.getElementById("task-meter-pct");
+      const statusEl = document.getElementById("task-meter-status");
+
+      if (lbl) lbl.textContent = tb.label || "Current Task Block";
+
+      if (!tb.startMs) {
+        bar.style.width = "0%";
+        if (elapsedEl) elapsedEl.textContent = "0m 00s";
+        if (remainEl) remainEl.textContent = `${tb.durationMins || 60}m 00s`;
+        if (pctEl) pctEl.textContent = "0%";
+        if (statusEl) statusEl.textContent = "Idle";
+        return;
+      }
+
+      const elapsedMs = Math.max(0, Date.now() - tb.startMs);
+      const remainingMs = Math.max(0, totalMs - elapsedMs);
+      const pct = Math.min(100, Math.round((elapsedMs / totalMs) * 100));
+
+      bar.style.width = `${pct}%`;
+      if (pct >= 100) {
+        bar.className = "h-full bg-gradient-to-r from-red-700 to-red-400 transition-all duration-300";
+        if (statusEl) statusEl.textContent = "Time Up";
+      } else if (pct >= 80) {
+        bar.className = "h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-300";
+        if (statusEl) statusEl.textContent = "Wrapping Up";
+      } else {
+        bar.className = "h-full bg-gradient-to-r from-emerald-700 to-emerald-400 transition-all duration-300";
+        if (statusEl) statusEl.textContent = "Running";
+      }
+
+      if (elapsedEl) elapsedEl.textContent = formatMsMinSec(elapsedMs);
+      if (remainEl) remainEl.textContent = formatMsMinSec(remainingMs);
+      if (pctEl) pctEl.textContent = `${pct}%`;
     }
 
     function buildHexWallpaper() {
@@ -563,9 +611,14 @@
 
     function getDefaultState() {
       return {
-        activeCard: "daily",
+        activeCard: "tasks",
         veilOpacity: 27,
         warningActive: false,
+        taskBlock: {
+          label: "Active Shift Block",
+          durationMins: 60,
+          startMs: null
+        },
         achievements: {
           serviceWeeks: 0,
           cleanWeeks: 0,
@@ -573,24 +626,25 @@
           lastUpdated: todayDate(),
           attendanceDates: [],
           awardedWeeks: [],
-          manualUnlocked: {}
+          manualUnlocked: {},
+          sickDaysAllowance: 5,
+          sickDaysLog: []
         },
         clockInLog: [],
         dailyTasks: [
-          { id: uid(), text: "Mon/Wed/Fri Meals & Dishes", status: "Locked", done: false },
+          { id: uid(), text: "Mon/Wed/Fri Meals & Dishes", status: "Fixed", done: false },
           { id: uid(), text: "Tuesday Laundry", status: "Scheduled", done: false },
           { id: uid(), text: "Wipe Countertops", status: "Daily", done: false }
         ],
         suppliesRequested: [ { id: uid(), item: "Dishwasher Pods", dateRequested: todayDate() } ],
         suppliesFulfilled: [],
-        swaps: [ { id: uid(), offered: "Tuesday Laundry", requested: "2nd Thu Sweeping/Mopping", status: "Pending", date: todayDate() } ],
         foodItems: [
           { id: uid(), name: "Chicken & Rice Bake (Wed Meal)", category: "Meal Plan", status: "Planned" },
           { id: uid(), name: "Pasta & Marinara", category: "Pantry", status: "In Stock" },
           { id: uid(), name: "Milk & Eggs", category: "Fridge", status: "Low" }
         ],
         feedbackLog: [
-          { id: uid(), text: "Added Red LCD Clock, Admin Clock-In module with CSV export, and Information/FAQ module.", timestamp: nowTimestamp() }
+          { id: uid(), text: "Moved LCD clock to sidebar, removed Swap Board, combined Task Schedule with live block meter, and added Sick Day log.", timestamp: nowTimestamp() }
         ]
       };
     }
@@ -598,18 +652,28 @@
     let state = loadState();
     let lastDailySnapshot = null;
 
+    function migrateActiveCard(card) {
+      if (card === "daily" || card === "schedule" || card === "swaps") return "tasks";
+      return CARD_META[card] ? card : "tasks";
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           const defaults = getDefaultState();
+          const mergedAch = { ...defaults.achievements, ...(parsed.achievements || {}) };
+          if (!Array.isArray(mergedAch.sickDaysLog)) mergedAch.sickDaysLog = [];
+          if (typeof mergedAch.sickDaysAllowance !== "number") mergedAch.sickDaysAllowance = 5;
           return {
             ...defaults,
             ...parsed,
+            activeCard: migrateActiveCard(parsed.activeCard),
             veilOpacity: 27,
+            taskBlock: { ...defaults.taskBlock, ...(parsed.taskBlock || {}) },
             clockInLog: Array.isArray(parsed.clockInLog) ? parsed.clockInLog : [],
-            achievements: { ...defaults.achievements, ...(parsed.achievements || {}) }
+            achievements: mergedAch
           };
         }
       } catch (err) {
@@ -684,12 +748,17 @@
         const remote = (data && data.state && typeof data.state === "object") ? data.state : data;
         if (remote && typeof remote === "object" && (remote.dailyTasks || remote.suppliesRequested || remote.achievements || remote.feedbackLog || remote.clockInLog)) {
           const defaults = getDefaultState();
+          const mergedAch = { ...defaults.achievements, ...(remote.achievements || {}) };
+          if (!Array.isArray(mergedAch.sickDaysLog)) mergedAch.sickDaysLog = [];
+          if (typeof mergedAch.sickDaysAllowance !== "number") mergedAch.sickDaysAllowance = 5;
           state = {
             ...defaults,
             ...remote,
+            activeCard: migrateActiveCard(remote.activeCard),
             veilOpacity: 27,
+            taskBlock: { ...defaults.taskBlock, ...(remote.taskBlock || {}) },
             clockInLog: Array.isArray(remote.clockInLog) ? remote.clockInLog : [],
-            achievements: { ...defaults.achievements, ...(remote.achievements || {}) }
+            achievements: mergedAch
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           applyWarningUI();
@@ -760,7 +829,7 @@
     }
 
     function updateHeader() {
-      const meta = CARD_META[state.activeCard] || CARD_META.daily;
+      const meta = CARD_META[state.activeCard] || CARD_META.tasks;
       document.getElementById("stage-title").textContent = meta.title;
       const dateStr = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
       document.getElementById("stage-subtitle").textContent = `${dateStr} • ${meta.subtitle}`;
@@ -782,7 +851,7 @@
 
     function wrapCard(contentHtml) {
       return `
-        <section class="shift-card p-6 sm:p-9 lg:p-11">
+        <section class="shift-card p-6 sm:p-8 lg:p-10">
           <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
           <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
           ${contentHtml}
@@ -794,84 +863,153 @@
       const vp = document.getElementById("card-viewport");
       if (!vp) return;
       switch (state.activeCard) {
-        case "daily":        vp.innerHTML = wrapCard(buildDailyCard()); break;
-        case "schedule":     vp.innerHTML = wrapCard(buildScheduleCard()); break;
+        case "tasks":        vp.innerHTML = wrapCard(buildTaskScheduleCard()); break;
         case "supplies":     vp.innerHTML = wrapCard(buildSuppliesCard()); break;
-        case "swaps":        vp.innerHTML = wrapCard(buildSwapsCard()); break;
         case "food":         vp.innerHTML = wrapCard(buildFoodCard()); break;
         case "feedback":     vp.innerHTML = wrapCard(buildFeedbackCard()); break;
         case "achievements": vp.innerHTML = wrapCard(buildAchievementsCard()); break;
         case "clockin":      vp.innerHTML = wrapCard(buildClockInCard()); break;
         case "faq":          vp.innerHTML = wrapCard(buildFaqCard()); break;
-        default:             vp.innerHTML = wrapCard(buildDailyCard());
+        default:             vp.innerHTML = wrapCard(buildTaskScheduleCard());
       }
+      updateTaskMeterDisplay();
     }
 
-    function buildDailyCard() {
+    /* ==================== 1. COMBINED TASK SCHEDULE CARD ==================== */
+    function buildTaskScheduleCard() {
+      const currentWeek = Math.min(5, Math.ceil(new Date().getDate() / 7));
+      const tb = state.taskBlock || { label: "Active Shift Block", durationMins: 60, startMs: null };
+
+      const weekRows = WEEKLY_STRUCTURE.map(w => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-zinc-900/75 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
+          <div>
+            <p class="text-base font-black text-white">${escapeHtml(w.day)}</p>
+            <p class="text-sm text-zinc-200 font-medium">${escapeHtml(w.focus)}</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border ${w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-200 border-zinc-600"}">${escapeHtml(w.badge)}</span>
+        </div>
+      `).join("");
+
+      const thuRows = ROTATING_THURSDAYS.map(r => {
+        const active = r.week === currentWeek;
+        return `
+          <div class="p-3.5 rounded-xl border-2 transition ${active ? "bg-red-950/45 border-red-500 shadow-lg" : "bg-zinc-900/70 border-zinc-800"}">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h5 class="text-sm font-black ${active ? "text-white" : "text-zinc-200"}">${escapeHtml(r.title)}</h5>
+              ${active ? `<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black uppercase">Current Week</span>` : `<span class="px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 text-[10px] font-bold uppercase">Week ${r.week}</span>`}
+            </div>
+            <p class="mt-1 text-xs text-zinc-200 leading-snug">${escapeHtml(r.desc)}</p>
+          </div>
+        `;
+      }).join("");
+
       const doneCount = state.dailyTasks.filter(t => t.done).length;
       const itemsHtml = state.dailyTasks.map(t => {
-        const badgeClass = t.status === "Locked" ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-300 border-zinc-600";
+        const badgeClass = (t.status === "Fixed" || t.status === "Locked") ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-300 border-zinc-600";
         return `
-          <li class="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/75 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
-            <input type="checkbox" data-action="toggle-daily" data-id="${t.id}" ${t.done ? "checked" : ""} class="w-6 h-6 accent-red-600 cursor-pointer flex-shrink-0" />
+          <li class="flex items-center gap-4 p-3.5 rounded-xl bg-zinc-900/75 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
+            <input type="checkbox" data-action="toggle-daily" data-id="${t.id}" ${t.done ? "checked" : ""} class="w-5 h-5 accent-red-600 cursor-pointer flex-shrink-0" />
             <div class="flex-1 min-w-0">
-              <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase border ${badgeClass}">${escapeHtml(t.status)}</span>
-              <p class="mt-1 text-lg font-semibold ${t.done ? "line-through text-zinc-500" : "text-white"} break-words">${escapeHtml(t.text)}</p>
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${badgeClass}">${escapeHtml(t.status)}</span>
+              <p class="mt-1 text-base font-semibold ${t.done ? "line-through text-zinc-500" : "text-white"} break-words">${escapeHtml(t.text)}</p>
             </div>
-            <button type="button" data-action="delete-daily" data-id="${t.id}" class="p-2.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete task">
-              <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+            <button type="button" data-action="delete-daily" data-id="${t.id}" class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete task">
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
             </button>
           </li>
         `;
       }).join("");
 
       return `
-        <div class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
-            <div><h3 class="text-3xl font-black text-white">Daily Tasks</h3><p class="text-zinc-200 text-base mt-1">Checking off shift tasks logs your daily attendance automatically.</p></div>
-            <div class="flex items-center gap-3">
-              <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
-                class="px-4 py-2 rounded-xl text-sm font-bold border-2 transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900/80 text-zinc-600 cursor-not-allowed"}">Undo Last Action</button>
-              <span class="px-3.5 py-2 rounded-xl bg-zinc-800/90 border border-zinc-700 text-sm font-extrabold text-zinc-200">${doneCount} / ${state.dailyTasks.length} Done</span>
-            </div>
+        <div class="space-y-7">
+          <div class="border-b border-zinc-800 pb-4">
+            <h3 class="text-3xl font-black text-white">Task Schedule</h3>
+            <p class="text-zinc-200 text-sm mt-1">Fixed weekly schedule, 5-week Rotating Thursdays, live task block meter, and daily checklist.</p>
           </div>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <select id="daily-status-select" class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white font-bold text-base focus:outline-none focus:border-red-500">
-              <option value="Daily">Daily</option><option value="Scheduled">Scheduled</option><option value="Locked">Locked</option>
-            </select>
-            <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..." class="flex-1 px-5 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-lg placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <button type="button" data-action="add-daily" class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">Add Task</button>
-          </div>
-          <ul class="space-y-3">${itemsHtml || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No tasks yet. Add one above!</li>`}</ul>
-        </div>
-      `;
-    }
 
-    function buildScheduleCard() {
-      const currentWeek = Math.min(5, Math.ceil(new Date().getDate() / 7));
-      const weekRows = WEEKLY_STRUCTURE.map(w => `
-        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/75 border-2 ${w.locked ? "border-red-900/80" : "border-zinc-800"}">
-          <div><p class="text-lg font-black text-white">${escapeHtml(w.day)}</p><p class="text-base text-zinc-200 font-medium">${escapeHtml(w.focus)}</p></div>
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-200 border-zinc-600"}">${escapeHtml(w.badge)}</span>
-        </div>
-      `).join("");
-      const thuRows = ROTATING_THURSDAYS.map(r => {
-        const active = r.week === currentWeek;
-        return `
-          <div class="p-5 rounded-xl border-2 transition ${active ? "bg-red-950/45 border-red-500 shadow-lg" : "bg-zinc-900/70 border-zinc-800"}">
-            <div class="flex items-center justify-between gap-3 flex-wrap">
-              <h5 class="text-lg font-black ${active ? "text-white" : "text-zinc-200"}">${escapeHtml(r.title)}</h5>
-              ${active ? `<span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black uppercase">Current Week</span>` : `<span class="px-3 py-1 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold uppercase">Week ${r.week}</span>`}
+          <!-- 2-Column Top Grid: Weekly Shift Structure | Rotating Thursday Schedule -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4>
+              <div class="space-y-2.5">${weekRows}</div>
             </div>
-            <p class="mt-2 text-base text-zinc-200">${escapeHtml(r.desc)}</p>
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-black uppercase tracking-widest text-red-400">Rotating Thursday Schedule (Week ${currentWeek})</h4>
+              <div class="space-y-2.5">${thuRows}</div>
+            </div>
           </div>
-        `;
-      }).join("");
-      return `
-        <div class="space-y-8">
-          <div class="border-b border-zinc-800 pb-5"><h3 class="text-3xl font-black text-white">Weekly Schedule</h3><p class="text-zinc-200 text-base mt-1">Core weekly shift assignments and the 5-week Rotating Thursday schedule.</p></div>
-          <div class="space-y-3"><h4 class="text-sm font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4><div class="grid grid-cols-1 gap-3">${weekRows}</div></div>
-          <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-red-400">Rotating Thursday Schedule (Currently Week ${currentWeek})</h4><div class="space-y-3">${thuRows}</div></div>
+
+          <!-- Single-Column Full-Width Task Completion Meter -->
+          <div class="p-5 rounded-xl bg-zinc-900/80 border-2 border-zinc-700 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="text-xs font-black uppercase tracking-widest text-emerald-400">Task Completion Meter</h4>
+                <p id="task-meter-label" class="text-lg font-black text-white mt-0.5">${escapeHtml(tb.label || "Active Shift Block")}</p>
+              </div>
+              <span id="task-meter-status" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase border bg-zinc-800 text-zinc-200 border-zinc-600">${tb.startMs ? "Running" : "Idle"}</span>
+            </div>
+
+            <div class="w-full h-5 rounded-full bg-zinc-950 border border-zinc-700 overflow-hidden shadow-inner">
+              <div id="task-meter-bar" class="h-full bg-gradient-to-r from-emerald-700 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800">
+                <p class="text-[10px] font-bold uppercase text-zinc-400">Time Passed</p>
+                <p id="task-meter-elapsed" class="text-base font-mono font-black text-white mt-0.5">0m 00s</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800">
+                <p class="text-[10px] font-bold uppercase text-zinc-400">Remaining</p>
+                <p id="task-meter-remaining" class="text-base font-mono font-black text-amber-300 mt-0.5">${tb.durationMins || 60}m 00s</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800">
+                <p class="text-[10px] font-bold uppercase text-zinc-400">Block Progress</p>
+                <p id="task-meter-pct" class="text-base font-mono font-black text-emerald-400 mt-0.5">0%</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <input id="meter-label-input" type="text" value="${escapeHtml(tb.label || "Active Shift Block")}" placeholder="Block name..."
+                class="flex-1 min-w-[160px] px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-red-500" />
+              <select id="meter-duration-select" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-bold focus:outline-none focus:border-red-500">
+                <option value="15" ${tb.durationMins === 15 ? "selected" : ""}>15 min</option>
+                <option value="30" ${tb.durationMins === 30 ? "selected" : ""}>30 min</option>
+                <option value="45" ${tb.durationMins === 45 ? "selected" : ""}>45 min</option>
+                <option value="60" ${tb.durationMins === 60 ? "selected" : ""}>60 min</option>
+                <option value="90" ${tb.durationMins === 90 ? "selected" : ""}>90 min</option>
+                <option value="120" ${tb.durationMins === 120 ? "selected" : ""}>120 min</option>
+              </select>
+              <button type="button" data-action="meter-start" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-400 text-white text-xs font-extrabold uppercase cursor-pointer">
+                ${tb.startMs ? "Restart Block" : "Start Block"}
+              </button>
+              <button type="button" data-action="meter-reset" class="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 text-xs font-bold uppercase cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Tasks Checklist -->
+          <div class="space-y-4 pt-4 border-t border-zinc-800">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="text-xl font-black text-white">Daily Tasks Checklist</h4>
+                <p class="text-zinc-300 text-xs mt-0.5">Checking off shift tasks logs your daily attendance automatically.</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900/80 text-zinc-600 cursor-not-allowed"}">Undo Last Action</button>
+                <span class="px-3 py-1.5 rounded-xl bg-zinc-800/90 border border-zinc-700 text-xs font-extrabold text-zinc-200">${doneCount} / ${state.dailyTasks.length} Done</span>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <select id="daily-status-select" class="px-4 py-3 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white font-bold text-sm focus:outline-none focus:border-red-500">
+                <option value="Daily">Daily</option><option value="Scheduled">Scheduled</option><option value="Fixed">Fixed</option>
+              </select>
+              <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..." class="flex-1 px-4 py-3 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+              <button type="button" data-action="add-daily" class="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm border-2 border-red-400 shadow-lg transition cursor-pointer">Add Task</button>
+            </div>
+            <ul class="space-y-2.5">${itemsHtml || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No tasks yet. Add one above!</li>`}</ul>
+          </div>
         </div>
       `;
     }
@@ -903,38 +1041,6 @@
           </div>
           <div class="space-y-3 pt-2"><h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Requested (${state.suppliesRequested.length})</h4><ul class="space-y-3">${reqHtml || `<li class="p-5 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">All stocked up! No pending requests.</li>`}</ul></div>
           <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">Fulfilled (${state.suppliesFulfilled.length})</h4><ul class="space-y-2.5">${fulHtml || `<li class="p-4 text-center text-zinc-400 border border-dashed border-zinc-800 rounded-xl text-sm">No fulfilled items yet.</li>`}</ul></div>
-        </div>
-      `;
-    }
-
-    function buildSwapsCard() {
-      const rows = state.swaps.map(s => {
-        const approved = s.status === "Approved";
-        return `
-          <li class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/75 border-2 ${approved ? "border-emerald-700/70" : "border-zinc-800"}">
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap text-lg font-bold text-white"><span>${escapeHtml(s.offered)}</span><span class="text-red-400 font-black">&rarr;</span><span>${escapeHtml(s.requested)}</span></div>
-              <p class="text-xs font-mono text-zinc-400 mt-1">Logged ${escapeHtml(s.date)}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-action="toggle-swap-status" data-id="${s.id}" class="px-3.5 py-2 rounded-lg text-xs font-black uppercase border cursor-pointer transition ${approved ? "bg-emerald-900/70 text-emerald-200 border-emerald-500" : "bg-amber-950/70 text-amber-300 border-amber-700 hover:bg-amber-900/70"}">${escapeHtml(s.status)}</button>
-              <button type="button" data-action="delete-swap" data-id="${s.id}" class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-950/60 transition cursor-pointer" aria-label="Delete swap"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg></button>
-            </div>
-          </li>
-        `;
-      }).join("");
-      return `
-        <div class="space-y-6">
-          <div class="border-b border-zinc-800 pb-5">
-            <h3 class="text-3xl font-black text-white">1-For-1 Swap Board</h3>
-            <div class="mt-3 p-4 rounded-xl bg-red-950/40 border border-red-800/80 text-sm text-zinc-200 space-y-1"><p><strong class="text-red-400">Core Swap Rules:</strong> Light/Heavy 1-for-1 swaps allowed &bull; <strong>Mon/Wed/Fri Meals &amp; Dishes are LOCKED from swaps</strong> &bull; 1 Weekly Free Day.</p></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
-            <input id="swap-offered-input" type="text" placeholder="Chore Offered..." class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <input id="swap-requested-input" type="text" placeholder="Chore Requested (press Enter)..." class="px-4 py-3.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-            <button type="button" data-action="add-swap" class="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-base border-2 border-red-400 shadow-lg transition cursor-pointer">Log Swap</button>
-          </div>
-          <ul class="space-y-3">${rows || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No swaps logged yet.</li>`}</ul>
         </div>
       `;
     }
@@ -1005,10 +1111,13 @@
     }
 
     function buildAchievementsCard() {
-      const ach = state.achievements || { serviceWeeks: 0, cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), attendanceDates: [], manualUnlocked: {} };
+      const ach = state.achievements || { serviceWeeks: 0, cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), attendanceDates: [], manualUnlocked: {}, sickDaysAllowance: 5, sickDaysLog: [] };
       const { current, next, serviceWeeks, cleanWeeks } = getCurrentRankInfo();
       const manual = ach.manualUnlocked || {};
       const fulfilledCount = state.suppliesFulfilled ? state.suppliesFulfilled.length : 0;
+      const sickLog = Array.isArray(ach.sickDaysLog) ? ach.sickDaysLog : [];
+      const sickLimit = typeof ach.sickDaysAllowance === "number" ? ach.sickDaysAllowance : 5;
+      const sickRemaining = Math.max(0, sickLimit - sickLog.length);
 
       const sevenDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
       const daysThisWeek = Array.isArray(ach.attendanceDates) ? ach.attendanceDates.filter(d => d >= sevenDaysAgo).length : 0;
@@ -1036,6 +1145,16 @@
           </div>
         `;
       }).join("");
+
+      const sickRowsHtml = sickLog.map(entry => `
+        <li class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-zinc-950/70 border border-sky-900/70">
+          <div class="min-w-0">
+            <span class="text-xs font-mono font-bold text-sky-300">${escapeHtml(entry.date)}</span>
+            ${entry.note ? `<span class="text-xs text-zinc-300 ml-2">${escapeHtml(entry.note)}</span>` : ""}
+          </div>
+          ${adminUnlocked ? `<button type="button" data-action="delete-sick-day" data-id="${entry.id}" class="text-zinc-400 hover:text-red-400 text-xs font-bold cursor-pointer">Remove</button>` : ""}
+        </li>
+      `).join("");
 
       const ladderHtml = RANK_LADDER.map(r => {
         const isCurrent = r.rank === current.rank;
@@ -1091,6 +1210,29 @@
             </div>
           </div>
 
+          <!-- Excused Sick Day Exception Area (Gamified Only — Not Payroll) -->
+          <div class="p-5 rounded-xl bg-sky-950/25 border-2 border-sky-800/70 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="text-sm font-black uppercase tracking-widest text-sky-300">Excused Sick Day Exception Log</h4>
+                <p class="text-xs text-zinc-300 mt-0.5">Gamification tracking only (not payroll). Legitimate sick days do not reduce the no-call-in streak.</p>
+              </div>
+              <div class="px-3.5 py-1.5 rounded-xl bg-zinc-950/80 border border-sky-700 text-right">
+                <p class="text-[10px] font-bold uppercase text-sky-300">Annual Allowance</p>
+                <p class="text-sm font-mono font-black text-white">${sickLog.length} / ${sickLimit} Used (${sickRemaining} Left)</p>
+              </div>
+            </div>
+            ${adminUnlocked ? `
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <input id="sick-note-input" type="text" placeholder="Optional note (e.g. flu, doctor visit)..."
+                class="flex-1 px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-sky-400" />
+              <button type="button" data-action="log-sick-day" class="px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 border border-sky-400 text-white text-xs font-extrabold uppercase cursor-pointer">
+                + Log Excused Sick Day
+              </button>
+            </div>` : ""}
+            <ul class="space-y-2">${sickRowsHtml || `<li class="p-3 text-center text-xs text-zinc-400 border border-dashed border-zinc-800 rounded-lg">No sick days logged this year.</li>`}</ul>
+          </div>
+
           <div class="space-y-3"><h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">No-Call-In Ribbons ${adminUnlocked ? "(Admin Edit Active)" : "(Auto-Unlock)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ribbonsHtml}</div></div>
           <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-red-400">Service Rank Coins &amp; Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Weeks of Service)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${serviceAwardsHtml}</div></div>
           <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Admin PIN Required)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}</div></div>
@@ -1099,7 +1241,6 @@
       `;
     }
 
-    /* ==================== 8. CLOCK-IN MODULE (ADMIN ONLY + CSV EXPORT) ==================== */
     function buildClockInCard() {
       const log = Array.isArray(state.clockInLog) ? state.clockInLog : [];
       const activeShift = log.find(e => !e.outMs);
@@ -1182,16 +1323,13 @@
       `;
     }
 
-    /* ==================== 9. INFORMATION / FAQ MODULE ==================== */
     function buildFaqCard() {
       const modules = [
-        { name: "Daily Tasks", tag: "DT", body: "This module is your active shift checklist. Check the box next to each task as you finish it, or type a new task in the bar and press Enter. You can also tag tasks as Daily, Scheduled, or Locked, and use the Undo Last Action button if you check off or delete something by mistake. Checking off shift tasks automatically records your attendance for that day toward your weekly count." },
-        { name: "Weekly Schedule", tag: "WS", body: "Shows the core weekly layout (Mon/Wed/Fri Meals & Dishes, Tuesday Laundry, Rotating Thursday, Saturday Makeup Shift, and Sunday Closed) along with the 5-week Rotating Thursday calendar. The current Thursday week is automatically highlighted so you always know which deep-clean or kitchen organization focus applies." },
+        { name: "Task Schedule", tag: "TS", body: "Your single hub for what needs to get done and when. The top 2-column grid displays the fixed Weekly Shift Structure alongside the 5-week Rotating Thursday schedule (with the current week highlighted). Directly below is a live Task Completion Meter that tracks time passed and time remaining in the active task block. At the bottom is your Daily Tasks checklist—checking off tasks logs daily attendance automatically." },
         { name: "Supplies Request", tag: "SR", body: "Use the quick-select buttons (like Dishwasher Pods, Latex Gloves, or Bleach) or type a custom item and press Enter to add it to the Requested list with an automatic Date Requested. When an item is restocked, tap Fulfill to move it to the Fulfilled list with the Date Fulfilled recorded." },
-        { name: "1-For-1 Swap Board", tag: "1-4-1", body: "Log proposed chore trades here by entering the Chore Offered and the Chore Requested. Tap the status badge to toggle between Pending and Approved. Remember the core rule: Mon/Wed/Fri Meals & Dishes are locked from swaps, and everyone gets one weekly Free Day." },
         { name: "Food Inventory & Meals", tag: "FIM", body: "Keep track of Fridge, Pantry, and Freezer staples plus Mon/Wed/Fri Meal Plans. Select a category, type the item, and press Enter. Tap the status pill on any row to cycle between In Stock, Low, Out, and Planned." },
         { name: "Beta Feedback Log", tag: "FB", body: "A timestamped scratchpad for bugs, layout tweaks, or ideas you notice while using Shift Hub. Everything you type is stamped with the date and time so it is easy to review during updates." },
-        { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Hovering over any grayed-out award previews it in full color. A call-in drops the active streak by 1 week instead of resetting to zero, and earned ribbons remain permanently unlocked. All manual adjustments require the Admin PIN." },
+        { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Includes an Excused Sick Day Exception Log (for gamification only, not payroll) so legitimate sick days do not penalize the active streak. Hovering over any grayed-out award previews it in full color. All manual adjustments require the Admin PIN." },
         { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. It does not connect to payroll or calculate paychecks; it simply records exact clock-in/clock-out times, shift duration, and optional notes, with a CSV export button available when unlocked." }
       ];
 
@@ -1213,7 +1351,7 @@
           </div>
           <div class="space-y-3">${itemsHtml}</div>
           <div class="p-4 rounded-xl bg-zinc-950/80 border border-zinc-800 text-xs text-zinc-400">
-            <strong>Quick Tip — Digital Clock &amp; Sync:</strong> The framed red LCD clock at the top always displays your device's live local time. Changes save automatically to this device first, and push to the connected Google Sheet when online.
+            <strong>Quick Tip — Digital Clock &amp; Sync:</strong> The framed red LCD clock nested in the left sidebar always displays your device's live local time. Changes save automatically to this device first, and push to the connected Google Sheet when online.
           </div>
         </div>
       `;
@@ -1237,16 +1375,6 @@
       if (!item) return;
       state.suppliesRequested.unshift({ id: uid(), item, dateRequested: todayDate() });
       saveState(`Requested: ${item}`); renderActiveCard();
-    }
-    function handleAddSwap() {
-      const off = document.getElementById("swap-offered-input");
-      const req = document.getElementById("swap-requested-input");
-      if (!off || !req) return;
-      const offered = off.value.trim();
-      const requested = req.value.trim();
-      if (!offered || !requested) { showToast("Enter both Chore Offered and Chore Requested"); return; }
-      state.swaps.unshift({ id: uid(), offered, requested, status: "Pending", date: todayDate() });
-      saveState("Swap logged"); renderActiveCard();
     }
     function handleAddFood() {
       const inp = document.getElementById("food-input");
@@ -1275,21 +1403,14 @@
 
     function exportClockInCsv() {
       const log = Array.isArray(state.clockInLog) ? state.clockInLog : [];
-      if (!log.length) {
-        showToast("No Clock-In entries to export");
-        return;
-      }
+      if (!log.length) { showToast("No Clock-In entries to export"); return; }
       const header = ["Date", "Clock In", "Clock Out", "Duration", "Duration (Minutes)", "Note"];
       const rows = log.map(e => {
         const mins = e.outMs ? Math.round((e.outMs - e.inMs) / 60000) : "";
         const dur = e.outMs ? formatDuration(e.outMs - e.inMs) : "In Progress";
         return [
-          csvEscape(e.dateStr),
-          csvEscape(e.inTimeStr),
-          csvEscape(e.outTimeStr || ""),
-          csvEscape(dur),
-          csvEscape(mins),
-          csvEscape(e.note || "")
+          csvEscape(e.dateStr), csvEscape(e.inTimeStr), csvEscape(e.outTimeStr || ""),
+          csvEscape(dur), csvEscape(mins), csvEscape(e.note || "")
         ].join(",");
       });
       const csv = [header.join(","), ...rows].join("\r\n");
@@ -1339,6 +1460,30 @@
         const id = target.getAttribute("data-id");
 
         switch (action) {
+          case "meter-start": {
+            const lblEl = document.getElementById("meter-label-input");
+            const durEl = document.getElementById("meter-duration-select");
+            state.taskBlock = {
+              label: (lblEl && lblEl.value.trim()) ? lblEl.value.trim() : "Active Shift Block",
+              durationMins: durEl ? parseInt(durEl.value, 10) || 60 : 60,
+              startMs: Date.now()
+            };
+            saveState("Task block timer started");
+            renderActiveCard();
+            break;
+          }
+          case "meter-reset": {
+            const lblEl = document.getElementById("meter-label-input");
+            const durEl = document.getElementById("meter-duration-select");
+            state.taskBlock = {
+              label: (lblEl && lblEl.value.trim()) ? lblEl.value.trim() : "Active Shift Block",
+              durationMins: durEl ? parseInt(durEl.value, 10) || 60 : 60,
+              startMs: null
+            };
+            saveState("Task block timer reset");
+            renderActiveCard();
+            break;
+          }
           case "add-daily": handleAddDaily(); break;
           case "delete-daily":
             snapshotDaily();
@@ -1371,15 +1516,6 @@
           case "delete-ful-supply":
             state.suppliesFulfilled = state.suppliesFulfilled.filter(s => s.id !== id);
             saveState("Fulfilled item removed"); renderActiveCard(); break;
-          case "add-swap": handleAddSwap(); break;
-          case "toggle-swap-status": {
-            const sw = state.swaps.find(s => s.id === id);
-            if (sw) { sw.status = sw.status === "Pending" ? "Approved" : "Pending"; saveState(`Swap marked ${sw.status}`); renderActiveCard(); }
-            break;
-          }
-          case "delete-swap":
-            state.swaps = state.swaps.filter(s => s.id !== id);
-            saveState("Swap removed"); renderActiveCard(); break;
           case "add-food": handleAddFood(); break;
           case "cycle-food-status": {
             const f = state.foodItems.find(x => x.id === id);
@@ -1432,6 +1568,27 @@
             state.achievements.cleanWeeks = Math.max(0, (state.achievements.cleanWeeks || 0) - 1);
             state.achievements.lastUpdated = todayDate();
             saveState(`Call-In logged: streak now ${state.achievements.cleanWeeks} wk (ribbons kept)`); renderActiveCard(); break;
+          }
+          case "log-sick-day": {
+            if (!adminUnlocked) return;
+            const noteEl = document.getElementById("sick-note-input");
+            if (!Array.isArray(state.achievements.sickDaysLog)) state.achievements.sickDaysLog = [];
+            state.achievements.sickDaysLog.unshift({
+              id: uid(),
+              date: todayDate(),
+              note: noteEl ? noteEl.value.trim() : ""
+            });
+            state.achievements.lastUpdated = todayDate();
+            saveState("Excused sick day logged (streak preserved)");
+            renderActiveCard();
+            break;
+          }
+          case "delete-sick-day": {
+            if (!adminUnlocked) return;
+            state.achievements.sickDaysLog = (state.achievements.sickDaysLog || []).filter(s => s.id !== id);
+            saveState("Sick day entry removed");
+            renderActiveCard();
+            break;
           }
           case "admin-toggle-medal": {
             if (!adminUnlocked) return;
@@ -1500,7 +1657,6 @@
         const id = e.target.id;
         if (id === "daily-input") handleAddDaily();
         else if (id === "supply-input") handleAddCustomSupply();
-        else if (id === "swap-offered-input" || id === "swap-requested-input") handleAddSwap();
         else if (id === "food-input") handleAddFood();
         else if (id === "feedback-input") handleAddFeedback();
       });
