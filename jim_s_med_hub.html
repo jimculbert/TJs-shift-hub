@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jim's Med Hub — Mission Control</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0a0a0c',
+                        panel: '#121215',
+                        card: '#17171b',
+                        edge: '#27272a',
+                        missionRed: '#dc2626',
+                        missionRedLight: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Obsidian industrial background with subtle geometric hexagon pattern */
+        body {
+            background-color: #0a0a0c;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.09) 0%, transparent 48%),
+                url("data:image/svg+xml,%3Csvg width='56' height='98' viewBox='0 0 56 98' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 98l28-16V50L28 34 0 50v32z' fill='none' stroke='%2327272a' stroke-opacity='0.34' stroke-width='1'/%3E%3C/svg%3E");
+            color: #f4f4f5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Riveted industrial card corner accents */
+        .rivet-card {
+            position: relative;
+        }
+        .rivet-card::before,
+        .rivet-card::after {
+            content: '';
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 9999px;
+            background: #3f3f46;
+            box-shadow: inset 0 1px 1px #09090b, 0 0 0 1px #18181b;
+            pointer-events: none;
+        }
+        .rivet-card::before { top: 8px; left: 8px; }
+        .rivet-card::after { top: 8px; right: 8px; }
+
+        /* Animated telemetry ticker */
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            animation: ticker-scroll 28s linear infinite;
+        }
+        .ticker-track:hover {
+            animation-play-state: paused;
+        }
+
+        /* Status pulse dot */
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+        .status-pulse {
+            animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Button tactile press */
+        .press-btn {
+            transition: all 0.16s ease;
+        }
+        .press-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0c; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-red-600/30 selection:text-red-200 pb-20">
+
+    <!-- Top Animated Telemetry Ticker Bar -->
+    <div class="bg-[#0e0e11] border-b border-edge overflow-hidden select-none">
+        <div class="flex items-center">
+            <div class="shrink-0 z-10 bg-missionRed px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-white flex items-center gap-1.5 shadow-lg shadow-red-900/50">
+                <span class="w-1.5 h-1.5 rounded-full bg-white status-pulse"></span>
+                LIVE
+            </div>
+            <div class="overflow-hidden flex-1 py-1.5">
+                <div id="telemetry-ticker" class="ticker-track font-mono text-[11px] text-zinc-300 tracking-wide">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="sticky top-0 z-30 bg-obsidian/92 backdrop-blur-md border-b border-edge shadow-xl shadow-black/40">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Left: Hexagon SVG Badge + Brand -->
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Traditional point-to-point red hexagon SVG badge with diagonal black stripe and stenciled "MH" -->
+                <svg class="w-12 h-12 shrink-0 drop-shadow-[0_0_10px_rgba(220,38,38,0.45)]" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="MH Badge">
+                    <defs>
+                        <clipPath id="hex-clip">
+                            <polygon points="50,3 93,26.5 93,73.5 50,97 7,73.5 7,26.5" />
+                        </clipPath>
+                        <linearGradient id="red-hex-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ef4444" />
+                            <stop offset="100%" stop-color="#991b1b" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Outer Hexagon -->
+                    <polygon points="50,3 93,26.5 93,73.5 50,97 7,73.5 7,26.5" fill="url(#red-hex-grad)" stroke="#27272a" stroke-width="3" />
+                    <!-- Diagonal Black Stripe clipped to hex -->
+                    <g clip-path="url(#hex-clip)">
+                        <rect x="-15" y="34" width="130" height="32" fill="#0a0a0c" transform="rotate(-24 50 50)" />
+                        <line x1="-15" y1="34" x2="115" y2="34" stroke="#f4f4f5" stroke-opacity="0.25" stroke-width="1.5" transform="rotate(-24 50 50)" />
+                        <line x1="-15" y1="66" x2="115" y2="66" stroke="#f4f4f5" stroke-opacity="0.25" stroke-width="1.5" transform="rotate(-24 50 50)" />
+                    </g>
+                    <!-- Inner subtle border -->
+                    <polygon points="50,9 87,29.5 87,70.5 50,91 13,70.5 13,29.5" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.2" />
+                    <!-- Stenciled MH Lettering -->
+                    <text x="50" y="59" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="800" font-size="30" letter-spacing="1.5" style="text-shadow: 0 2px 4px rgba(0,0,0,0.85);">MH</text>
+                </svg>
+
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-white uppercase leading-none">
+                            JIM'S <span class="text-missionRedLight">MED HUB</span>
+                        </h1>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-900 border border-zinc-700 text-zinc-300">
+                            <i class="fa-solid fa-lock text-emerald-400 text-[9px]"></i>
+                            LOCAL ONLY • PRIVATE
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-mono text-zinc-400 mt-1 truncate">
+                        MISSION CONTROL PROTOCOL &amp; PERSONAL DOSING LOG
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: + Add Medication Button -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openMedModal()" class="press-btn flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-missionRed hover:bg-missionRedLight text-white text-xs font-mono font-bold uppercase tracking-wider shadow-lg shadow-red-900/40 border border-red-400/30">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">Add Medication</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- Day Navigation & Daily Completion Summary -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Day Navigation Card -->
+            <div class="md:col-span-2 rivet-card bg-panel border border-edge rounded-xl p-4 sm:p-5 flex items-center justify-between gap-2 shadow-xl">
+                <button onclick="changeDay(-1)" class="press-btn w-11 h-11 rounded-lg bg-card hover:bg-zinc-800 border border-zinc-700 hover:border-red-500/60 text-zinc-300 hover:text-white flex items-center justify-center shrink-0" aria-label="Previous day">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+
+                <div class="text-center px-2 min-w-0">
+                    <div class="flex items-center justify-center gap-2">
+                        <span id="display-weekday" class="text-xs font-mono font-bold uppercase tracking-widest text-missionRedLight">SATURDAY</span>
+                        <span id="today-pill" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600/20 text-red-400 border border-red-500/30">TODAY</span>
+                    </div>
+                    <h2 id="display-date" class="text-lg sm:text-2xl font-extrabold text-white tracking-tight mt-0.5 truncate">December 26, 2026</h2>
+                    <div class="mt-1.5 flex items-center justify-center gap-2">
+                        <button id="today-btn" onclick="jumpToToday()" class="px-2.5 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[10px] font-mono font-semibold text-zinc-300 hover:text-white uppercase tracking-wider transition-colors">
+                            Jump to Today
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="changeDay(1)" class="press-btn w-11 h-11 rounded-lg bg-card hover:bg-zinc-800 border border-zinc-700 hover:border-red-500/60 text-zinc-300 hover:text-white flex items-center justify-center shrink-0" aria-label="Next day">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Daily Completion Ring Card -->
+            <div class="rivet-card bg-panel border border-edge rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4 shadow-xl">
+                <div>
+                    <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Daily Status</p>
+                    <div class="flex items-baseline gap-1.5 mt-1">
+                        <span id="progress-taken" class="text-3xl font-mono font-bold text-white">0</span>
+                        <span id="progress-total" class="text-sm font-mono text-zinc-500">/ 0 doses</span>
+                    </div>
+                    <p id="progress-text" class="text-xs font-medium text-amber-400 mt-1">Pending</p>
+                </div>
+                <div class="relative w-16 h-16 shrink-0">
+                    <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                        <path class="text-zinc-800" stroke-width="3.5" stroke="currentColor" fill="none"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path id="progress-ring" class="text-missionRedLight transition-all duration-500 ease-out" stroke-width="3.5" stroke-dasharray="0, 100" stroke-linecap="round" stroke="currentColor" fill="none"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span id="progress-pct" class="text-xs font-mono font-bold text-white">0%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-edge pb-2.5">
+            <div class="flex items-center gap-2">
+                <button onclick="switchTab('checklist')" id="tab-checklist" class="press-btn px-4 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-missionRed text-white shadow-md shadow-red-900/30">
+                    <i class="fa-solid fa-check-double mr-1.5"></i> Checklist
+                </button>
+                <button onclick="switchTab('history')" id="tab-history" class="press-btn px-4 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-panel text-zinc-400 hover:text-white border border-edge">
+                    <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Log History
+                </button>
+            </div>
+            <button onclick="openMedModal()" class="text-xs font-mono text-zinc-400 hover:text-white flex items-center gap-1.5 px-2 py-1 rounded hover:bg-zinc-900 transition-colors">
+                <i class="fa-solid fa-sliders text-missionRedLight"></i>
+                Manage Meds (<span id="active-meds-count">0</span>)
+            </button>
+        </div>
+
+        <!-- TAB 1: Interactive Checklist View -->
+        <div id="view-checklist" class="space-y-4">
+            <!-- Medication Cards -->
+            <div id="meds-container" class="space-y-3.5"></div>
+
+            <!-- Daily Notes Card -->
+            <section class="rivet-card bg-panel border border-edge rounded-xl p-4 sm:p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-2.5">
+                    <label for="daily-notes" class="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">
+                        <i class="fa-solid fa-clipboard-list text-missionRedLight"></i>
+                        Daily Notes &amp; Side Effects
+                    </label>
+                    <span id="notes-saved" class="text-[10px] font-mono text-emerald-400 opacity-0 transition-opacity">
+                        <i class="fa-solid fa-check"></i> Saved locally
+                    </span>
+                </div>
+                <textarea id="daily-notes" rows="3" oninput="saveDailyNotes()"
+                    placeholder="Record exact doses, how you're feeling, food/water taken with meds, or any side effects..."
+                    class="w-full rounded-lg bg-[#0d0d10] border border-zinc-800 focus:border-missionRedLight focus:ring-1 focus:ring-missionRedLight text-sm text-zinc-100 placeholder-zinc-600 p-3 outline-none transition-colors"></textarea>
+            </section>
+        </div>
+
+        <!-- TAB 2: Chronological Log History View -->
+        <div id="view-history" class="hidden space-y-4">
+            <div class="rivet-card bg-panel border border-edge rounded-xl overflow-hidden shadow-xl">
+                <div class="p-4 border-b border-edge flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                            <i class="fa-solid fa-timeline text-missionRedLight"></i>
+                            Chronological Log History
+                        </h3>
+                        <p id="history-count" class="text-[11px] font-mono text-zinc-400 mt-0.5">0 entries</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                        <input id="history-search" type="text" oninput="renderHistory()" placeholder="Filter by med, date, or note..."
+                            class="w-full rounded-lg bg-[#0d0d10] border border-zinc-800 focus:border-missionRedLight pl-8 pr-3 py-2 text-xs font-mono text-zinc-200 placeholder-zinc-600 outline-none">
+                    </div>
+                </div>
+                <div id="history-list" class="divide-y divide-zinc-800/80 max-h-[520px] overflow-y-auto">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Backup & Export Toolbar -->
+        <section class="rivet-card bg-panel border border-edge rounded-xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportJSON()" class="press-btn px-3 py-2 rounded-lg bg-card hover:bg-zinc-800 border border-zinc-700 text-xs font-mono text-zinc-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-download text-emerald-400"></i> Export JSON
+                </button>
+                <button onclick="exportCSV()" class="press-btn px-3 py-2 rounded-lg bg-card hover:bg-zinc-800 border border-zinc-700 text-xs font-mono text-zinc-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-csv text-sky-400"></i> Export CSV
+                </button>
+                <label class="press-btn cursor-pointer px-3 py-2 rounded-lg bg-card hover:bg-zinc-800 border border-zinc-700 text-xs font-mono text-zinc-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-upload text-amber-400"></i> Import JSON
+                    <input type="file" accept="application/json,.json" class="hidden" onchange="importJSON(event)">
+                </label>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openConfirmModal('day')" class="press-btn px-3 py-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 border border-red-900/60 text-xs font-mono text-red-400 hover:text-red-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left"></i> Clear Day
+                </button>
+                <button onclick="openConfirmModal('all')" class="press-btn px-3 py-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 border border-red-900/60 text-xs font-mono text-red-400 hover:text-red-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Reset App
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add / Manage Medications Modal -->
+    <div id="med-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-panel border border-zinc-700 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-edge bg-[#0e0e11] flex items-center justify-between">
+                <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                    <i class="fa-solid fa-capsules text-missionRedLight"></i>
+                    Manage Medications
+                </h3>
+                <button onclick="closeMedModal()" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-4 flex-1">
+                <!-- Active Meds List -->
+                <div class="space-y-2">
+                    <h4 class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Active Medications</h4>
+                    <div id="manage-meds-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Add New Medication Form -->
+                <form onsubmit="handleAddMed(event)" class="bg-[#0d0d10] border border-zinc-800 rounded-xl p-4 space-y-3">
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-missionRedLight flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus-circle"></i> Add New Medication
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-mono text-zinc-400 mb-1">Medication Name *</label>
+                            <input id="new-med-name" type="text" required placeholder="e.g., Ibuprofen"
+                                class="w-full rounded-lg bg-zinc-900 border border-zinc-700 focus:border-missionRedLight text-sm text-white px-3 py-2 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-mono text-zinc-400 mb-1">Default Dose / Label</label>
+                            <input id="new-med-dose" type="text" placeholder="e.g., 500mg w/ food"
+                                class="w-full rounded-lg bg-zinc-900 border border-zinc-700 focus:border-missionRedLight text-sm text-white px-3 py-2 outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-mono text-zinc-400 mb-1">Doses Per Day</label>
+                            <input id="new-med-freq" type="number" min="1" max="8" value="1" required
+                                class="w-full rounded-lg bg-zinc-900 border border-zinc-700 focus:border-missionRedLight text-sm text-white px-3 py-2 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-mono text-zinc-400 mb-1">Course Days (Optional)</label>
+                            <input id="new-med-course" type="number" min="1" max="365" placeholder="e.g., 7"
+                                class="w-full rounded-lg bg-zinc-900 border border-zinc-700 focus:border-missionRedLight text-sm text-white px-3 py-2 outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="press-btn w-full py-2.5 rounded-lg bg-missionRed hover:bg-missionRedLight text-xs font-mono font-bold uppercase tracking-wider text-white">
+                        Add to Daily Protocol
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal (No browser alert/confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-panel border border-red-900/70 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-missionRedLight">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                <h3 id="confirm-title" class="text-sm font-mono font-bold uppercase tracking-wider">Confirm Action</h3>
+            </div>
+            <p id="confirm-body" class="text-sm text-zinc-300"></p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200">Cancel</button>
+                <button onclick="executeConfirmAction()" class="px-4 py-2 rounded-lg bg-missionRed hover:bg-missionRedLight text-xs font-mono font-bold text-white">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2">
+        <div class="bg-zinc-900 border border-zinc-700 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-mono">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-msg">Saved</span>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           JIM'S MED HUB — STATE & LOCAL STORAGE
+        ========================================================= */
+        const STORAGE_KEY = 'jims_med_hub_mc_v1';
+        const DEFAULT_TODAY = '2026-12-26'; // Saturday, Dec 26, 2026
+
+        function getInitialState() {
+            return {
+                medications: [
+                    {
+                        id: 'full-complement',
+                        name: 'Full Daily Complement',
+                        defaultDose: 'Main daily regimen',
+                        dosesPerDay: 1,
+                        icon: 'fa-pills',
+                        courseStart: null,
+                        courseDays: null,
+                        archived: false
+                    },
+                    {
+                        id: 'methadone',
+                        name: 'Methadone',
+                        defaultDose: 'Scheduled dose',
+                        dosesPerDay: 1,
+                        icon: 'fa-shield-halved',
+                        courseStart: null,
+                        courseDays: null,
+                        archived: false
+                    },
+                    {
+                        id: 'cephalexin',
+                        name: 'Cephalexin',
+                        defaultDose: 'Antibiotic course',
+                        dosesPerDay: 3,
+                        icon: 'fa-capsules',
+                        courseStart: '2026-12-26',
+                        courseDays: 7,
+                        archived: false
+                    }
+                ],
+                logs: {
+                    '2026-12-26': {
+                        'full-complement': {
+                            slots: [
+                                { taken: true, time: '12:18 AM', iso: '2026-12-26T00:18:00', note: '' }
+                            ]
+                        },
+                        'methadone': {
+                            slots: [
+                                { taken: true, time: '12:18 AM', iso: '2026-12-26T00:18:00', note: '' }
+                            ]
+                        },
+                        'cephalexin': {
+                            slots: [
+                                { taken: true, time: '12:18 AM', iso: '2026-12-26T00:18:00', note: '' },
+                                { taken: false, time: '', iso: '', note: '' },
+                                { taken: false, time: '', iso: '', note: '' }
+                            ]
+                        }
+                    }
+                },
+                notes: {
+                    '2026-12-26': 'Took full complement including methadone and Cephalexin.'
+                }
+            };
+        }
+
+        let state = loadState();
+        let currentDate = DEFAULT_TODAY;
+        let currentTab = 'checklist';
+        let pendingConfirmAction = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.medications)) return parsed;
+                }
+            } catch (e) {
+                console.warn('localStorage load failed, loading defaults.', e);
+            }
+            const fresh = getInitialState();
+            saveState(fresh);
+            return fresh;
+        }
+
+        function saveState(data = state) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.warn('localStorage save failed.', e);
+            }
+        }
+
+        /* =========================================================
+           DATE & TIME HELPERS
+        ========================================================= */
+        function parseDateStr(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDisplayDate(str) {
+            return parseDateStr(str).toLocaleDateString('en-US', {
+                month: 'long', day: 'numeric', year: 'numeric'
+            });
+        }
+
+        function formatWeekday(str) {
+            return parseDateStr(str).toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+        }
+
+        function getCurrentTimeLabel() {
+            return new Date().toLocaleTimeString('en-US', {
+                hour: 'numeric', minute: '2-digit', hour12: true
+            });
+        }
+
+        function getCourseDayLabel(med, dateStr) {
+            if (!med.courseStart || !med.courseDays) return null;
+            const start = parseDateStr(med.courseStart);
+            const curr = parseDateStr(dateStr);
+            const dayNum = Math.floor((curr - start) / 86400000) + 1;
+            if (dayNum < 1 || dayNum > med.courseDays) return null;
+            return `Day ${dayNum} of ${med.courseDays}`;
+        }
+
+        function getActiveMeds() {
+            return state.medications.filter(m => !m.archived);
+        }
+
+        function ensureDayLog(dateStr) {
+            if (!state.logs[dateStr]) state.logs[dateStr] = {};
+            state.medications.forEach(med => {
+                if (!state.logs[dateStr][med.id]) {
+                    state.logs[dateStr][med.id] = { slots: [] };
+                }
+                const slots = state.logs[dateStr][med.id].slots;
+                while (slots.length < med.dosesPerDay) {
+                    slots.push({ taken: false, time: '', iso: '', note: '' });
+                }
+                if (slots.length > med.dosesPerDay) {
+                    slots.length = med.dosesPerDay;
+                }
+            });
+        }
+
+        /* =========================================================
+           RENDERING
+        ========================================================= */
+        function renderAll() {
+            ensureDayLog(currentDate);
+            renderDateHeader();
+            renderProgress();
+            renderTicker();
+            renderChecklist();
+            renderNotes();
+            document.getElementById('active-meds-count').textContent = getActiveMeds().length;
+            if (currentTab === 'history') renderHistory();
+        }
+
+        function renderDateHeader() {
+            document.getElementById('display-weekday').textContent = formatWeekday(currentDate);
+            document.getElementById('display-date').textContent = formatDisplayDate(currentDate);
+            const isToday = currentDate === DEFAULT_TODAY;
+            document.getElementById('today-pill').classList.toggle('hidden', !isToday);
+            document.getElementById('today-btn').classList.toggle('hidden', isToday);
+        }
+
+        function getDailyStats(dateStr) {
+            const active = getActiveMeds();
+            let taken = 0;
+            let total = 0;
+            active.forEach(med => {
+                const slots = state.logs[dateStr]?.[med.id]?.slots || [];
+                total += med.dosesPerDay;
+                taken += slots.filter(s => s.taken).length;
+            });
+            const pct = total === 0 ? 0 : Math.round((taken / total) * 100);
+            return { taken, total, pct };
+        }
+
+        function renderProgress() {
+            const { taken, total, pct } = getDailyStats(currentDate);
+            document.getElementById('progress-taken').textContent = taken;
+            document.getElementById('progress-total').textContent = `/ ${total} doses`;
+            document.getElementById('progress-pct').textContent = `${pct}%`;
+
+            const ring = document.getElementById('progress-ring');
+            const text = document.getElementById('progress-text');
+            ring.setAttribute('stroke-dasharray', `${pct}, 100`);
+
+            if (total > 0 && taken === total) {
+                ring.className = 'text-emerald-500 transition-all duration-500 ease-out';
+                text.className = 'text-xs font-medium text-emerald-400 mt-1';
+                text.textContent = 'Protocol complete';
+            } else if (taken > 0) {
+                ring.className = 'text-amber-500 transition-all duration-500 ease-out';
+                text.className = 'text-xs font-medium text-amber-400 mt-1';
+                text.textContent = `${total - taken} dose${total - taken === 1 ? '' : 's'} remaining`;
+            } else {
+                ring.className = 'text-missionRedLight transition-all duration-500 ease-out';
+                text.className = 'text-xs font-medium text-red-400 mt-1';
+                text.textContent = 'Pending doses';
+            }
+        }
+
+        function renderTicker() {
+            const activeCount = getActiveMeds().length;
+            const { taken, total, pct } = getDailyStats(currentDate);
+            const nowStr = getCurrentTimeLabel();
+            const dateShort = parseDateStr(currentDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            const items = [
+                `<span class="text-emerald-400 font-bold">● SYS NOMINAL</span>`,
+                `<span>ACTIVE MEDS: <strong class="text-white">${activeCount}</strong></span>`,
+                `<span>DATE: <strong class="text-white">${dateShort}</strong></span>`,
+                `<span>COMPLETION: <strong class="${pct === 100 ? 'text-emerald-400' : 'text-amber-400'}">${taken}/${total} (${pct}%)</strong></span>`,
+                `<span>CLOCK: <strong class="text-white">${nowStr}</strong></span>`,
+                `<span>STORAGE: <strong class="text-emerald-400">LOCAL ONLY • PRIVATE</strong></span>`
+            ];
+            const segment = items.map(i => `<span class="mx-4">${i}</span><span class="text-zinc-700">|</span>`).join('');
+            document.getElementById('telemetry-ticker').innerHTML = segment + segment;
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('meds-container');
+            const active = getActiveMeds();
+            container.innerHTML = '';
+
+            if (active.length === 0) {
+                container.innerHTML = `
+                    <div class="rivet-card bg-panel border border-edge rounded-xl p-8 text-center">
+                        <i class="fa-solid fa-capsules text-3xl text-zinc-700 mb-2"></i>
+                        <p class="text-sm text-zinc-400">No active medications. Click <strong>+ Add Medication</strong> to get started.</p>
+                    </div>`;
+                return;
+            }
+
+            active.forEach(med => {
+                const slots = state.logs[currentDate][med.id].slots;
+                const takenCount = slots.filter(s => s.taken).length;
+                const allTaken = takenCount === slots.length;
+                const pct = Math.round((takenCount / slots.length) * 100);
+                const courseLabel = getCourseDayLabel(med, currentDate);
+
+                const borderCls = allTaken
+                    ? 'border-emerald-500/40 bg-gradient-to-br from-[#121915] to-panel'
+                    : takenCount > 0
+                        ? 'border-amber-500/35 bg-panel'
+                        : 'border-edge bg-panel';
+
+                const card = document.createElement('div');
+                card.className = `rivet-card rounded-xl border ${borderCls} p-4 sm:p-5 shadow-xl transition-colors`;
+
+                let html = `
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${allTaken ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400' : 'bg-red-600/15 border-red-500/30 text-missionRedLight'}">
+                                <i class="fa-solid ${med.icon || 'fa-pills'}"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base font-extrabold text-white tracking-tight truncate">${escapeHtml(med.name)}</h3>
+                                    ${courseLabel ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">${courseLabel}</span>` : ''}
+                                </div>
+                                <p class="text-xs font-mono text-zinc-400">
+                                    ${escapeHtml(med.defaultDose || 'Scheduled dose')}
+                                    ${slots.length > 1 ? ` • Dose ${takenCount} of ${slots.length} taken` : ''}
+                                </p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${allTaken ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : takenCount > 0 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-zinc-900 text-zinc-400 border border-zinc-700'}">
+                            ${allTaken ? 'Complete' : takenCount > 0 ? 'In Progress' : 'Pending'}
+                        </span>
+                    </div>
+                `;
+
+                // Multi-dose progress bar
+                if (slots.length > 1) {
+                    html += `
+                        <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden mb-3.5 border border-zinc-800">
+                            <div class="h-full rounded-full transition-all duration-300 ${allTaken ? 'bg-emerald-500' : 'bg-missionRedLight'}" style="width: ${pct}%"></div>
+                        </div>`;
+                }
+
+                // Dose slots grid
+                const gridCols = slots.length === 1 ? 'grid-cols-1' : slots.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3';
+                html += `<div class="grid ${gridCols} gap-2.5">`;
+                slots.forEach((slot, idx) => {
+                    const label = slots.length > 1 ? `Dose ${idx + 1} of ${slots.length}` : 'Daily Dose';
+                    if (slot.taken) {
+                        html += `
+                            <div class="rounded-lg bg-emerald-950/30 border border-emerald-500/40 p-3 flex flex-col gap-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <button onclick="toggleDose('${med.id}', ${idx})" class="press-btn flex items-center gap-2.5 text-left min-w-0">
+                                        <span class="w-6 h-6 rounded-md bg-emerald-500 text-zinc-950 flex items-center justify-center text-xs font-bold shrink-0">
+                                            <i class="fa-solid fa-check"></i>
+                                        </span>
+                                        <span class="text-xs font-bold text-emerald-300 truncate">${label}</span>
+                                    </button>
+                                    <input type="text" value="${escapeHtml(slot.time)}"
+                                        onchange="updateDoseTime('${med.id}', ${idx}, this.value)"
+                                        title="Edit timestamp"
+                                        class="w-[74px] text-right rounded bg-black/40 border border-emerald-500/30 focus:border-emerald-400 px-1.5 py-0.5 text-[11px] font-mono text-emerald-300 outline-none">
+                                </div>
+                                <input type="text" value="${escapeHtml(slot.note || '')}"
+                                    onchange="updateDoseNote('${med.id}', ${idx}, this.value)"
+                                    placeholder="Quick note (dose, food, etc.)..."
+                                    class="w-full rounded bg-black/30 border border-emerald-500/20 focus:border-emerald-400 px-2 py-1 text-[11px] font-mono text-zinc-200 placeholder-zinc-500 outline-none">
+                            </div>`;
+                    } else {
+                        html += `
+                            <button onclick="toggleDose('${med.id}', ${idx})" class="press-btn rounded-lg bg-card hover:bg-zinc-800 border border-zinc-700 hover:border-missionRedLight p-3 flex items-center justify-between text-left group">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-6 h-6 rounded-md bg-zinc-900 border border-zinc-600 group-hover:border-missionRedLight flex items-center justify-center shrink-0 transition-colors"></span>
+                                    <div>
+                                        <div class="text-xs font-bold text-zinc-200 group-hover:text-white">${label}</div>
+                                        <div class="text-[11px] font-mono text-zinc-500">Tap to log dose</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-plus text-zinc-600 group-hover:text-missionRedLight text-xs"></i>
+                            </button>`;
+                    }
+                });
+                html += `</div>`;
+
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+        }
+
+        function renderNotes() {
+            document.getElementById('daily-notes').value = state.notes[currentDate] || '';
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const query = (document.getElementById('history-search').value || '').trim().toLowerCase();
+            const entries = [];
+
+            Object.entries(state.logs).forEach(([dateStr, dayMeds]) => {
+                Object.entries(dayMeds).forEach(([medId, data]) => {
+                    const med = state.medications.find(m => m.id === medId);
+                    const medName = med ? med.name : medId;
+                    data.slots.forEach((slot, idx) => {
+                        if (slot.taken) {
+                            const doseLabel = data.slots.length > 1 ? `Dose ${idx + 1} of ${data.slots.length}` : 'Daily Dose';
+                            const entry = {
+                                dateStr,
+                                displayDate: formatDisplayDate(dateStr),
+                                medName,
+                                doseLabel,
+                                time: slot.time || 'Logged',
+                                iso: slot.iso || `${dateStr}T00:00:00`,
+                                note: slot.note || ''
+                            };
+                            if (!query || `${entry.medName} ${entry.displayDate} ${entry.note} ${entry.time}`.toLowerCase().includes(query)) {
+                                entries.push(entry);
+                            }
+                        }
+                    });
+                });
+            });
+
+            entries.sort((a, b) => b.iso.localeCompare(a.iso));
+            document.getElementById('history-count').textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
+
+            if (entries.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm font-mono text-zinc-500">No matching log entries found.</div>`;
+                return;
+            }
+
+            list.innerHTML = entries.map(e => `
+                <div class="p-4 hover:bg-zinc-900/50 flex items-center justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <span class="mt-1.5 w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-white truncate">
+                                ${escapeHtml(e.medName)}
+                                <span class="text-xs font-mono font-normal text-zinc-400">(${e.doseLabel})</span>
+                            </div>
+                            ${e.note ? `<div class="text-xs font-mono text-zinc-400 mt-0.5 truncate">${escapeHtml(e.note)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-xs font-mono font-bold text-emerald-400">${escapeHtml(e.time)}</div>
+                        <div class="text-[11px] font-mono text-zinc-500">${e.displayDate}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================
+           INTERACTIONS
+        ========================================================= */
+        function toggleDose(medId, slotIdx) {
+            ensureDayLog(currentDate);
+            const slot = state.logs[currentDate][medId].slots[slotIdx];
+            const med = state.medications.find(m => m.id === medId);
+
+            if (slot.taken) {
+                slot.taken = false;
+                slot.time = '';
+                slot.iso = '';
+                showToast(`Unchecked ${med ? med.name : 'dose'}`, 'fa-rotate-left', 'text-amber-400');
+            } else {
+                const now = new Date();
+                slot.taken = true;
+                slot.time = getCurrentTimeLabel();
+                slot.iso = `${currentDate}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                showToast(`Logged ${med ? med.name : 'dose'} at ${slot.time}`, 'fa-circle-check', 'text-emerald-400');
+            }
+            saveState();
+            renderAll();
+        }
+
+        function updateDoseTime(medId, slotIdx, newTime) {
+            state.logs[currentDate][medId].slots[slotIdx].time = newTime.trim() || getCurrentTimeLabel();
+            saveState();
+            showToast('Timestamp updated', 'fa-clock', 'text-emerald-400');
+        }
+
+        function updateDoseNote(medId, slotIdx, val) {
+            state.logs[currentDate][medId].slots[slotIdx].note = val.trim();
+            saveState();
+            showToast('Dose note saved', 'fa-check', 'text-emerald-400');
+        }
+
+        let noteTimer;
+        function saveDailyNotes() {
+            state.notes[currentDate] = document.getElementById('daily-notes').value;
+            saveState();
+            const ind = document.getElementById('notes-saved');
+            ind.classList.remove('opacity-0');
+            clearTimeout(noteTimer);
+            noteTimer = setTimeout(() => ind.classList.add('opacity-0'), 1600);
+        }
+
+        function changeDay(delta) {
+            const d = parseDateStr(currentDate);
+            d.setDate(d.getDate() + delta);
+            currentDate = formatDateStr(d);
+            renderAll();
+        }
+
+        function jumpToToday() {
+            currentDate = DEFAULT_TODAY;
+            renderAll();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const isCheck = tab === 'checklist';
+            document.getElementById('view-checklist').classList.toggle('hidden', !isCheck);
+            document.getElementById('view-history').classList.toggle('hidden', isCheck);
+
+            document.getElementById('tab-checklist').className = isCheck
+                ? 'press-btn px-4 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-missionRed text-white shadow-md shadow-red-900/30'
+                : 'press-btn px-4 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-panel text-zinc-400 hover:text-white border border-edge';
+
+            document.getElementById('tab-history').className = !isCheck
+                ? 'press-btn px-4 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-missionRed text-white shadow-md shadow-red-900/30'
+                : 'press-btn px-4 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-panel text-zinc-400 hover:text-white border border-edge';
+
+            if (!isCheck) renderHistory();
+        }
+
+        /* =========================================================
+           MANAGE MEDICATIONS MODAL
+        ========================================================= */
+        function openMedModal() {
+            renderManageList();
+            const m = document.getElementById('med-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeMedModal() {
+            const m = document.getElementById('med-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            renderAll();
+        }
+
+        function renderManageList() {
+            const list = document.getElementById('manage-meds-list');
+            const active = getActiveMeds();
+            if (active.length === 0) {
+                list.innerHTML = `<p class="text-xs font-mono text-zinc-500 py-2">No active medications.</p>`;
+                return;
+            }
+            list.innerHTML = active.map(med => `
+                <div class="bg-[#0d0d10] border border-zinc-800 rounded-lg p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-white truncate">${escapeHtml(med.name)}</div>
+                        <div class="text-[11px] font-mono text-zinc-400">
+                            ${escapeHtml(med.defaultDose || 'Scheduled')} • ${med.dosesPerDay}×/day
+                            ${med.courseDays ? ` • ${med.courseDays}-day course` : ''}
+                        </div>
+                    </div>
+                    <button onclick="removeMed('${med.id}')" title="Archive / Remove" class="px-2.5 py-1.5 rounded bg-red-950/40 hover:bg-red-900/60 border border-red-900/50 text-red-400 text-xs font-mono shrink-0">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function handleAddMed(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-med-name').value.trim();
+            const dose = document.getElementById('new-med-dose').value.trim() || 'Scheduled dose';
+            const freq = Math.max(1, Math.min(8, parseInt(document.getElementById('new-med-freq').value, 10) || 1));
+            const course = parseInt(document.getElementById('new-med-course').value, 10) || null;
+            if (!name) return;
+
+            state.medications.push({
+                id: 'med-' + Date.now(),
+                name,
+                defaultDose: dose,
+                dosesPerDay: freq,
+                icon: 'fa-pills',
+                courseStart: course ? currentDate : null,
+                courseDays: course,
+                archived: false
+            });
+            saveState();
+            e.target.reset();
+            document.getElementById('new-med-freq').value = '1';
+            renderManageList();
+            showToast(`Added ${name}`, 'fa-circle-check', 'text-emerald-400');
+        }
+
+        function removeMed(id) {
+            const med = state.medications.find(m => m.id === id);
+            if (med) med.archived = true;
+            saveState();
+            renderManageList();
+            showToast('Medication archived', 'fa-box-archive', 'text-amber-400');
+        }
+
+        /* =========================================================
+           CONFIRM MODAL (CLEAR DAY / RESET APP)
+        ========================================================= */
+        function openConfirmModal(type) {
+            pendingConfirmAction = type;
+            const title = document.getElementById('confirm-title');
+            const body = document.getElementById('confirm-body');
+            if (type === 'day') {
+                title.textContent = 'Clear Current Day?';
+                body.textContent = `This will uncheck all doses and clear notes for ${formatDisplayDate(currentDate)}.`;
+            } else {
+                title.textContent = 'Reset Entire App?';
+                body.textContent = 'This will erase all custom logs and restore the default Saturday, Dec 26, 2026 protocol.';
+            }
+            const m = document.getElementById('confirm-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const m = document.getElementById('confirm-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        function executeConfirmAction() {
+            if (pendingConfirmAction === 'day') {
+                delete state.logs[currentDate];
+                delete state.notes[currentDate];
+                saveState();
+                showToast(`Cleared ${formatDisplayDate(currentDate)}`, 'fa-rotate-left', 'text-amber-400');
+            } else if (pendingConfirmAction === 'all') {
+                state = getInitialState();
+                currentDate = DEFAULT_TODAY;
+                saveState();
+                showToast('App reset to defaults', 'fa-rotate-left', 'text-amber-400');
+            }
+            closeConfirmModal();
+            renderAll();
+        }
+
+        /* =========================================================
+           EXPORT / IMPORT
+        ========================================================= */
+        function exportJSON() {
+            downloadFile(JSON.stringify(state, null, 2), `jims-med-hub-backup-${DEFAULT_TODAY}.json`, 'application/json');
+            showToast('Exported JSON backup', 'fa-download', 'text-emerald-400');
+        }
+
+        function exportCSV() {
+            const rows = [['Date', 'Medication', 'Dose', 'Taken', 'Time', 'Note']];
+            Object.entries(state.logs).forEach(([dateStr, dayMeds]) => {
+                Object.entries(dayMeds).forEach(([medId, data]) => {
+                    const med = state.medications.find(m => m.id === medId);
+                    const medName = med ? med.name : medId;
+                    data.slots.forEach((slot, idx) => {
+                        rows.push([
+                            dateStr,
+                            `"${medName.replace(/"/g, '""')}"`,
+                            data.slots.length > 1 ? `Dose ${idx + 1}` : 'Single',
+                            slot.taken ? 'YES' : 'NO',
+                            `"${(slot.time || '').replace(/"/g, '""')}"`,
+                            `"${(slot.note || '').replace(/"/g, '""')}"`
+                        ]);
+                    });
+                });
+            });
+            downloadFile(rows.map(r => r.join(',')).join('\n'), `jims-med-hub-log-${DEFAULT_TODAY}.csv`, 'text/csv');
+            showToast('Exported CSV log', 'fa-file-csv', 'text-sky-400');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.medications)) throw new Error('Invalid format');
+                    state = parsed;
+                    saveState();
+                    renderAll();
+                    showToast('Backup imported successfully', 'fa-upload', 'text-emerald-400');
+                } catch (err) {
+                    showToast('Invalid JSON backup file', 'fa-circle-xmark', 'text-red-400');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function downloadFile(content, filename, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        /* =========================================================
+           UTILITIES
+        ========================================================= */
+        let toastTimer;
+        function showToast(msg, icon = 'fa-circle-check', color = 'text-emerald-400') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').className = `fa-solid ${icon} ${color}`;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[s]);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+            setInterval(renderTicker, 60000);
+        });
+    </script>
+</body>
+</html>
