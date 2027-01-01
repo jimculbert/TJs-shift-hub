@@ -547,8 +547,14 @@
 
     const BONUS_MEDALS = [
       { id: "qm", code: "QM", label: "Supply Quartermaster", desc: "Fulfill 10 supply requests on the Supplies card." },
-      { id: "zw", code: "ZW", label: "Zero-Waste Week",      desc: "Complete a 1st or 3rd Thursday fridge cleanout." },
-      { id: "cs", code: "CS", label: "Clean Sweep",          desc: "Check off every shift task in a single week." }
+      { id: "zw", code: "ZW", label: "Zero-Waste Week",      desc: "Complete a 1st or 3rd Thursday fridge cleanout." }
+    ];
+
+    const DISHPIT_TIERS = [
+      { lvl: 1, shifts: 3,  label: "Dishpit Diva Lvl. 1", desc: "1 week (3 consecutive Mon/Wed/Fri dish shifts)." },
+      { lvl: 2, shifts: 6,  label: "Dishpit Diva Lvl. 2", desc: "2 weeks (6 consecutive Mon/Wed/Fri dish shifts)." },
+      { lvl: 3, shifts: 9,  label: "Dishpit Diva Lvl. 3", desc: "3 weeks (9 consecutive Mon/Wed/Fri dish shifts)." },
+      { lvl: 4, shifts: 12, label: "Dishpit Diva Lvl. 4", desc: "4 weeks (12 consecutive Mon/Wed/Fri dish shifts)." }
     ];
 
     function updateLcdClock() {
@@ -661,7 +667,7 @@
     }
 
     function getAwardSvg(id, earned) {
-      const isRibbon = (id === "w1" || id === "w2" || id === "w3" || id === "w4r");
+      const isRibbon = (id === "w1" || id === "w2" || id === "w3" || id === "w4r" || id === "qm" || id === "zw" || id === "dd");
       const cls = earned
         ? (isRibbon ? "award-icon-earned-ribbon" : "award-icon-earned-coin")
         : (isRibbon ? "award-icon-locked award-icon-locked-ribbon" : "award-icon-locked");
@@ -670,6 +676,9 @@
       if (id === "w2") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="rib2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="50%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/><rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib2)"/><rect x="22" y="28" width="8" height="24" fill="#fbbf24"/><rect x="36" y="28" width="8" height="24" fill="#064e3b"/><rect x="50" y="28" width="8" height="24" fill="#fbbf24"/><rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/><text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#6ee7b7">WK 2</text></svg>`;
       if (id === "w3") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="rib3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="50%" stop-color="#6d28d9"/><stop offset="100%" stop-color="#3b0764"/></linearGradient></defs><rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#52525b" stroke-width="2"/><rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib3)"/><rect x="20" y="28" width="6" height="24" fill="#e5e7eb"/><rect x="37" y="28" width="6" height="24" fill="#facc15"/><rect x="54" y="28" width="6" height="24" fill="#e5e7eb"/><rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.28)"/><text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#ddd6fe">WK 3</text></svg>`;
       if (id === "w4r") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="rib4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient></defs><rect x="8" y="24" width="64" height="32" rx="4" fill="#18181b" stroke="#eab308" stroke-width="2.2"/><rect x="12" y="28" width="56" height="24" rx="2" fill="url(#rib4)"/><rect x="18" y="28" width="6" height="24" fill="#fef08a"/><rect x="37" y="28" width="6" height="24" fill="#f8fafc"/><rect x="56" y="28" width="6" height="24" fill="#fef08a"/><rect x="12" y="28" width="56" height="7" fill="rgba(255,255,255,0.3)"/><text x="40" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#bae6fd">WK 4</text></svg>`;
+      if (id === "qm") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="clipBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><rect x="16" y="16" width="48" height="56" rx="6" fill="url(#clipBody)" stroke="#fde68a" stroke-width="2.2"/><rect x="22" y="24" width="36" height="42" rx="3" fill="#f8fafc"/><rect x="30" y="10" width="20" height="11" rx="3" fill="#3f3f46" stroke="#d4d4d8" stroke-width="1.6"/><rect x="26" y="31" width="9" height="9" rx="1.5" fill="#10b981" stroke="#065f46" stroke-width="1.2"/><path d="M28 35.5l2 2 3.5-4" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/><line x1="39" y1="35.5" x2="53" y2="35.5" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><rect x="26" y="45" width="9" height="9" rx="1.5" fill="#10b981" stroke="#065f46" stroke-width="1.2"/><path d="M28 49.5l2 2 3.5-4" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/><line x1="39" y1="49.5" x2="53" y2="49.5" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><rect x="26" y="58" width="9" height="5" rx="1" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/><line x1="39" y1="60.5" x2="50" y2="60.5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>`;
+      if (id === "zw") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="fridgeBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e4e4e7"/><stop offset="100%" stop-color="#71717a"/></linearGradient></defs><path d="M31 19c-2-3 2-5 0-8" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round"/><path d="M40 17c-2-3 2-5 0-8" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round"/><path d="M49 19c-2-3 2-5 0-8" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round"/><rect x="23" y="21" width="34" height="46" rx="4" fill="url(#fridgeBody)" stroke="#27272a" stroke-width="2"/><line x1="23" y1="38" x2="57" y2="38" stroke="#27272a" stroke-width="2"/><line x1="28" y1="26" x2="28" y2="33" stroke="#52525b" stroke-width="2.5" stroke-linecap="round"/><line x1="28" y1="43" x2="28" y2="54" stroke="#52525b" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="40" r="31" fill="none" stroke="#ef4444" stroke-width="3.6" opacity="0.92"/><line x1="18" y1="18" x2="62" y2="62" stroke="#ef4444" stroke-width="3.6" stroke-linecap="round" opacity="0.92"/></svg>`;
+      if (id === "dd") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><linearGradient id="trophyGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></linearGradient></defs><ellipse cx="40" cy="60" rx="26" ry="9" fill="#38bdf8" opacity="0.85"/><ellipse cx="38" cy="54" rx="20" ry="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/><ellipse cx="41" cy="49" rx="18" ry="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><circle cx="24" cy="49" r="5" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1.2"/><circle cx="56" cy="49" r="5.5" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1.2"/><circle cx="31" cy="44" r="4" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/><circle cx="51" cy="43" r="4.5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/><circle cx="19" cy="42" r="2.8" fill="#e0f2fe"/><circle cx="60" cy="41" r="2.6" fill="#e0f2fe"/><path d="M31 15h18v10c0 6-4 10-9 10s-9-4-9-10V15z" fill="url(#trophyGold)" stroke="#fef9c3" stroke-width="1.4"/><path d="M31 18h-4c0 5 2 7 4 7M49 18h4c0 5-2 7-4 7" fill="none" stroke="#eab308" stroke-width="1.8"/><rect x="38" y="35" width="4" height="7" fill="#ca8a04"/><rect x="33" y="42" width="14" height="4" rx="1.2" fill="#a16207"/></svg>`;
       if (id === "w4") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><radialGradient id="coinRed" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs><circle cx="40" cy="42" r="34" fill="#2a0808"/><circle cx="40" cy="40" r="34" fill="url(#coinRed)" stroke="#fca5a5" stroke-width="3"/><circle cx="40" cy="40" r="27" fill="none" stroke="#7f1d1d" stroke-width="2" stroke-dasharray="3 2"/><text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fecaca">E-4</text><text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">CORPORAL</text></svg>`;
       if (id === "m3") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><radialGradient id="coinBronze" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f6c48a"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></radialGradient></defs><circle cx="40" cy="42" r="34" fill="#2b1204"/><circle cx="40" cy="40" r="34" fill="url(#coinBronze)" stroke="#fde68a" stroke-width="3"/><circle cx="40" cy="40" r="27" fill="none" stroke="#78350f" stroke-width="2" stroke-dasharray="3 2"/><text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fef3c7">E-5</text><text x="40" y="48" text-anchor="middle" font-size="8.2" font-weight="900" letter-spacing="0.4" fill="#ffffff">SERGEANT</text></svg>`;
       if (id === "m6") return `<svg class="w-16 h-16 flex-shrink-0 ${cls}" viewBox="0 0 80 80"><defs><radialGradient id="coinSilver" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#1e293b"/></radialGradient></defs><circle cx="40" cy="42" r="34" fill="#0f172a"/><circle cx="40" cy="40" r="34" fill="url(#coinSilver)" stroke="#ffffff" stroke-width="3"/><circle cx="40" cy="40" r="27" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="3 2"/><text x="40" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">O-1</text><text x="40" y="48" text-anchor="middle" font-size="7.3" font-weight="900" letter-spacing="0.2" fill="#0f172a">LIEUTENANT</text></svg>`;
@@ -725,7 +734,8 @@
           awardedWeeks: [],
           manualUnlocked: {},
           sickDaysAllowance: 5,
-          sickDaysLog: []
+          sickDaysLog: [],
+          dishpit: { streakShifts: 0, unlockedLevel: 0 }
         },
         clockInLog: [],
         dailyTasks: [
@@ -763,6 +773,7 @@
           const mergedAch = { ...defaults.achievements, ...(parsed.achievements || {}) };
           if (!Array.isArray(mergedAch.sickDaysLog)) mergedAch.sickDaysLog = [];
           if (typeof mergedAch.sickDaysAllowance !== "number") mergedAch.sickDaysAllowance = 5;
+          mergedAch.dishpit = { ...defaults.achievements.dishpit, ...(mergedAch.dishpit || {}) };
           return {
             ...defaults,
             ...parsed,
@@ -848,6 +859,7 @@
           const mergedAch = { ...defaults.achievements, ...(remote.achievements || {}) };
           if (!Array.isArray(mergedAch.sickDaysLog)) mergedAch.sickDaysLog = [];
           if (typeof mergedAch.sickDaysAllowance !== "number") mergedAch.sickDaysAllowance = 5;
+          mergedAch.dishpit = { ...defaults.achievements.dishpit, ...(mergedAch.dishpit || {}) };
           state = {
             ...defaults,
             ...remote,
@@ -1226,7 +1238,7 @@
     }
 
     function buildAchievementsCard() {
-      const ach = state.achievements || { serviceWeeks: 0, cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), attendanceDates: [], manualUnlocked: {}, sickDaysAllowance: 5, sickDaysLog: [] };
+      const ach = state.achievements || { serviceWeeks: 0, cleanWeeks: 0, bestStreak: 0, lastUpdated: todayDate(), attendanceDates: [], manualUnlocked: {}, sickDaysAllowance: 5, sickDaysLog: [], dishpit: { streakShifts: 0, unlockedLevel: 0 } };
       const { current, next, serviceWeeks, cleanWeeks } = getCurrentRankInfo();
       const manual = ach.manualUnlocked || {};
       const fulfilledCount = state.suppliesFulfilled ? state.suppliesFulfilled.length : 0;
@@ -1250,8 +1262,8 @@
         const btnAttrs = adminUnlocked ? `data-action="admin-toggle-medal" data-medal="${m.id}"` : `aria-disabled="true"`;
         return `
           <div role="button" ${btnAttrs}
-            class="award-card text-left p-4 rounded-xl border-2 flex items-start gap-3.5 ${adminUnlocked ? "cursor-pointer" : "cursor-default"} ${earned ? "bg-amber-950/45 border-amber-500 shadow-lg" : "bg-zinc-900/75 border-zinc-800"}">
-            <div class="w-12 h-12 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm border-2 transition ${earned ? "bg-amber-600 border-amber-300 text-white" : "bg-zinc-800 border-zinc-700 text-zinc-500"}">${escapeHtml(m.code)}</div>
+            class="award-card text-left p-4 rounded-xl border-2 flex items-center gap-4 ${adminUnlocked ? "cursor-pointer" : "cursor-default"} ${earned ? "bg-amber-950/45 border-amber-500 shadow-lg" : "bg-zinc-900/75 border-zinc-800"}">
+            ${getAwardSvg(m.id, earned)}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <p class="font-black text-base ${earned ? "text-white" : "text-zinc-400 award-title-locked"}">${escapeHtml(m.label)}</p>
@@ -1262,6 +1274,52 @@
           </div>
         `;
       }).join("");
+
+      const dp = ach.dishpit || { streakShifts: 0, unlockedLevel: 0 };
+      const dpShifts = dp.streakShifts || 0;
+      const dpLvl = dp.unlockedLevel || 0;
+      const dpFloor = dpLvl * 3;
+      const dpEarned = dpLvl >= 1;
+      const dpTitle = dpLvl >= 1 ? `Dishpit Diva Lvl. ${dpLvl}` : "Dishpit Diva (Lvl. 1–4)";
+      const dpNext = DISHPIT_TIERS.find(t => t.lvl === dpLvl + 1) || null;
+      const dpSegmentsHtml = DISHPIT_TIERS.map(t => {
+        const unlocked = dpLvl >= t.lvl;
+        const fillPct = unlocked ? 100 : (dpShifts > (t.lvl - 1) * 3 ? Math.round(((dpShifts - (t.lvl - 1) * 3) / 3) * 100) : 0);
+        return `
+          <div class="flex-1 space-y-1">
+            <div class="h-2.5 rounded-full bg-zinc-950 border ${unlocked ? "border-amber-400" : "border-zinc-700"} overflow-hidden">
+              <div class="h-full transition-all duration-300 ${unlocked ? "bg-gradient-to-r from-amber-500 to-yellow-300" : "bg-gradient-to-r from-sky-600 to-sky-400"}" style="width:${fillPct}%"></div>
+            </div>
+            <p class="text-[9.5px] font-bold uppercase text-center ${unlocked ? "text-amber-300" : "text-zinc-500"}">Lvl. ${t.lvl} (${t.shifts})</p>
+          </div>
+        `;
+      }).join("");
+
+      const dishpitCardHtml = `
+        <div class="award-card p-4 sm:p-5 rounded-xl border-2 sm:col-span-2 flex flex-col gap-3.5 ${dpEarned ? "bg-amber-950/45 border-amber-500 shadow-lg" : "bg-zinc-900/75 border-zinc-800"}">
+          <div class="flex items-center gap-4">
+            ${getAwardSvg("dd", dpEarned)}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="font-black text-base ${dpEarned ? "text-white" : "text-zinc-300 award-title-locked"}">${escapeHtml(dpTitle)}</p>
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${dpEarned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"}">${dpEarned ? `Checkpoint: Lvl. ${dpLvl} (${dpFloor} shifts)` : "3 Dish Shifts = 1 Week"}</span>
+              </div>
+              <p class="text-xs ${dpEarned ? "text-zinc-200" : "text-zinc-400"} mt-1">
+                ${dpNext ? `Streak: <strong class="text-white">${dpShifts} / ${dpNext.shifts}</strong> consecutive Mon/Wed/Fri dish shifts toward Lvl. ${dpNext.lvl}.` : `Max tier earned! <strong class="text-amber-300">${dpShifts}</strong> consecutive Mon/Wed/Fri dish shifts.`}
+                Missed shift drops back only to Lvl. ${dpLvl || 0} (${dpFloor} shifts).
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">${dpSegmentsHtml}</div>
+          ${adminUnlocked ? `
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" data-action="dp-add-shift" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-400 text-white text-xs font-extrabold cursor-pointer">+1 Dish Shift</button>
+            <button type="button" data-action="dp-miss-shift" class="px-3.5 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-800 border border-red-700 text-red-200 text-xs font-bold cursor-pointer">Missed Shift (Drop to Lvl. ${dpLvl})</button>
+            <button type="button" data-action="dp-dec-level" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-300 text-xs font-bold cursor-pointer">-1 Tier</button>
+            <button type="button" data-action="dp-inc-level" class="px-3 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-700 border border-amber-400 text-amber-100 text-xs font-bold cursor-pointer">+1 Tier</button>
+          </div>` : ``}
+        </div>
+      `;
 
       const sickRowsHtml = sickLog.map(entry => `
         <li class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-zinc-950/75 border border-sky-900/70">
@@ -1352,7 +1410,7 @@
 
           <div class="space-y-3"><h4 class="text-sm font-black uppercase tracking-widest text-emerald-400">No-Call-In Ribbons ${adminUnlocked ? "(Admin Edit Active)" : "(Auto-Unlock)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ribbonsHtml}</div></div>
           <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-red-400">Service Rank Coins &amp; Cross ${adminUnlocked ? "(Admin Edit Active)" : "(Weeks of Service)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${serviceAwardsHtml}</div></div>
-          <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Admin PIN Required)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}</div></div>
+          <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-amber-400">Bonus Achievement Medals ${adminUnlocked ? "(Admin Edit Active)" : "(Admin PIN Required)"}</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${bonusMedalsHtml}${dishpitCardHtml}</div></div>
           <div class="space-y-3 pt-4 border-t border-zinc-800"><h4 class="text-sm font-black uppercase tracking-widest text-zinc-200">Rank Progression Ladder</h4><div class="space-y-2.5">${ladderHtml}</div></div>
         </div>
       `;
@@ -1446,7 +1504,7 @@
         { name: "Supplies Request", tag: "SR", body: "Use the quick-select buttons (like Dishwasher Pods, Latex Gloves, or Bleach) or type a custom item and press Enter to add it to the Requested list with an automatic Date Requested. When an item is restocked, tap Fulfill to move it to the Fulfilled list with the Date Fulfilled recorded." },
         { name: "Food Inventory & Meals", tag: "FIM", body: "Keep track of Fridge, Pantry, and Freezer staples plus Mon/Wed/Fri Meal Plans. Select a category, type the item, and press Enter. Tap the status pill on any row to cycle between In Stock, Low, Out, and Planned." },
         { name: "Beta Feedback Log", tag: "FB", body: "Flagged with the red caged warning light and IMPORTANT tag so ideas and snags don't get missed during the first month. Everything you type is stamped with the date and time so it is easy to review during updates." },
-        { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Includes an Excused Sick Day Exception Log (gamification only, resets every Jan 1st) so legitimate sick days do not penalize the active streak. Hovering over any grayed-out award previews it in full color. All manual adjustments require the Admin PIN." },
+        { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Includes an Excused Sick Day Exception Log (gamification only, resets every Jan 1st) and the tiered Dishpit Diva medal (3 consecutive Mon/Wed/Fri dish shifts = 1 week, with checkpoint drop-back floors at Lvl. 1–4). All manual adjustments require the Admin PIN." },
         { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. Clocking in automatically starts the Task Completion Meter on the Task Schedule card, and clocking out stops it. Includes CSV export when unlocked." }
       ];
 
@@ -1685,6 +1743,51 @@
             state.achievements.cleanWeeks = Math.max(0, (state.achievements.cleanWeeks || 0) - 1);
             state.achievements.lastUpdated = todayDate();
             saveState(`Call-In logged: streak now ${state.achievements.cleanWeeks} wk (ribbons kept)`); renderActiveCard(); break;
+          }
+          case "dp-add-shift": {
+            if (!adminUnlocked) return;
+            if (!state.achievements.dishpit) state.achievements.dishpit = { streakShifts: 0, unlockedLevel: 0 };
+            const dp = state.achievements.dishpit;
+            dp.streakShifts = (dp.streakShifts || 0) + 1;
+            const newLvl = Math.min(4, Math.floor(dp.streakShifts / 3));
+            if (newLvl > (dp.unlockedLevel || 0)) {
+              dp.unlockedLevel = newLvl;
+              saveState(`Dishpit Diva Lvl. ${newLvl} unlocked!`);
+            } else {
+              saveState(`Dish shift logged (${dp.streakShifts} streak)`);
+            }
+            renderActiveCard();
+            break;
+          }
+          case "dp-miss-shift": {
+            if (!adminUnlocked) return;
+            if (!state.achievements.dishpit) state.achievements.dishpit = { streakShifts: 0, unlockedLevel: 0 };
+            const dp = state.achievements.dishpit;
+            const floor = (dp.unlockedLevel || 0) * 3;
+            dp.streakShifts = floor;
+            saveState(`Missed shift: reset to Lvl. ${dp.unlockedLevel || 0} floor (${floor} shifts)`);
+            renderActiveCard();
+            break;
+          }
+          case "dp-inc-level": {
+            if (!adminUnlocked) return;
+            if (!state.achievements.dishpit) state.achievements.dishpit = { streakShifts: 0, unlockedLevel: 0 };
+            const dp = state.achievements.dishpit;
+            dp.unlockedLevel = Math.min(4, (dp.unlockedLevel || 0) + 1);
+            if ((dp.streakShifts || 0) < dp.unlockedLevel * 3) dp.streakShifts = dp.unlockedLevel * 3;
+            saveState(`Dishpit Diva set to Lvl. ${dp.unlockedLevel}`);
+            renderActiveCard();
+            break;
+          }
+          case "dp-dec-level": {
+            if (!adminUnlocked) return;
+            if (!state.achievements.dishpit) state.achievements.dishpit = { streakShifts: 0, unlockedLevel: 0 };
+            const dp = state.achievements.dishpit;
+            dp.unlockedLevel = Math.max(0, (dp.unlockedLevel || 0) - 1);
+            dp.streakShifts = dp.unlockedLevel * 3;
+            saveState(`Dishpit Diva set to Lvl. ${dp.unlockedLevel}`);
+            renderActiveCard();
+            break;
           }
           case "log-sick-day": {
             if (!adminUnlocked) return;
