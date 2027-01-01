@@ -491,9 +491,11 @@
     const ADMIN_PIN = "2556";
 
     let adminUnlocked = false;
+    let showFullSchedule = false;
+    let showAllTasks = false;
 
     const CARD_META = {
-      tasks:        { title: "Task Schedule",          subtitle: "Weekly shift structure, rotating Thursdays, live block meter & daily checklist" },
+      tasks:        { title: "Task Schedule",          subtitle: "Today-first shift dashboard, live block meter & one-tap kitchen dock" },
       supplies:     { title: "Supplies Request",       subtitle: "Quick-select household restock & fulfillment tracker" },
       food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
       feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
@@ -582,6 +584,28 @@
         return { status: "Late", minutesLate: diffMins };
       }
       return { status: "On Time", minutesLate: 0 };
+    }
+
+    function isTaskRelevantToday(task, dow) {
+      const txt = (task.text || "").toLowerCase();
+      if (task.status === "Daily") return true;
+      const hasMon = /\bmon(day)?\b/.test(txt);
+      const hasTue = /\btue(s|sday)?\b/.test(txt);
+      const hasWed = /\bwed(nesday)?\b/.test(txt);
+      const hasThu = /\bthu(r|rs|rsday)?\b/.test(txt);
+      const hasFri = /\bfri(day)?\b/.test(txt);
+      const hasSat = /\bsat(urday)?\b/.test(txt);
+      const hasSun = /\bsun(day)?\b/.test(txt);
+      const mentionsDay = hasMon || hasTue || hasWed || hasThu || hasFri || hasSat || hasSun;
+      if (!mentionsDay) return true;
+      if (dow === 0 && hasSun) return true;
+      if (dow === 1 && hasMon) return true;
+      if (dow === 2 && hasTue) return true;
+      if (dow === 3 && hasWed) return true;
+      if (dow === 4 && hasThu) return true;
+      if (dow === 5 && hasFri) return true;
+      if (dow === 6 && hasSat) return true;
+      return false;
     }
 
     function updateLcdClock() {
@@ -782,7 +806,7 @@
           { id: uid(), name: "Milk & Eggs", category: "Fridge", status: "Low" }
         ],
         feedbackLog: [
-          { id: uid(), text: "Added caged red warning light + IMPORTANT tag to Beta Feedback, synced Task Completion Meter with Clock-In, and added live Thursday pulse.", timestamp: nowTimestamp() }
+          { id: uid(), text: "Upgraded Task Schedule to 'Today First' home layout with collapsible full schedule, smart-filtered tasks, quick supplies chips, and low-food flag bar.", timestamp: nowTimestamp() }
         ]
       };
     }
@@ -1017,26 +1041,30 @@
       updateTaskMeterDisplay();
     }
 
-    /* ==================== 1. COMBINED TASK SCHEDULE CARD ==================== */
+    /* ==================== 1. TODAY-FIRST TASK SCHEDULE HOME ==================== */
     function buildTaskScheduleCard() {
       const now = new Date();
       const todayDow = now.getDay(); // 0=Sun .. 4=Thu .. 6=Sat
+      const todayName = now.toLocaleDateString("en-US", { weekday: "long" });
       const isThursday = (todayDow === 4);
       const currentWeek = Math.min(5, Math.ceil(now.getDate() / 7));
       const tb = state.taskBlock || { label: "Active Shift Block", durationMins: 60, startMs: null };
+      const todayStruct = WEEKLY_STRUCTURE.find(w => w.days.includes(todayDow)) || WEEKLY_STRUCTURE[0];
+      const activeThu = ROTATING_THURSDAYS.find(r => r.week === currentWeek) || ROTATING_THURSDAYS[0];
+      const todayFocusLabel = isThursday ? `Week ${currentWeek} • ${activeThu.desc}` : todayStruct.focus;
 
       const weekRows = WEEKLY_STRUCTURE.map(w => {
         const isToday = w.days.includes(todayDow);
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl border-2 transition ${isToday ? "bg-red-950/45 border-red-500 shadow-lg" : (w.locked ? "bg-zinc-900/80 border-red-900/60" : "bg-zinc-900/75 border-zinc-800")}">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border-2 transition ${isToday ? "bg-red-950/45 border-red-500 shadow-lg" : (w.locked ? "bg-zinc-900/80 border-red-900/60" : "bg-zinc-900/75 border-zinc-800")}">
             <div>
               <div class="flex items-center gap-2">
-                <p class="text-base font-black text-white">${escapeHtml(w.day)}</p>
+                <p class="text-sm font-black text-white">${escapeHtml(w.day)}</p>
                 ${isToday ? `<span class="px-2 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase tracking-wider">Today</span>` : ""}
               </div>
-              <p class="text-sm text-zinc-200 font-medium">${escapeHtml(w.focus)}</p>
+              <p class="text-xs text-zinc-200 font-medium">${escapeHtml(w.focus)}</p>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border ${isToday ? "bg-red-900/80 text-red-100 border-red-400" : (w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-200 border-zinc-600")}">${escapeHtml(w.badge)}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${isToday ? "bg-red-900/80 text-red-100 border-red-400" : (w.locked ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-200 border-zinc-600")}">${escapeHtml(w.badge)}</span>
           </div>
         `;
       }).join("");
@@ -1045,23 +1073,28 @@
         const active = r.week === currentWeek;
         const pulseClass = (active && isThursday) ? "thursday-pulse" : "";
         return `
-          <div class="p-3.5 rounded-xl border-2 transition ${active ? `bg-red-950/50 border-red-500 shadow-lg ${pulseClass}` : "bg-zinc-900/70 border-zinc-800"}">
+          <div class="p-3 rounded-xl border-2 transition ${active ? `bg-red-950/50 border-red-500 shadow-lg ${pulseClass}` : "bg-zinc-900/70 border-zinc-800"}">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <h5 class="text-sm font-black ${active ? "text-white" : "text-zinc-200"}">${escapeHtml(r.title)}</h5>
+              <h5 class="text-xs font-black ${active ? "text-white" : "text-zinc-200"}">${escapeHtml(r.title)}</h5>
               ${active
-                ? `<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black uppercase">${isThursday ? "Today • Active" : "Current Week"}</span>`
-                : `<span class="px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 text-[10px] font-bold uppercase">Week ${r.week}</span>`}
+                ? `<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-black uppercase">${isThursday ? "Today • Active" : "Current Week"}</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 text-[9px] font-bold uppercase">Week ${r.week}</span>`}
             </div>
             <p class="mt-1 text-xs text-zinc-200 leading-snug">${escapeHtml(r.desc)}</p>
           </div>
         `;
       }).join("");
 
-      const doneCount = state.dailyTasks.filter(t => t.done).length;
-      const itemsHtml = state.dailyTasks.map(t => {
+      const filteredTasks = showAllTasks
+        ? state.dailyTasks
+        : state.dailyTasks.filter(t => isTaskRelevantToday(t, todayDow));
+      const hiddenCount = state.dailyTasks.length - filteredTasks.length;
+      const doneCount = filteredTasks.filter(t => t.done).length;
+
+      const itemsHtml = filteredTasks.map(t => {
         const badgeClass = (t.status === "Fixed" || t.status === "Locked") ? "bg-red-950/80 text-red-300 border-red-700" : "bg-zinc-800 text-zinc-300 border-zinc-600";
         return `
-          <li class="flex items-center gap-4 p-3.5 rounded-xl bg-zinc-900/80 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
+          <li class="flex items-center gap-3.5 p-3.5 rounded-xl bg-zinc-900/80 border-2 ${t.done ? "border-emerald-800/70 opacity-75" : "border-zinc-800"} transition">
             <input type="checkbox" data-action="toggle-daily" data-id="${t.id}" ${t.done ? "checked" : ""} class="w-5 h-5 accent-red-600 cursor-pointer flex-shrink-0" />
             <div class="flex-1 min-w-0">
               <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${badgeClass}">${escapeHtml(t.status)}</span>
@@ -1074,58 +1107,72 @@
         `;
       }).join("");
 
+      const quickSupplyChips = QUICK_SUPPLIES.map(item =>
+        `<button type="button" data-action="quick-supply" data-item="${escapeHtml(item)}"
+          class="px-3 py-1.5 rounded-full bg-zinc-800/90 hover:bg-red-600 border border-zinc-600 hover:border-red-400 text-white font-bold text-xs transition cursor-pointer">+ ${escapeHtml(item)}</button>`
+      ).join("");
+
+      const { current, cleanWeeks } = getCurrentRankInfo();
+      const dp = (state.achievements && state.achievements.dishpit) ? state.achievements.dishpit : { streakShifts: 0, unlockedLevel: 0 };
+      const dpLabel = dp.unlockedLevel >= 1 ? `Dishpit Diva Lvl. ${dp.unlockedLevel}` : `Dishpit (${dp.streakShifts || 0}/3)`;
+
       return `
-        <div class="space-y-7">
-          <div class="border-b border-zinc-800 pb-4">
-            <h3 class="text-3xl font-black text-white">Task Schedule</h3>
-            <p class="text-zinc-200 text-sm mt-1">Fixed weekly schedule, 5-week Rotating Thursdays, live task block meter, and daily checklist.</p>
-          </div>
-
-          <!-- 2-Column Top Grid: Weekly Shift Structure | Rotating Thursday Schedule -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="space-y-2.5">
-              <h4 class="text-xs font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4>
-              <div class="space-y-2.5">${weekRows}</div>
-            </div>
-            <div class="space-y-2.5">
-              <h4 class="text-xs font-black uppercase tracking-widest text-red-400">Rotating Thursday Schedule (Week ${currentWeek})</h4>
-              <div class="space-y-2.5">${thuRows}</div>
-            </div>
-          </div>
-
-          <!-- Single-Column Full-Width Task Completion Meter -->
-          <div class="p-5 rounded-xl bg-zinc-900/85 border-2 border-zinc-700 space-y-3.5">
+        <div class="space-y-5">
+          <!-- A. Compact Today Status Strip + Slim Inline Meter -->
+          <div class="p-4 sm:p-5 rounded-xl bg-zinc-900/90 border-2 ${isThursday ? "border-red-500 thursday-pulse" : "border-zinc-700"} space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h4 class="text-xs font-black uppercase tracking-widest text-emerald-400">Task Completion Meter <span class="text-zinc-400 font-semibold normal-case">(auto-syncs with Clock-In)</span></h4>
-                <p id="task-meter-label" class="text-lg font-black text-white mt-0.5">${escapeHtml(tb.label || "Active Shift Block")}</p>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-black uppercase tracking-wider">Today</span>
+                  <h3 class="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">${escapeHtml(todayName)} &bull; <span class="text-red-400">${escapeHtml(todayFocusLabel)}</span></h3>
+                </div>
+                <p id="task-meter-label" class="text-xs font-semibold text-zinc-400 mt-0.5">${escapeHtml(tb.label || "Active Shift Block")}</p>
               </div>
-              <span id="task-meter-status" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase border bg-zinc-800 text-zinc-200 border-zinc-600">${tb.startMs ? "Running" : "Idle"}</span>
-            </div>
-
-            <div class="w-full h-5 rounded-full bg-zinc-950 border border-zinc-700 overflow-hidden shadow-inner">
-              <div id="task-meter-bar" class="h-full bg-gradient-to-r from-emerald-700 to-emerald-400 transition-all duration-300" style="width:0%"></div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-3 text-center">
-              <div class="p-2.5 rounded-lg bg-zinc-950/75 border border-zinc-800">
-                <p class="text-[10px] font-bold uppercase text-zinc-400">Time Passed</p>
-                <p id="task-meter-elapsed" class="text-base font-mono font-black text-white mt-0.5">0m 00s</p>
-              </div>
-              <div class="p-2.5 rounded-lg bg-zinc-950/75 border border-zinc-800">
-                <p class="text-[10px] font-bold uppercase text-zinc-400">Remaining</p>
-                <p id="task-meter-remaining" class="text-base font-mono font-black text-amber-300 mt-0.5">${tb.durationMins || 60}m 00s</p>
-              </div>
-              <div class="p-2.5 rounded-lg bg-zinc-950/75 border border-zinc-800">
-                <p class="text-[10px] font-bold uppercase text-zinc-400">Block Progress</p>
-                <p id="task-meter-pct" class="text-base font-mono font-black text-emerald-400 mt-0.5">0%</p>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="task-meter-status" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border bg-zinc-800 text-zinc-200 border-zinc-600">${tb.startMs ? "Running" : "Idle"}</span>
+                <button type="button" data-action="toggle-full-schedule"
+                  class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 text-xs font-bold cursor-pointer">
+                  ${showFullSchedule ? "Hide Full Schedule ▴" : "View Full Schedule ▾"}
+                </button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex-1 min-w-[160px] h-3.5 rounded-full bg-zinc-950 border border-zinc-700 overflow-hidden shadow-inner">
+                <div id="task-meter-bar" class="h-full bg-gradient-to-r from-emerald-700 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+              </div>
+              <span class="text-xs font-mono text-zinc-300 whitespace-nowrap">
+                <strong id="task-meter-elapsed" class="text-white">0m 00s</strong> / <strong id="task-meter-remaining" class="text-amber-300">${tb.durationMins || 60}m 00s</strong> (<strong id="task-meter-pct" class="text-emerald-400">0%</strong>)
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="meter-start" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-400 text-white text-[11px] font-extrabold uppercase cursor-pointer">
+                  ${tb.startMs ? "Restart" : "Start"}
+                </button>
+                <button type="button" data-action="meter-reset" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 text-[11px] font-bold uppercase cursor-pointer">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Full Schedule Drawer -->
+          ${showFullSchedule ? `
+          <div class="p-4 rounded-xl bg-zinc-950/70 border border-zinc-800 space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="space-y-2">
+                <h4 class="text-xs font-black uppercase tracking-widest text-red-400">Weekly Shift Structure</h4>
+                <div class="space-y-2">${weekRows}</div>
+              </div>
+              <div class="space-y-2">
+                <h4 class="text-xs font-black uppercase tracking-widest text-red-400">Rotating Thursday Schedule (Week ${currentWeek})</h4>
+                <div class="space-y-2">${thuRows}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-zinc-800">
+              <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Meter Settings:</span>
               <input id="meter-label-input" type="text" value="${escapeHtml(tb.label || "Active Shift Block")}" placeholder="Block name..."
-                class="flex-1 min-w-[160px] px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-red-500" />
-              <select id="meter-duration-select" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-bold focus:outline-none focus:border-red-500">
+                class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-white text-xs focus:outline-none focus:border-red-500" />
+              <select id="meter-duration-select" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-white text-xs font-bold focus:outline-none focus:border-red-500">
                 <option value="15" ${tb.durationMins === 15 ? "selected" : ""}>15 min</option>
                 <option value="30" ${tb.durationMins === 30 ? "selected" : ""}>30 min</option>
                 <option value="45" ${tb.durationMins === 45 ? "selected" : ""}>45 min</option>
@@ -1133,37 +1180,66 @@
                 <option value="90" ${tb.durationMins === 90 ? "selected" : ""}>90 min</option>
                 <option value="120" ${tb.durationMins === 120 ? "selected" : ""}>120 min</option>
               </select>
-              <button type="button" data-action="meter-start" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-400 text-white text-xs font-extrabold uppercase cursor-pointer">
-                ${tb.startMs ? "Restart Block" : "Start Block"}
-              </button>
-              <button type="button" data-action="meter-reset" class="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 text-xs font-bold uppercase cursor-pointer">
-                Reset
+            </div>
+          </div>` : ""}
+
+          <!-- B. Today's Action Checklist (Primary Focus) -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div>
+                <h4 class="text-xl font-black text-white">${showAllTasks ? "All Shift Tasks" : `${escapeHtml(todayName)}'s Checklist`}</h4>
+                <p class="text-zinc-400 text-xs mt-0.5">Checking off tasks logs daily attendance automatically.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" data-action="toggle-all-tasks"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold border border-zinc-600 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer">
+                  ${showAllTasks ? "Show Today Only" : `Show All Days${hiddenCount ? ` (+${hiddenCount})` : ""}`}
+                </button>
+                <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900/80 text-zinc-600 cursor-not-allowed"}">Undo</button>
+                <span class="px-3 py-1.5 rounded-lg bg-zinc-800/90 border border-zinc-700 text-xs font-extrabold text-zinc-200">${doneCount} / ${filteredTasks.length} Done</span>
+              </div>
+            </div>
+
+            <ul class="space-y-2.5">${itemsHtml || `<li class="p-5 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl text-sm">No tasks filtered for today. Add one below or click Show All Days.</li>`}</ul>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <select id="daily-status-select" class="px-3.5 py-2.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white font-bold text-sm focus:outline-none focus:border-red-500">
+                <option value="Daily">Daily</option><option value="Scheduled">Scheduled</option><option value="Fixed">Fixed</option>
+              </select>
+              <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..." class="flex-1 px-4 py-2.5 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-sm placeholder-zinc-400 focus:outline-none focus:border-red-500" />
+              <button type="button" data-action="add-daily" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm border-2 border-red-400 shadow-lg transition cursor-pointer">Add Task</button>
+            </div>
+          </div>
+
+          <!-- C. One-Tap Kitchen Quick Dock (Kills Tab-Switching) -->
+          <div class="p-4 rounded-xl bg-zinc-900/80 border-2 border-zinc-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-black uppercase tracking-widest text-amber-400">Quick Supplies Request (One Tap)</h4>
+              <button type="button" data-action="go-card" data-target="supplies" class="text-[11px] font-bold text-zinc-400 hover:text-white cursor-pointer">Open Supplies (${state.suppliesRequested.length}) &rarr;</button>
+            </div>
+            <div class="flex flex-wrap gap-2">${quickSupplyChips}</div>
+
+            <div class="pt-2.5 border-t border-zinc-800 flex flex-col sm:flex-row gap-2.5">
+              <input id="quick-food-input" type="text" placeholder="Out of something in the kitchen? (e.g. Milk, Eggs)..."
+                class="flex-1 px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm placeholder-zinc-400 focus:outline-none focus:border-amber-400" />
+              <button type="button" data-action="quick-flag-food"
+                class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-300 text-white text-xs font-extrabold uppercase cursor-pointer">
+                Flag Low Food
               </button>
             </div>
           </div>
 
-          <!-- Daily Tasks Checklist -->
-          <div class="space-y-4 pt-4 border-t border-zinc-800">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h4 class="text-xl font-black text-white">Daily Tasks Checklist</h4>
-                <p class="text-zinc-300 text-xs mt-0.5">Checking off shift tasks logs your daily attendance automatically.</p>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
-                  class="px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900/80 text-zinc-600 cursor-not-allowed"}">Undo Last Action</button>
-                <span class="px-3 py-1.5 rounded-xl bg-zinc-800/90 border border-zinc-700 text-xs font-extrabold text-zinc-200">${doneCount} / ${state.dailyTasks.length} Done</span>
-              </div>
+          <!-- D. Mini Progress Footer -->
+          <button type="button" data-action="go-card" data-target="achievements"
+            class="w-full p-3.5 rounded-xl bg-zinc-950/80 hover:bg-red-950/35 border border-zinc-800 hover:border-red-500/70 transition flex flex-wrap items-center justify-between gap-3 text-left cursor-pointer">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-red-950 border border-red-600 text-red-200 text-[10px] font-black uppercase">${escapeHtml(current.rank)}</span>
+              <span class="text-xs font-bold text-zinc-300">Clean Streak: <strong class="text-emerald-400">${cleanWeeks} wk</strong></span>
+              <span class="text-xs font-bold text-zinc-300">&bull; ${escapeHtml(dpLabel)}</span>
             </div>
-            <div class="flex flex-col sm:flex-row gap-3">
-              <select id="daily-status-select" class="px-4 py-3 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white font-bold text-sm focus:outline-none focus:border-red-500">
-                <option value="Daily">Daily</option><option value="Scheduled">Scheduled</option><option value="Fixed">Fixed</option>
-              </select>
-              <input id="daily-input" type="text" placeholder="Add a shift task and press Enter..." class="flex-1 px-4 py-3 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-base placeholder-zinc-400 focus:outline-none focus:border-red-500" />
-              <button type="button" data-action="add-daily" class="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm border-2 border-red-400 shadow-lg transition cursor-pointer">Add Task</button>
-            </div>
-            <ul class="space-y-2.5">${itemsHtml || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No tasks yet. Add one above!</li>`}</ul>
-          </div>
+            <span class="text-xs font-extrabold text-red-400 uppercase tracking-wider">Achievements &rarr;</span>
+          </button>
         </div>
       `;
     }
@@ -1587,7 +1663,7 @@
 
     function buildFaqCard() {
       const modules = [
-        { name: "Task Schedule", tag: "TS", body: "Your single hub for what needs to get done and when. The top 2-column grid displays the fixed Weekly Shift Structure (with today highlighted) alongside the 5-week Rotating Thursday schedule (which gently pulses on Thursdays). Directly below is a live Task Completion Meter that automatically starts when you clock in and tracks time passed and remaining. At the bottom is your Daily Tasks checklist—checking off tasks logs daily attendance automatically." },
+        { name: "Task Schedule", tag: "TS", body: "Your streamlined 'Today First' home screen. The top strip shows today's shift focus, a slim inline Task Completion Meter, and a 'View Full Schedule' toggle for peeking at the full week or Rotating Thursdays. Below sits today's smart-filtered checklist (with a 'Show All Days' toggle), a one-tap Quick Supplies chip bar, a Low Food Flag input, and a mini progress footer linking straight to Achievements." },
         { name: "Supplies Request", tag: "SR", body: "Use the quick-select buttons (like Dishwasher Pods, Latex Gloves, or Bleach) or type a custom item and press Enter to add it to the Requested list with an automatic Date Requested. When an item is restocked, tap Fulfill to move it to the Fulfilled list with the Date Fulfilled recorded." },
         { name: "Food Inventory & Meals", tag: "FIM", body: "Keep track of Fridge, Pantry, and Freezer staples plus Mon/Wed/Fri Meal Plans. Select a category, type the item, and press Enter. Tap the status pill on any row to cycle between In Stock, Low, Out, and Planned." },
         { name: "Beta Feedback Log", tag: "FB", body: "Flagged with the red caged warning light and IMPORTANT tag so ideas and snags don't get missed during the first month. Everything you type is stamped with the date and time so it is easy to review during updates." },
@@ -1648,6 +1724,22 @@
       const status = category === "Meal Plan" ? "Planned" : "In Stock";
       state.foodItems.unshift({ id: uid(), name, category, status });
       saveState("Food item added"); renderActiveCard();
+    }
+    function handleQuickFlagFood() {
+      const inp = document.getElementById("quick-food-input");
+      if (!inp) return;
+      const name = inp.value.trim();
+      if (!name) return;
+      const existing = state.foodItems.find(f => f.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.status = "Low";
+        saveState(`Flagged "${existing.name}" as Low`);
+      } else {
+        state.foodItems.unshift({ id: uid(), name, category: "Fridge", status: "Low" });
+        saveState(`Added "${name}" as Low in Food Inventory`);
+      }
+      inp.value = "";
+      renderActiveCard();
     }
     function handleAddFeedback() {
       const inp = document.getElementById("feedback-input");
@@ -1725,12 +1817,25 @@
         const id = target.getAttribute("data-id");
 
         switch (action) {
+          case "go-card": {
+            const dest = target.getAttribute("data-target");
+            if (dest) selectCard(dest);
+            break;
+          }
+          case "toggle-full-schedule":
+            showFullSchedule = !showFullSchedule;
+            renderActiveCard();
+            break;
+          case "toggle-all-tasks":
+            showAllTasks = !showAllTasks;
+            renderActiveCard();
+            break;
           case "meter-start": {
             const lblEl = document.getElementById("meter-label-input");
             const durEl = document.getElementById("meter-duration-select");
             state.taskBlock = {
-              label: (lblEl && lblEl.value.trim()) ? lblEl.value.trim() : "Active Shift Block",
-              durationMins: durEl ? parseInt(durEl.value, 10) || 60 : 60,
+              label: (lblEl && lblEl.value.trim()) ? lblEl.value.trim() : ((state.taskBlock && state.taskBlock.label) || "Active Shift Block"),
+              durationMins: durEl ? parseInt(durEl.value, 10) || 60 : ((state.taskBlock && state.taskBlock.durationMins) || 60),
               startMs: Date.now()
             };
             saveState("Task block timer started");
@@ -1741,8 +1846,8 @@
             const lblEl = document.getElementById("meter-label-input");
             const durEl = document.getElementById("meter-duration-select");
             state.taskBlock = {
-              label: (lblEl && lblEl.value.trim()) ? lblEl.value.trim() : "Active Shift Block",
-              durationMins: durEl ? parseInt(durEl.value, 10) || 60 : 60,
+              label: (lblEl && lblEl.value.trim()) ? lblEl.value.trim() : ((state.taskBlock && state.taskBlock.label) || "Active Shift Block"),
+              durationMins: durEl ? parseInt(durEl.value, 10) || 60 : ((state.taskBlock && state.taskBlock.durationMins) || 60),
               startMs: null
             };
             saveState("Task block timer reset");
@@ -1765,6 +1870,7 @@
             state.suppliesRequested.unshift({ id: uid(), item, dateRequested: todayDate() });
             saveState(`Requested: ${item}`); renderActiveCard(); break;
           }
+          case "quick-flag-food": handleQuickFlagFood(); break;
           case "add-custom-supply": handleAddCustomSupply(); break;
           case "fulfill-supply": {
             const idx = state.suppliesRequested.findIndex(s => s.id === id);
@@ -2000,6 +2106,7 @@
         if (id === "daily-input") handleAddDaily();
         else if (id === "supply-input") handleAddCustomSupply();
         else if (id === "food-input") handleAddFood();
+        else if (id === "quick-food-input") handleQuickFlagFood();
         else if (id === "feedback-input") handleAddFeedback();
       });
 
