@@ -1302,11 +1302,11 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <p class="font-black text-base ${dpEarned ? "text-white" : "text-zinc-300 award-title-locked"}">${escapeHtml(dpTitle)}</p>
-                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${dpEarned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"}">${dpEarned ? `Checkpoint: Lvl. ${dpLvl} (${dpFloor} shifts)` : "3 Dish Shifts = 1 Week"}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${dpEarned ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-zinc-800 text-zinc-400 border-zinc-700"}">${dpEarned ? `Checkpoint: Lvl. ${dpLvl} (${dpFloor} shifts)` : "No Checkpoint Yet"}</span>
               </div>
               <p class="text-xs ${dpEarned ? "text-zinc-200" : "text-zinc-400"} mt-1">
                 ${dpNext ? `Streak: <strong class="text-white">${dpShifts} / ${dpNext.shifts}</strong> consecutive Mon/Wed/Fri dish shifts toward Lvl. ${dpNext.lvl}.` : `Max tier earned! <strong class="text-amber-300">${dpShifts}</strong> consecutive Mon/Wed/Fri dish shifts.`}
-                Missed shift drops back only to Lvl. ${dpLvl || 0} (${dpFloor} shifts).
+                A missed shift will only result in dropping back to the most recently completed level.
               </p>
             </div>
           </div>
@@ -1314,7 +1314,7 @@
           ${adminUnlocked ? `
           <div class="flex flex-wrap gap-2 pt-1">
             <button type="button" data-action="dp-add-shift" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-400 text-white text-xs font-extrabold cursor-pointer">+1 Dish Shift</button>
-            <button type="button" data-action="dp-miss-shift" class="px-3.5 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-800 border border-red-700 text-red-200 text-xs font-bold cursor-pointer">Missed Shift (Drop to Lvl. ${dpLvl})</button>
+            <button type="button" data-action="dp-miss-shift" class="px-3.5 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-800 border border-red-700 text-red-200 text-xs font-bold cursor-pointer">${dpEarned ? `Missed Shift (Drop to Lvl. ${dpLvl})` : "Missed Shift (Reset Streak)"}</button>
             <button type="button" data-action="dp-dec-level" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-300 text-xs font-bold cursor-pointer">-1 Tier</button>
             <button type="button" data-action="dp-inc-level" class="px-3 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-700 border border-amber-400 text-amber-100 text-xs font-bold cursor-pointer">+1 Tier</button>
           </div>` : ``}
@@ -1504,7 +1504,7 @@
         { name: "Supplies Request", tag: "SR", body: "Use the quick-select buttons (like Dishwasher Pods, Latex Gloves, or Bleach) or type a custom item and press Enter to add it to the Requested list with an automatic Date Requested. When an item is restocked, tap Fulfill to move it to the Fulfilled list with the Date Fulfilled recorded." },
         { name: "Food Inventory & Meals", tag: "FIM", body: "Keep track of Fridge, Pantry, and Freezer staples plus Mon/Wed/Fri Meal Plans. Select a category, type the item, and press Enter. Tap the status pill on any row to cycle between In Stock, Low, Out, and Planned." },
         { name: "Beta Feedback Log", tag: "FB", body: "Flagged with the red caged warning light and IMPORTANT tag so ideas and snags don't get missed during the first month. Everything you type is stamped with the date and time so it is easy to review during updates." },
-        { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Includes an Excused Sick Day Exception Log (gamification only, resets every Jan 1st) and the tiered Dishpit Diva medal (3 consecutive Mon/Wed/Fri dish shifts = 1 week, with checkpoint drop-back floors at Lvl. 1–4). All manual adjustments require the Admin PIN." },
+        { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Includes an Excused Sick Day Exception Log (gamification only, resets every Jan 1st) and the tiered Dishpit Diva medal (3 consecutive Mon/Wed/Fri dish shifts = 1 week). A missed shift will only result in dropping back to the most recently completed level. All manual adjustments require the Admin PIN." },
         { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. Clocking in automatically starts the Task Completion Meter on the Task Schedule card, and clocking out stops it. Includes CSV export when unlocked." }
       ];
 
@@ -1765,7 +1765,9 @@
             const dp = state.achievements.dishpit;
             const floor = (dp.unlockedLevel || 0) * 3;
             dp.streakShifts = floor;
-            saveState(`Missed shift: reset to Lvl. ${dp.unlockedLevel || 0} floor (${floor} shifts)`);
+            saveState(dp.unlockedLevel >= 1
+              ? `Missed shift: dropped back to Lvl. ${dp.unlockedLevel} (${floor} shifts)`
+              : "Missed shift: streak reset (no checkpoint unlocked yet)");
             renderActiveCard();
             break;
           }
