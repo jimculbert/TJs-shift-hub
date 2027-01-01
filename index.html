@@ -21,7 +21,7 @@
       --veil-opacity: 0.27;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -298,7 +298,7 @@
       #app-layout { display: flex; flex-direction: column; min-height: 100vh; }
       #sidebar { position: sticky; top: 0; height: auto; width: 100%; border-right: none; border-bottom: 3px solid var(--crimson); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); overflow: visible; z-index: 30; }
       #sidebar-brand { padding: 10px 14px !important; gap: 8px !important; }
-      #sidebar-section-label { display: none; }
+      #sidebar-section-label, #beta-section-divider, #beta-section-label { display: none; }
       #sidebar-nav { display: flex; flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 8px; padding: 7px 12px 9px !important; }
       #sidebar-nav > * + * { margin-top: 0 !important; }
       #sidebar-nav .nav-btn { width: auto; flex: 0 0 auto; padding: 6px 10px; gap: 7px; font-size: 0.78rem; white-space: nowrap; border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); }
@@ -423,8 +423,14 @@
           <span class="whitespace-normal break-words">Achievements &amp; Medals</span>
         </button>
 
+        <div id="beta-section-divider" class="!mt-6 pt-5 border-t border-zinc-800/80">
+          <div id="beta-section-label" class="px-1.5 pb-1.5">
+            <span class="text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-amber-400/80">Beta Modules</span>
+          </div>
+        </div>
+
         <button type="button" class="nav-btn" data-card="clockin">
-          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">CI</text></svg>
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="18" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">C</text><line x1="25.2" y1="17.8" x2="29.8" y2="17.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="square"/><line x1="27.5" y1="17.8" x2="27.5" y2="26.2" stroke="#ffffff" stroke-width="2.1" stroke-linecap="square"/><line x1="25.2" y1="26.2" x2="29.8" y2="26.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="square"/></svg>
           <span class="whitespace-normal break-words">Clock-In <span class="beta-tag">BETA</span></span>
         </button>
 
