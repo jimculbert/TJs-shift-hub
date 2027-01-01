@@ -498,7 +498,7 @@
       food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
       feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
       achievements: { title: "Achievements & Medals",  subtitle: "Attendance ribbons, sick-day log, weeks of service & rank progression" },
-      clockin:      { title: "Clock-In Log (BETA)",    subtitle: "Admin-only personal record for comparing New Hope shift times" },
+      clockin:      { title: "Clock-In Log (BETA)",    subtitle: "Admin-only personal record for comparing New Hope shift times & punctuality" },
       faq:          { title: "Information / FAQ",      subtitle: "Module-by-module guide to how Shift Hub works" }
     };
 
@@ -556,6 +556,33 @@
       { lvl: 3, shifts: 9,  label: "Dishpit Diva Lvl. 3", desc: "3 weeks (9 consecutive Mon/Wed/Fri dish shifts)." },
       { lvl: 4, shifts: 12, label: "Dishpit Diva Lvl. 4", desc: "4 weeks (12 consecutive Mon/Wed/Fri dish shifts)." }
     ];
+
+    function formatTime24To12(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return "—";
+      const [hStr, mStr] = hhmm.split(":");
+      let h = parseInt(hStr, 10);
+      const m = mStr.padStart(2, "0");
+      if (isNaN(h)) return hhmm;
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    function evaluatePunctuality(nowDate, scheduledHHMM, graceMins) {
+      const [hStr, mStr] = (scheduledHHMM || "11:00").split(":");
+      const schedH = parseInt(hStr, 10);
+      const schedM = parseInt(mStr, 10);
+      if (isNaN(schedH) || isNaN(schedM)) {
+        return { status: "On Time", minutesLate: 0 };
+      }
+      const schedDate = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), schedH, schedM, 0, 0);
+      const diffMins = Math.floor((nowDate.getTime() - schedDate.getTime()) / 60000);
+      const grace = Math.max(0, parseInt(graceMins, 10) || 0);
+      if (diffMins > grace) {
+        return { status: "Late", minutesLate: diffMins };
+      }
+      return { status: "On Time", minutesLate: 0 };
+    }
 
     function updateLcdClock() {
       const el = document.getElementById("lcd-clock");
@@ -725,6 +752,10 @@
           durationMins: 60,
           startMs: null
         },
+        clockInSettings: {
+          scheduledStart: "11:00",
+          graceMins: 5
+        },
         achievements: {
           serviceWeeks: 0,
           cleanWeeks: 0,
@@ -780,6 +811,7 @@
             activeCard: migrateActiveCard(parsed.activeCard),
             veilOpacity: 27,
             taskBlock: { ...defaults.taskBlock, ...(parsed.taskBlock || {}) },
+            clockInSettings: { ...defaults.clockInSettings, ...(parsed.clockInSettings || {}) },
             clockInLog: Array.isArray(parsed.clockInLog) ? parsed.clockInLog : [],
             achievements: mergedAch
           };
@@ -866,6 +898,7 @@
             activeCard: migrateActiveCard(remote.activeCard),
             veilOpacity: 27,
             taskBlock: { ...defaults.taskBlock, ...(remote.taskBlock || {}) },
+            clockInSettings: { ...defaults.clockInSettings, ...(remote.clockInSettings || {}) },
             clockInLog: Array.isArray(remote.clockInLog) ? remote.clockInLog : [],
             achievements: mergedAch
           };
@@ -1418,20 +1451,40 @@
 
     function buildClockInCard() {
       const log = Array.isArray(state.clockInLog) ? state.clockInLog : [];
+      const cfg = state.clockInSettings || { scheduledStart: "11:00", graceMins: 5 };
       const activeShift = log.find(e => !e.outMs);
+
+      const trackedEntries = log.filter(e => e.status === "On Time" || e.status === "Late");
+      const onTimeCount = trackedEntries.filter(e => e.status === "On Time").length;
+      const lateEntries = trackedEntries.filter(e => e.status === "Late");
+      const lateCount = lateEntries.length;
+      const onTimePct = trackedEntries.length ? Math.round((onTimeCount / trackedEntries.length) * 100) : 0;
+      const avgMinsLate = lateCount
+        ? Math.round(lateEntries.reduce((sum, e) => sum + (Number(e.minutesLate) || 0), 0) / lateCount)
+        : 0;
 
       const rowsHtml = log.map(e => {
         const dur = e.outMs ? formatDuration(e.outMs - e.inMs) : "In Progress";
+        let statusBadge = "";
+        if (e.status === "Late") {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-red-950/90 border border-red-500 text-red-200 text-[10px] font-black uppercase">Late (+${Number(e.minutesLate) || 0} min)</span>`;
+        } else if (e.status === "On Time") {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-500 text-emerald-300 text-[10px] font-black uppercase">On Time</span>`;
+        }
+        const schedInfo = e.scheduledStart ? `&nbsp;&bull;&nbsp;Sched: <strong class="text-zinc-200">${escapeHtml(formatTime24To12(e.scheduledStart))}</strong>` : "";
         return `
-          <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 ${e.outMs ? "border-zinc-800" : "border-emerald-600"}">
+          <li class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 ${e.outMs ? (e.status === "Late" ? "border-red-900/70" : "border-zinc-800") : "border-emerald-600"}">
             <div class="min-w-0">
-              <p class="text-base font-black text-white">${escapeHtml(e.dateStr)}</p>
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="text-base font-black text-white">${escapeHtml(e.dateStr)}</p>
+                ${statusBadge}
+              </div>
               <p class="text-xs font-mono text-zinc-300 mt-0.5">
                 In: <strong class="text-emerald-400">${escapeHtml(e.inTimeStr)}</strong>
                 &nbsp;&bull;&nbsp;
                 Out: <strong class="${e.outMs ? "text-amber-300" : "text-zinc-500"}">${e.outTimeStr ? escapeHtml(e.outTimeStr) : "—"}</strong>
                 &nbsp;&bull;&nbsp;
-                Duration: <strong class="text-white">${dur}</strong>
+                Duration: <strong class="text-white">${dur}</strong>${schedInfo}
               </p>
               ${e.note ? `<p class="text-xs text-zinc-400 mt-1">${escapeHtml(e.note)}</p>` : ""}
             </div>
@@ -1449,7 +1502,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
             <div>
               <h3 class="text-3xl font-black text-white">Clock-In <span class="beta-tag" style="font-size:11px;padding:2px 6px;">BETA</span></h3>
-              <p class="text-zinc-200 text-base mt-1">Admin-only personal log for comparing against New Hope payroll times.</p>
+              <p class="text-zinc-200 text-base mt-1">Admin-only personal log for comparing against New Hope payroll times &amp; punctuality.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               ${adminUnlocked ? `
@@ -1465,11 +1518,29 @@
           </div>
 
           <div class="p-4 rounded-xl bg-amber-950/35 border border-amber-700/70 text-sm text-amber-100">
-            <strong>Personal Reference Only:</strong> This log is not official payroll and does not connect to New Hope. Clocking in automatically starts the Task Completion Meter on the Task Schedule card, and clocking out stops it.
+            <strong>Personal Reference Only:</strong> This log is not official payroll and does not connect to New Hope. Clocking in compares the current time against your Scheduled Start + Grace Period, logs <strong>On Time</strong> or <strong>Late</strong>, and starts the Task Completion Meter.
           </div>
 
           ${adminUnlocked ? `
           <div class="p-5 rounded-xl bg-zinc-900/80 border-2 border-zinc-800 space-y-4">
+            <div class="flex flex-wrap items-end gap-3 pb-3 border-b border-zinc-800">
+              <div>
+                <label for="sched-start-input" class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Scheduled Start Time</label>
+                <input id="sched-start-input" type="time" value="${escapeHtml(cfg.scheduledStart || "11:00")}"
+                  class="px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-mono font-bold focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label for="grace-mins-input" class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Grace Period (min)</label>
+                <input id="grace-mins-input" type="number" min="0" max="60" value="${Number(cfg.graceMins) || 0}"
+                  class="w-28 px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-mono font-bold focus:outline-none focus:border-red-500" />
+              </div>
+              <button type="button" data-action="save-clockin-settings"
+                class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white text-xs font-extrabold uppercase cursor-pointer">
+                Save Schedule
+              </button>
+              <span class="text-xs text-zinc-400 ml-auto">Current rule: <strong class="text-zinc-200">${escapeHtml(formatTime24To12(cfg.scheduledStart || "11:00"))}</strong> (+${Number(cfg.graceMins) || 0} min grace)</span>
+            </div>
+
             <div class="flex flex-col sm:flex-row gap-3">
               <input id="clockin-note-input" type="text" placeholder="Optional note (e.g. arrived 10 min early, New Hope app glitch)..."
                 class="flex-1 px-4 py-3 rounded-xl bg-zinc-950/85 border-2 border-zinc-700 text-white text-sm placeholder-zinc-400 focus:outline-none focus:border-red-500" />
@@ -1487,10 +1558,26 @@
           </div>` : `
           <div class="p-6 text-center rounded-xl bg-zinc-900/80 border-2 border-dashed border-zinc-700 text-zinc-300">
             <p class="font-bold text-base">Clock-In controls are locked to Admin PIN.</p>
-            <p class="text-xs text-zinc-400 mt-1">Click <strong>Admin Unlock (PIN)</strong> above to clock a shift in or out.</p>
+            <p class="text-xs text-zinc-400 mt-1">Click <strong>Admin Unlock (PIN)</strong> above to adjust schedule settings or clock a shift in or out.</p>
           </div>`}
 
-          <div class="space-y-3 pt-2">
+          <!-- Punctuality Summary Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-zinc-900/85 border-2 border-zinc-800 text-center">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Total Shifts</p>
+              <p class="text-2xl font-mono font-black text-white mt-0.5">${log.length}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-950/35 border-2 border-emerald-800/70 text-center">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300">On Time</p>
+              <p class="text-2xl font-mono font-black text-emerald-400 mt-0.5">${onTimeCount} <span class="text-sm font-bold text-emerald-200/80">(${onTimePct}%)</span></p>
+            </div>
+            <div class="p-4 rounded-xl bg-red-950/35 border-2 border-red-800/70 text-center">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-red-300">Late</p>
+              <p class="text-2xl font-mono font-black text-red-400 mt-0.5">${lateCount} <span class="text-sm font-bold text-red-200/80">${lateCount ? `(avg +${avgMinsLate}m)` : "(0m avg)"}</span></p>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-1">
             <h4 class="text-sm font-black uppercase tracking-widest text-red-400">Recorded Shifts (${log.length})</h4>
             <ul class="space-y-3">${rowsHtml || `<li class="p-6 text-center text-zinc-400 border-2 border-dashed border-zinc-800 rounded-xl">No shifts logged yet.</li>`}</ul>
           </div>
@@ -1505,7 +1592,7 @@
         { name: "Food Inventory & Meals", tag: "FIM", body: "Keep track of Fridge, Pantry, and Freezer staples plus Mon/Wed/Fri Meal Plans. Select a category, type the item, and press Enter. Tap the status pill on any row to cycle between In Stock, Low, Out, and Planned." },
         { name: "Beta Feedback Log", tag: "FB", body: "Flagged with the red caged warning light and IMPORTANT tag so ideas and snags don't get missed during the first month. Everything you type is stamped with the date and time so it is easy to review during updates." },
         { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Includes an Excused Sick Day Exception Log (gamification only, resets every Jan 1st) and the tiered Dishpit Diva medal (3 consecutive Mon/Wed/Fri dish shifts = 1 week). A missed shift will only result in dropping back to the most recently completed level. All manual adjustments require the Admin PIN." },
-        { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. Clocking in automatically starts the Task Completion Meter on the Task Schedule card, and clocking out stops it. Includes CSV export when unlocked." }
+        { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. Includes a Scheduled Start Time, Grace Period, automatic On-Time / Late badges, a punctuality summary bar, and CSV export when unlocked. Clocking in automatically starts the Task Completion Meter on the Task Schedule card, and clocking out stops it." }
       ];
 
       const itemsHtml = modules.map(m => `
@@ -1579,13 +1666,16 @@
     function exportClockInCsv() {
       const log = Array.isArray(state.clockInLog) ? state.clockInLog : [];
       if (!log.length) { showToast("No Clock-In entries to export"); return; }
-      const header = ["Date", "Clock In", "Clock Out", "Duration", "Duration (Minutes)", "Note"];
+      const header = ["Date", "Scheduled Start", "Clock In", "Clock Out", "Status", "Minutes Late", "Duration", "Duration (Minutes)", "Note"];
       const rows = log.map(e => {
         const mins = e.outMs ? Math.round((e.outMs - e.inMs) / 60000) : "";
         const dur = e.outMs ? formatDuration(e.outMs - e.inMs) : "In Progress";
+        const sched = e.scheduledStart ? formatTime24To12(e.scheduledStart) : "";
+        const status = e.status || "";
+        const minsLate = (typeof e.minutesLate === "number") ? e.minutesLate : "";
         return [
-          csvEscape(e.dateStr), csvEscape(e.inTimeStr), csvEscape(e.outTimeStr || ""),
-          csvEscape(dur), csvEscape(mins), csvEscape(e.note || "")
+          csvEscape(e.dateStr), csvEscape(sched), csvEscape(e.inTimeStr), csvEscape(e.outTimeStr || ""),
+          csvEscape(status), csvEscape(minsLate), csvEscape(dur), csvEscape(mins), csvEscape(e.note || "")
         ].join(",");
       });
       const csv = [header.join(","), ...rows].join("\r\n");
@@ -1821,11 +1911,24 @@
             state.achievements.lastUpdated = todayDate();
             saveState(state.achievements.manualUnlocked[medalId] ? "Medal unlocked!" : "Medal locked"); renderActiveCard(); break;
           }
+          case "save-clockin-settings": {
+            if (!adminUnlocked) return;
+            const startEl = document.getElementById("sched-start-input");
+            const graceEl = document.getElementById("grace-mins-input");
+            const scheduledStart = (startEl && startEl.value) ? startEl.value : "11:00";
+            const graceMins = graceEl ? Math.max(0, Math.min(60, parseInt(graceEl.value, 10) || 0)) : 5;
+            state.clockInSettings = { scheduledStart, graceMins };
+            saveState(`Schedule saved: ${formatTime24To12(scheduledStart)} (+${graceMins}m grace)`);
+            renderActiveCard();
+            break;
+          }
           case "clock-in-btn": {
             if (!adminUnlocked) return;
             const noteEl = document.getElementById("clockin-note-input");
+            const cfg = state.clockInSettings || { scheduledStart: "11:00", graceMins: 5 };
             const now = new Date();
             const nowMs = now.getTime();
+            const punct = evaluatePunctuality(now, cfg.scheduledStart, cfg.graceMins);
             if (!Array.isArray(state.clockInLog)) state.clockInLog = [];
             state.clockInLog.unshift({
               id: uid(),
@@ -1834,6 +1937,10 @@
               inTimeStr: now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }),
               outMs: null,
               outTimeStr: null,
+              scheduledStart: cfg.scheduledStart,
+              graceMins: cfg.graceMins,
+              status: punct.status,
+              minutesLate: punct.minutesLate,
               note: noteEl ? noteEl.value.trim() : ""
             });
             // Auto-sync Task Completion Meter on Clock-In
@@ -1841,7 +1948,11 @@
               ...(state.taskBlock || { label: "Active Shift Block", durationMins: 60 }),
               startMs: nowMs
             };
-            saveState("Shift clocked IN — Task meter started"); renderActiveCard(); break;
+            saveState(punct.status === "Late"
+              ? `Clocked IN — Late (+${punct.minutesLate} min)`
+              : "Clocked IN — On Time!");
+            renderActiveCard();
+            break;
           }
           case "clock-out-btn": {
             if (!adminUnlocked) return;
