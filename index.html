@@ -113,7 +113,6 @@
       vertical-align: middle;
     }
 
-    /* Animated Red Caged Warning Light + Extinguisher Hang Tag */
     @keyframes beaconPulse {
       0%, 100% { fill: #991b1b; filter: drop-shadow(0 0 2px rgba(220, 38, 38, 0.45)); }
       50%      { fill: #ff2b2b; filter: drop-shadow(0 0 9px rgba(255, 50, 50, 0.95)); }
@@ -167,7 +166,6 @@
       transform: translateY(-50%);
     }
 
-    /* Subtle Pulse for Active Rotating Thursday (when today is Thursday) */
     @keyframes thursdayPulse {
       0%, 100% {
         border-color: #dc2626;
@@ -201,7 +199,6 @@
       50%      { transform: translateY(-3px) scale(1.13) rotateY(18deg); filter: drop-shadow(0 0 18px rgba(255, 110, 110, 1)); }
     }
 
-    /* Framed Red LCD Digital Clock (Nested in Sidebar Above Divider) */
     .lcd-frame {
       width: 100%;
       background: linear-gradient(145deg, #2b2b33 0%, #141418 100%);
@@ -246,7 +243,6 @@
     #warning-banner { display: none; animation: warnFlash 1.5s infinite; }
     #warning-banner.visible { display: flex; }
 
-    /* Sharper Card Opacity & Blur for High Readability */
     .shift-card {
       position: relative;
       background: linear-gradient(180deg, rgba(22, 22, 26, 0.84) 0%, rgba(14, 14, 16, 0.88) 100%);
@@ -361,7 +357,6 @@
 
   <div id="app-layout">
     <aside id="sidebar" aria-label="Shift Hub Navigation">
-      <!-- Brand + Nested Red LCD Clock ABOVE the dividing line -->
       <div id="sidebar-brand" class="p-4 border-b border-zinc-800 flex flex-col gap-3">
         <div class="flex items-center gap-3">
           <svg class="w-10 h-10 md:w-11 md:h-11 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 4px 10px rgba(220,38,38,0.5))">
@@ -404,7 +399,7 @@
 
         <button type="button" class="nav-btn" data-card="feedback">
           <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">FB</text></svg>
-          <span class="whitespace-normal break-words leading-tight">Beta Feedback</span>
+          <span class="whitespace-normal break-words leading-tight">Feedback</span>
           <span class="feedback-beacon-wrap" aria-hidden="true">
             <svg width="18" height="22" viewBox="0 0 18 22" xmlns="http://www.w3.org/2000/svg">
               <rect x="2" y="16" width="14" height="5" rx="1.5" fill="#27272a" stroke="#71717a" stroke-width="1"/>
@@ -462,13 +457,46 @@
         </button>
       </div>
 
-      <header class="mb-6 px-6 py-4 rounded-2xl bg-[#16161a]/86 backdrop-blur-md border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
+      <header class="mb-6 px-5 sm:px-6 py-4 rounded-2xl bg-[#16161a]/86 backdrop-blur-md border-2 border-zinc-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
           <h2 id="stage-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">Task Schedule</h2>
           <p id="stage-subtitle" class="text-xs sm:text-sm font-medium text-zinc-300 mt-0.5"></p>
         </div>
 
-        <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+          <!-- Universal UNDO (Green) -->
+          <button type="button" id="global-undo-btn" disabled title="Undo last change"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 border-zinc-700 bg-zinc-900/70 text-zinc-500 cursor-not-allowed">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+            </svg>
+            <span>UNDO</span>
+          </button>
+
+          <!-- Universal REDO (Blue) -->
+          <button type="button" id="global-redo-btn" disabled title="Redo last undone change"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 border-zinc-700 bg-zinc-900/70 text-zinc-500 cursor-not-allowed">
+            <span>REDO</span>
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+            </svg>
+          </button>
+
+          <!-- Audio Mute/Unmute Toggle -->
+          <button type="button" id="audio-toggle-btn" title="Toggle UI sound effects"
+            class="p-2 rounded-xl border-2 border-zinc-700 bg-zinc-900/80 text-zinc-200 hover:border-red-500 hover:text-white transition cursor-pointer"
+            aria-label="Toggle UI sound effects">
+            <svg id="audio-icon-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+            <svg id="audio-icon-off" class="w-5 h-5 hidden text-zinc-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+              <line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round" />
+              <line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round" />
+            </svg>
+          </button>
+
           <button type="button" id="sync-btn"
             class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-800 bg-emerald-950/70 text-emerald-300 hover:bg-emerald-900/70 transition flex items-center gap-2 cursor-pointer">
             <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -488,17 +516,167 @@
   <script>
     const SYNC_URL = "https://script.google.com/macros/s/AKfycbxfx0B949pynKEMwWSIl2Jr3rGN-72FfYmJxagxT3Wj-BeRJvdmLJUM5kn3KB6f_0LQ/exec";
     const STORAGE_KEY = "tjs_shift_hub_v3_state";
+    const AUDIO_MUTED_KEY = "tjs_shift_hub_audio_muted";
     const ADMIN_PIN = "2556";
 
     let adminUnlocked = false;
     let showFullSchedule = false;
     let showAllTasks = false;
 
+    /* ==================== UNIVERSAL UNDO / REDO HISTORY STACK ==================== */
+    const undoStack = [];
+    const redoStack = [];
+
+    function captureSnapshot() {
+      const copy = JSON.parse(JSON.stringify(state));
+      delete copy.activeCard;
+      return copy;
+    }
+
+    function pushUndo() {
+      undoStack.push(captureSnapshot());
+      redoStack.length = 0;
+      updateUndoRedoUI();
+    }
+
+    function performUndo() {
+      if (!undoStack.length) return;
+      redoStack.push(captureSnapshot());
+      const prev = undoStack.pop();
+      state = { ...prev, activeCard: state.activeCard };
+      saveState("Undone");
+      applyWarningUI();
+      updateUndoRedoUI();
+      renderActiveCard();
+    }
+
+    function performRedo() {
+      if (!redoStack.length) return;
+      undoStack.push(captureSnapshot());
+      const next = redoStack.pop();
+      state = { ...next, activeCard: state.activeCard };
+      saveState("Redone");
+      applyWarningUI();
+      updateUndoRedoUI();
+      renderActiveCard();
+    }
+
+    function updateUndoRedoUI() {
+      const undoBtn = document.getElementById("global-undo-btn");
+      const redoBtn = document.getElementById("global-redo-btn");
+      if (undoBtn) {
+        if (undoStack.length > 0) {
+          undoBtn.disabled = false;
+          undoBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 border-emerald-400 bg-emerald-700 hover:bg-emerald-600 text-white shadow-lg cursor-pointer";
+        } else {
+          undoBtn.disabled = true;
+          undoBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 border-zinc-700 bg-zinc-900/70 text-zinc-500 cursor-not-allowed";
+        }
+      }
+      if (redoBtn) {
+        if (redoStack.length > 0) {
+          redoBtn.disabled = false;
+          redoBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 border-sky-400 bg-blue-700 hover:bg-blue-600 text-white shadow-lg cursor-pointer";
+        } else {
+          redoBtn.disabled = true;
+          redoBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 border-zinc-700 bg-zinc-900/70 text-zinc-500 cursor-not-allowed";
+        }
+      }
+    }
+
+    /* ==================== WEB AUDIO UI SOUNDS (HAPTIC AUDIO) ==================== */
+    let audioCtx = null;
+    let audioMuted = localStorage.getItem(AUDIO_MUTED_KEY) === "true";
+    let lastHoverTarget = null;
+    let lastHoverTime = 0;
+
+    function getAudioCtx() {
+      if (audioMuted) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playClickDing() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } catch (e) {}
+    }
+
+    function playHoverWhoosh() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const duration = 0.09;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.exponentialRampToValueAtTime(1250, now + duration);
+        filter.Q.setValueAtTime(1.2, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.032, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function updateAudioToggleUI() {
+      const onIcon = document.getElementById("audio-icon-on");
+      const offIcon = document.getElementById("audio-icon-off");
+      const btn = document.getElementById("audio-toggle-btn");
+      if (!onIcon || !offIcon || !btn) return;
+      if (audioMuted) {
+        onIcon.classList.add("hidden");
+        offIcon.classList.remove("hidden");
+        btn.title = "Unmute UI sound effects";
+      } else {
+        onIcon.classList.remove("hidden");
+        offIcon.classList.add("hidden");
+        btn.title = "Mute UI sound effects";
+      }
+    }
+
     const CARD_META = {
       tasks:        { title: "Task Schedule",          subtitle: "Today-first shift dashboard, live block meter & one-tap kitchen dock" },
       supplies:     { title: "Supplies Request",       subtitle: "Quick-select household restock & fulfillment tracker" },
       food:         { title: "Food Inventory & Meals", subtitle: "Fridge, pantry, freezer & Mon/Wed/Fri meal plan" },
-      feedback:     { title: "Beta Feedback Log",      subtitle: "Timestamped bugs, layout ideas & shift notes" },
+      feedback:     { title: "Feedback Log",           subtitle: "Timestamped bugs, layout ideas & shift notes" },
       achievements: { title: "Achievements & Medals",  subtitle: "Attendance ribbons, sick-day log, weeks of service & rank progression" },
       clockin:      { title: "Clock-In Log (BETA)",    subtitle: "Admin-only personal record for comparing New Hope shift times & punctuality" },
       faq:          { title: "Information / FAQ",      subtitle: "Module-by-module guide to how Shift Hub works" }
@@ -812,12 +990,6 @@
     }
 
     let state = loadState();
-    let lastDailySnapshot = null;
-
-    function migrateActiveCard(card) {
-      if (card === "daily" || card === "schedule" || card === "swaps") return "tasks";
-      return CARD_META[card] ? card : "tasks";
-    }
 
     function loadState() {
       try {
@@ -832,7 +1004,8 @@
           return {
             ...defaults,
             ...parsed,
-            activeCard: migrateActiveCard(parsed.activeCard),
+            // Always land on Task Schedule when opening the app
+            activeCard: "tasks",
             veilOpacity: 27,
             taskBlock: { ...defaults.taskBlock, ...(parsed.taskBlock || {}) },
             clockInSettings: { ...defaults.clockInSettings, ...(parsed.clockInSettings || {}) },
@@ -891,7 +1064,7 @@
 
     function saveState(toastMessage, skipCloud = false) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, activeCard: "tasks" }));
         setSyncStatus("Local Saved", "emerald");
       } catch (err) {
         console.error("LocalStorage save error:", err);
@@ -919,14 +1092,15 @@
           state = {
             ...defaults,
             ...remote,
-            activeCard: migrateActiveCard(remote.activeCard),
+            // Always force landing page to Task Schedule on cloud load
+            activeCard: "tasks",
             veilOpacity: 27,
             taskBlock: { ...defaults.taskBlock, ...(remote.taskBlock || {}) },
             clockInSettings: { ...defaults.clockInSettings, ...(remote.clockInSettings || {}) },
             clockInLog: Array.isArray(remote.clockInLog) ? remote.clockInLog : [],
             achievements: mergedAch
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, activeCard: "tasks" }));
           applyWarningUI();
           updateSidebarRank();
           updateSidebarHighlight();
@@ -950,7 +1124,7 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
+          body: JSON.stringify({ ...state, activeCard: "tasks" })
         });
         setSyncStatus("Cloud Synced", "emerald");
       } catch (err) {
@@ -982,7 +1156,6 @@
     function selectCard(cardId) {
       if (!CARD_META[cardId]) return;
       state.activeCard = cardId;
-      saveState(undefined, true);
       updateSidebarHighlight();
       updateHeader();
       renderActiveCard();
@@ -1044,7 +1217,7 @@
     /* ==================== 1. TODAY-FIRST TASK SCHEDULE HOME ==================== */
     function buildTaskScheduleCard() {
       const now = new Date();
-      const todayDow = now.getDay(); // 0=Sun .. 4=Thu .. 6=Sat
+      const todayDow = now.getDay();
       const todayName = now.toLocaleDateString("en-US", { weekday: "long" });
       const isThursday = (todayDow === 4);
       const currentWeek = Math.min(5, Math.ceil(now.getDate() / 7));
@@ -1155,7 +1328,6 @@
             </div>
           </div>
 
-          <!-- Collapsible Full Schedule Drawer -->
           ${showFullSchedule ? `
           <div class="p-4 rounded-xl bg-zinc-950/70 border border-zinc-800 space-y-4">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -1195,8 +1367,6 @@
                   class="px-3 py-1.5 rounded-lg text-xs font-bold border border-zinc-600 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer">
                   ${showAllTasks ? "Show Today Only" : `Show All Days${hiddenCount ? ` (+${hiddenCount})` : ""}`}
                 </button>
-                <button type="button" data-action="undo-daily" ${lastDailySnapshot ? "" : "disabled"}
-                  class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${lastDailySnapshot ? "border-amber-600 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" : "border-zinc-800 bg-zinc-900/80 text-zinc-600 cursor-not-allowed"}">Undo</button>
                 <span class="px-3 py-1.5 rounded-lg bg-zinc-800/90 border border-zinc-700 text-xs font-extrabold text-zinc-200">${doneCount} / ${filteredTasks.length} Done</span>
               </div>
             </div>
@@ -1212,21 +1382,33 @@
             </div>
           </div>
 
-          <!-- C. One-Tap Kitchen Quick Dock (Kills Tab-Switching) -->
+          <!-- C. One-Tap Kitchen Quick Dock + Pill Links -->
           <div class="p-4 rounded-xl bg-zinc-900/80 border-2 border-zinc-800 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="text-xs font-black uppercase tracking-widest text-amber-400">Quick Supplies Request (One Tap)</h4>
-              <button type="button" data-action="go-card" data-target="supplies" class="text-[11px] font-bold text-zinc-400 hover:text-white cursor-pointer">Open Supplies (${state.suppliesRequested.length}) &rarr;</button>
+              <button type="button" data-action="go-card" data-target="supplies"
+                class="px-3 py-1 rounded-full bg-zinc-800 hover:bg-red-950/80 border border-zinc-600 hover:border-red-400 text-[11px] font-extrabold text-zinc-200 hover:text-white transition cursor-pointer">
+                Full Supplies List (${state.suppliesRequested.length}) &rarr;
+              </button>
             </div>
             <div class="flex flex-wrap gap-2">${quickSupplyChips}</div>
 
-            <div class="pt-2.5 border-t border-zinc-800 flex flex-col sm:flex-row gap-2.5">
-              <input id="quick-food-input" type="text" placeholder="Out of something in the kitchen? (e.g. Milk, Eggs)..."
-                class="flex-1 px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm placeholder-zinc-400 focus:outline-none focus:border-amber-400" />
-              <button type="button" data-action="quick-flag-food"
-                class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-300 text-white text-xs font-extrabold uppercase cursor-pointer">
-                Flag Low Food
-              </button>
+            <div class="pt-3 border-t border-zinc-800 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs font-black uppercase tracking-widest text-amber-400">Quick Low-Food Flag</h4>
+                <button type="button" data-action="go-card" data-target="food"
+                  class="px-3 py-1 rounded-full bg-zinc-800 hover:bg-amber-950/80 border border-zinc-600 hover:border-amber-400 text-[11px] font-extrabold text-zinc-200 hover:text-white transition cursor-pointer">
+                  Food Inventory &rarr;
+                </button>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input id="quick-food-input" type="text" placeholder="Out of something in the kitchen? (e.g. Milk, Eggs)..."
+                  class="flex-1 px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm placeholder-zinc-400 focus:outline-none focus:border-amber-400" />
+                <button type="button" data-action="quick-flag-food"
+                  class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-300 text-white text-xs font-extrabold uppercase cursor-pointer">
+                  Flag Low Food
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1315,7 +1497,7 @@
         <div class="space-y-6">
           <div class="border-b border-zinc-800 pb-5">
             <div class="flex items-center gap-3 flex-wrap">
-              <h3 class="text-3xl font-black text-white">Beta Feedback Log</h3>
+              <h3 class="text-3xl font-black text-white">Feedback Log</h3>
               <span class="important-hang-tag" style="font-size:10px;padding:3px 8px 3px 10px;">IMPORTANT</span>
             </div>
             <p class="text-zinc-200 text-base mt-1">Log app bugs, layout ideas, or shift notes with automatic timestamps.</p>
@@ -1494,7 +1676,6 @@
             </div>
           </div>
 
-          <!-- Excused Sick Day Exception Area (Resets Jan 1st Annually) -->
           <div class="p-5 rounded-xl bg-sky-950/30 border-2 border-sky-800/70 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1637,7 +1818,6 @@
             <p class="text-xs text-zinc-400 mt-1">Click <strong>Admin Unlock (PIN)</strong> above to adjust schedule settings or clock a shift in or out.</p>
           </div>`}
 
-          <!-- Punctuality Summary Bar -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="p-4 rounded-xl bg-zinc-900/85 border-2 border-zinc-800 text-center">
               <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Total Shifts</p>
@@ -1663,10 +1843,10 @@
 
     function buildFaqCard() {
       const modules = [
-        { name: "Task Schedule", tag: "TS", body: "Your streamlined 'Today First' home screen. The top strip shows today's shift focus, a slim inline Task Completion Meter, and a 'View Full Schedule' toggle for peeking at the full week or Rotating Thursdays. Below sits today's smart-filtered checklist (with a 'Show All Days' toggle), a one-tap Quick Supplies chip bar, a Low Food Flag input, and a mini progress footer linking straight to Achievements." },
+        { name: "Task Schedule", tag: "TS", body: "Your streamlined 'Today First' home screen. The top strip shows today's shift focus, a slim inline Task Completion Meter, and a 'View Full Schedule' toggle for peeking at the full week or Rotating Thursdays. Below sits today's smart-filtered checklist (with a 'Show All Days' toggle), a one-tap Quick Supplies chip bar, a Low Food Flag input, pill links to both full pages, and a mini progress footer linking straight to Achievements." },
         { name: "Supplies Request", tag: "SR", body: "Use the quick-select buttons (like Dishwasher Pods, Latex Gloves, or Bleach) or type a custom item and press Enter to add it to the Requested list with an automatic Date Requested. When an item is restocked, tap Fulfill to move it to the Fulfilled list with the Date Fulfilled recorded." },
         { name: "Food Inventory & Meals", tag: "FIM", body: "Keep track of Fridge, Pantry, and Freezer staples plus Mon/Wed/Fri Meal Plans. Select a category, type the item, and press Enter. Tap the status pill on any row to cycle between In Stock, Low, Out, and Planned." },
-        { name: "Beta Feedback Log", tag: "FB", body: "Flagged with the red caged warning light and IMPORTANT tag so ideas and snags don't get missed during the first month. Everything you type is stamped with the date and time so it is easy to review during updates." },
+        { name: "Feedback Log", tag: "FB", body: "Flagged with the red caged warning light and IMPORTANT tag so ideas and snags don't get missed. Everything you type is stamped with the date and time so it is easy to review during updates." },
         { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Includes an Excused Sick Day Exception Log (gamification only, resets every Jan 1st) and the tiered Dishpit Diva medal (3 consecutive Mon/Wed/Fri dish shifts = 1 week). A missed shift will only result in dropping back to the most recently completed level. All manual adjustments require the Admin PIN." },
         { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. Includes a Scheduled Start Time, Grace Period, automatic On-Time / Late badges, a punctuality summary bar, and CSV export when unlocked. Clocking in automatically starts the Task Completion Meter on the Task Schedule card, and clocking out stops it." }
       ];
@@ -1689,20 +1869,19 @@
           </div>
           <div class="space-y-3">${itemsHtml}</div>
           <div class="p-4 rounded-xl bg-zinc-950/85 border border-zinc-800 text-xs text-zinc-400">
-            <strong>Quick Tip — Digital Clock &amp; Sync:</strong> The framed red LCD clock nested in the left sidebar always displays your device's live local time. Changes save automatically to this device first, and push to the connected Google Sheet when online.
+            <strong>Quick Tip — Undo/Redo &amp; Sound:</strong> Use the green <strong>UNDO</strong> and blue <strong>REDO</strong> buttons in the top bar anytime during a session to step backward or forward through changes. Tap the speaker icon beside them to mute or unmute UI sound effects.
           </div>
         </div>
       `;
     }
 
-    function snapshotDaily() { lastDailySnapshot = JSON.parse(JSON.stringify(state.dailyTasks)); }
     function handleAddDaily() {
       const inp = document.getElementById("daily-input");
       const sel = document.getElementById("daily-status-select");
       if (!inp) return;
       const text = inp.value.trim();
       if (!text) return;
-      snapshotDaily();
+      pushUndo();
       state.dailyTasks.unshift({ id: uid(), text, status: sel ? sel.value : "Daily", done: false });
       saveState("Task added"); renderActiveCard();
     }
@@ -1711,6 +1890,7 @@
       if (!inp) return;
       const item = inp.value.trim();
       if (!item) return;
+      pushUndo();
       state.suppliesRequested.unshift({ id: uid(), item, dateRequested: todayDate() });
       saveState(`Requested: ${item}`); renderActiveCard();
     }
@@ -1720,6 +1900,7 @@
       if (!inp) return;
       const name = inp.value.trim();
       if (!name) return;
+      pushUndo();
       const category = sel ? sel.value : "Fridge";
       const status = category === "Meal Plan" ? "Planned" : "In Stock";
       state.foodItems.unshift({ id: uid(), name, category, status });
@@ -1730,6 +1911,7 @@
       if (!inp) return;
       const name = inp.value.trim();
       if (!name) return;
+      pushUndo();
       const existing = state.foodItems.find(f => f.name.toLowerCase() === name.toLowerCase());
       if (existing) {
         existing.status = "Low";
@@ -1746,6 +1928,7 @@
       if (!inp) return;
       const text = inp.value.trim();
       if (!text) return;
+      pushUndo();
       state.feedbackLog.unshift({ id: uid(), text, timestamp: nowTimestamp() });
       saveState("Feedback logged"); renderActiveCard();
     }
@@ -1787,18 +1970,58 @@
       buildHexWallpaper();
       updateLcdClock();
       setInterval(updateLcdClock, 1000);
+      updateAudioToggleUI();
+      updateUndoRedoUI();
+
+      // Global interactive UI sound listeners
+      document.addEventListener("click", (e) => {
+        const interactive = e.target.closest("button, [role='button'], input[type='checkbox'], select");
+        if (interactive && !interactive.disabled && interactive.id !== "audio-toggle-btn") {
+          playClickDing();
+        }
+      });
+
+      document.addEventListener("pointerover", (e) => {
+        if (audioMuted) return;
+        const interactive = e.target.closest("button, [role='button'], .award-card");
+        if (interactive && interactive !== lastHoverTarget && !interactive.disabled) {
+          const now = performance.now();
+          if (now - lastHoverTime > 120) {
+            playHoverWhoosh();
+            lastHoverTime = now;
+          }
+          lastHoverTarget = interactive;
+        }
+      });
+
+      document.addEventListener("pointerout", (e) => {
+        if (e.target === lastHoverTarget) lastHoverTarget = null;
+      });
+
+      document.getElementById("audio-toggle-btn").addEventListener("click", () => {
+        audioMuted = !audioMuted;
+        localStorage.setItem(AUDIO_MUTED_KEY, String(audioMuted));
+        updateAudioToggleUI();
+        if (!audioMuted) playClickDing();
+        showToast(audioMuted ? "UI sounds muted" : "UI sounds enabled");
+      });
+
+      document.getElementById("global-undo-btn").addEventListener("click", performUndo);
+      document.getElementById("global-redo-btn").addEventListener("click", performRedo);
 
       document.querySelectorAll("#sidebar-nav .nav-btn[data-card]").forEach(btn => {
         btn.addEventListener("click", () => selectCard(btn.getAttribute("data-card")));
       });
 
       document.getElementById("warning-toggle-btn").addEventListener("click", () => {
+        pushUndo();
         state.warningActive = !state.warningActive;
         applyWarningUI();
         saveState(state.warningActive ? "2-Minute Warning ACTIVE" : "2-Minute Warning cleared");
       });
 
       document.getElementById("dismiss-warning-btn").addEventListener("click", () => {
+        pushUndo();
         state.warningActive = false;
         applyWarningUI();
         saveState("2-Minute Warning dismissed");
@@ -1831,6 +2054,7 @@
             renderActiveCard();
             break;
           case "meter-start": {
+            pushUndo();
             const lblEl = document.getElementById("meter-label-input");
             const durEl = document.getElementById("meter-duration-select");
             state.taskBlock = {
@@ -1843,6 +2067,7 @@
             break;
           }
           case "meter-reset": {
+            pushUndo();
             const lblEl = document.getElementById("meter-label-input");
             const durEl = document.getElementById("meter-duration-select");
             state.taskBlock = {
@@ -1856,16 +2081,11 @@
           }
           case "add-daily": handleAddDaily(); break;
           case "delete-daily":
-            snapshotDaily();
+            pushUndo();
             state.dailyTasks = state.dailyTasks.filter(t => t.id !== id);
             saveState("Task deleted"); renderActiveCard(); break;
-          case "undo-daily":
-            if (lastDailySnapshot) {
-              state.dailyTasks = lastDailySnapshot; lastDailySnapshot = null;
-              saveState("Last action undone"); renderActiveCard();
-            }
-            break;
           case "quick-supply": {
+            pushUndo();
             const item = target.getAttribute("data-item");
             state.suppliesRequested.unshift({ id: uid(), item, dateRequested: todayDate() });
             saveState(`Requested: ${item}`); renderActiveCard(); break;
@@ -1875,6 +2095,7 @@
           case "fulfill-supply": {
             const idx = state.suppliesRequested.findIndex(s => s.id === id);
             if (idx !== -1) {
+              pushUndo();
               const [moved] = state.suppliesRequested.splice(idx, 1);
               state.suppliesFulfilled.unshift({ id: uid(), item: moved.item, dateRequested: moved.dateRequested, dateFulfilled: todayDate() });
               saveState(`Fulfilled: ${moved.item}`); renderActiveCard();
@@ -1882,22 +2103,32 @@
             break;
           }
           case "delete-req-supply":
+            pushUndo();
             state.suppliesRequested = state.suppliesRequested.filter(s => s.id !== id);
             saveState("Request removed"); renderActiveCard(); break;
           case "delete-ful-supply":
+            pushUndo();
             state.suppliesFulfilled = state.suppliesFulfilled.filter(s => s.id !== id);
             saveState("Fulfilled item removed"); renderActiveCard(); break;
           case "add-food": handleAddFood(); break;
           case "cycle-food-status": {
             const f = state.foodItems.find(x => x.id === id);
-            if (f) { const order = ["In Stock", "Low", "Out", "Planned"]; f.status = order[(order.indexOf(f.status) + 1) % order.length]; saveState(`Status: ${f.status}`); renderActiveCard(); }
+            if (f) {
+              pushUndo();
+              const order = ["In Stock", "Low", "Out", "Planned"];
+              f.status = order[(order.indexOf(f.status) + 1) % order.length];
+              saveState(`Status: ${f.status}`);
+              renderActiveCard();
+            }
             break;
           }
           case "delete-food":
+            pushUndo();
             state.foodItems = state.foodItems.filter(x => x.id !== id);
             saveState("Food item removed"); renderActiveCard(); break;
           case "add-feedback": handleAddFeedback(); break;
           case "delete-feedback":
+            pushUndo();
             state.feedbackLog = state.feedbackLog.filter(x => x.id !== id);
             saveState("Feedback removed"); renderActiveCard(); break;
           case "admin-lock-btn": {
@@ -1911,18 +2142,21 @@
           }
           case "inc-service": {
             if (!adminUnlocked) return;
+            pushUndo();
             state.achievements.serviceWeeks = (state.achievements.serviceWeeks || 0) + 1;
             state.achievements.lastUpdated = todayDate();
             saveState(`Service: ${state.achievements.serviceWeeks} weeks!`); renderActiveCard(); break;
           }
           case "dec-service": {
             if (!adminUnlocked) return;
+            pushUndo();
             state.achievements.serviceWeeks = Math.max(0, (state.achievements.serviceWeeks || 0) - 1);
             state.achievements.lastUpdated = todayDate();
             saveState("Service weeks adjusted"); renderActiveCard(); break;
           }
           case "inc-streak": {
             if (!adminUnlocked) return;
+            pushUndo();
             state.achievements.cleanWeeks = (state.achievements.cleanWeeks || 0) + 1;
             if (state.achievements.cleanWeeks > (state.achievements.bestStreak || 0)) state.achievements.bestStreak = state.achievements.cleanWeeks;
             state.achievements.lastUpdated = todayDate();
@@ -1930,18 +2164,21 @@
           }
           case "dec-streak": {
             if (!adminUnlocked) return;
+            pushUndo();
             state.achievements.cleanWeeks = Math.max(0, (state.achievements.cleanWeeks || 0) - 1);
             state.achievements.lastUpdated = todayDate();
             saveState("Streak adjusted"); renderActiveCard(); break;
           }
           case "callin-drop": {
             if (!adminUnlocked) return;
+            pushUndo();
             state.achievements.cleanWeeks = Math.max(0, (state.achievements.cleanWeeks || 0) - 1);
             state.achievements.lastUpdated = todayDate();
             saveState(`Call-In logged: streak now ${state.achievements.cleanWeeks} wk (ribbons kept)`); renderActiveCard(); break;
           }
           case "dp-add-shift": {
             if (!adminUnlocked) return;
+            pushUndo();
             if (!state.achievements.dishpit) state.achievements.dishpit = { streakShifts: 0, unlockedLevel: 0 };
             const dp = state.achievements.dishpit;
             dp.streakShifts = (dp.streakShifts || 0) + 1;
@@ -1957,6 +2194,7 @@
           }
           case "dp-miss-shift": {
             if (!adminUnlocked) return;
+            pushUndo();
             if (!state.achievements.dishpit) state.achievements.dishpit = { streakShifts: 0, unlockedLevel: 0 };
             const dp = state.achievements.dishpit;
             const floor = (dp.unlockedLevel || 0) * 3;
@@ -1969,6 +2207,7 @@
           }
           case "dp-inc-level": {
             if (!adminUnlocked) return;
+            pushUndo();
             if (!state.achievements.dishpit) state.achievements.dishpit = { streakShifts: 0, unlockedLevel: 0 };
             const dp = state.achievements.dishpit;
             dp.unlockedLevel = Math.min(4, (dp.unlockedLevel || 0) + 1);
@@ -1979,6 +2218,7 @@
           }
           case "dp-dec-level": {
             if (!adminUnlocked) return;
+            pushUndo();
             if (!state.achievements.dishpit) state.achievements.dishpit = { streakShifts: 0, unlockedLevel: 0 };
             const dp = state.achievements.dishpit;
             dp.unlockedLevel = Math.max(0, (dp.unlockedLevel || 0) - 1);
@@ -1989,6 +2229,7 @@
           }
           case "log-sick-day": {
             if (!adminUnlocked) return;
+            pushUndo();
             const noteEl = document.getElementById("sick-note-input");
             if (!Array.isArray(state.achievements.sickDaysLog)) state.achievements.sickDaysLog = [];
             state.achievements.sickDaysLog.unshift({
@@ -2004,6 +2245,7 @@
           }
           case "delete-sick-day": {
             if (!adminUnlocked) return;
+            pushUndo();
             state.achievements.sickDaysLog = (state.achievements.sickDaysLog || []).filter(s => s.id !== id);
             saveState("Sick day entry removed");
             renderActiveCard();
@@ -2011,6 +2253,7 @@
           }
           case "admin-toggle-medal": {
             if (!adminUnlocked) return;
+            pushUndo();
             const medalId = target.getAttribute("data-medal");
             if (!state.achievements.manualUnlocked) state.achievements.manualUnlocked = {};
             state.achievements.manualUnlocked[medalId] = !state.achievements.manualUnlocked[medalId];
@@ -2019,6 +2262,7 @@
           }
           case "save-clockin-settings": {
             if (!adminUnlocked) return;
+            pushUndo();
             const startEl = document.getElementById("sched-start-input");
             const graceEl = document.getElementById("grace-mins-input");
             const scheduledStart = (startEl && startEl.value) ? startEl.value : "11:00";
@@ -2030,6 +2274,7 @@
           }
           case "clock-in-btn": {
             if (!adminUnlocked) return;
+            pushUndo();
             const noteEl = document.getElementById("clockin-note-input");
             const cfg = state.clockInSettings || { scheduledStart: "11:00", graceMins: 5 };
             const now = new Date();
@@ -2049,7 +2294,6 @@
               minutesLate: punct.minutesLate,
               note: noteEl ? noteEl.value.trim() : ""
             });
-            // Auto-sync Task Completion Meter on Clock-In
             state.taskBlock = {
               ...(state.taskBlock || { label: "Active Shift Block", durationMins: 60 }),
               startMs: nowMs
@@ -2064,6 +2308,7 @@
             if (!adminUnlocked) return;
             const active = (state.clockInLog || []).find(e => !e.outMs);
             if (active) {
+              pushUndo();
               const now = new Date();
               const noteEl = document.getElementById("clockin-note-input");
               active.outMs = now.getTime();
@@ -2071,7 +2316,6 @@
               if (noteEl && noteEl.value.trim()) {
                 active.note = active.note ? `${active.note} | ${noteEl.value.trim()}` : noteEl.value.trim();
               }
-              // Auto-stop Task Completion Meter on Clock-Out
               if (state.taskBlock) state.taskBlock.startMs = null;
               saveState(`Shift clocked OUT (${formatDuration(active.outMs - active.inMs)})`);
               renderActiveCard();
@@ -2080,6 +2324,7 @@
           }
           case "delete-clockin": {
             if (!adminUnlocked) return;
+            pushUndo();
             state.clockInLog = (state.clockInLog || []).filter(e => e.id !== id);
             saveState("Clock-In entry removed"); renderActiveCard(); break;
           }
@@ -2096,7 +2341,13 @@
         if (target.getAttribute("data-action") === "toggle-daily") {
           const id = target.getAttribute("data-id");
           const task = state.dailyTasks.find(t => t.id === id);
-          if (task) { snapshotDaily(); task.done = target.checked; recordAutoAttendance(); saveState(); renderActiveCard(); }
+          if (task) {
+            pushUndo();
+            task.done = target.checked;
+            recordAutoAttendance();
+            saveState();
+            renderActiveCard();
+          }
         }
       });
 
