@@ -311,6 +311,46 @@
       #warning-banner { flex-direction: column; align-items: flex-start; font-size: 0.85rem; padding: 12px 14px; }
       #toast { left: 12px; right: 12px; bottom: 14px; text-align: center; }
     }
+
+    /* Clean Printable PDF Styling for Monthly Report */
+    @media print {
+      @page { margin: 0.5in; }
+      html, body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        overflow: visible !important;
+      }
+      #hex-wallpaper,
+      #watermark-layer,
+      #watermark-veil,
+      #sidebar,
+      #warning-banner,
+      #main-stage > header,
+      #toast,
+      .no-print {
+        display: none !important;
+      }
+      #app-layout { display: block !important; }
+      #main-stage { padding: 0 !important; }
+      .shift-card {
+        background: #ffffff !important;
+        color: #111111 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .rivet { display: none !important; }
+      .print-box {
+        background: #f8f9fa !important;
+        color: #111111 !important;
+        border: 1.5px solid #d4d4d8 !important;
+        box-shadow: none !important;
+      }
+      .print-text-dark { color: #111111 !important; }
+      .print-text-muted { color: #52525b !important; }
+      .print-border-dark { border-color: #d4d4d8 !important; }
+      .print-header-accent { border-bottom: 3px solid #dc2626 !important; }
+    }
   </style>
 </head>
 <body>
@@ -429,6 +469,11 @@
           <span class="whitespace-normal break-words">Clock-In <span class="beta-tag">BETA</span></span>
         </button>
 
+        <button type="button" class="nav-btn" data-card="report">
+          <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">MR</text></svg>
+          <span class="whitespace-normal break-words">Monthly Report <span class="beta-tag">BETA</span></span>
+        </button>
+
         <button type="button" class="nav-btn" data-card="faq">
           <svg class="nav-hex-icon" viewBox="0 0 44 44"><polygon points="22,4 40,14 40,34 22,44 4,34 4,14" fill="#180505"/><polygon points="22,1 40,11 40,31 22,41 4,31 4,11" fill="url(#hex3dBody)" stroke="url(#hex3dRim)" stroke-width="2.2"/><polygon points="22,3 38,12 22,19 6,12" fill="url(#hex3dGloss)"/><text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-family="'Inter', sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">IF</text></svg>
           <span class="whitespace-normal break-words">Information/FAQ <span class="beta-tag">BETA</span></span>
@@ -464,7 +509,6 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-          <!-- Universal UNDO (Green) -->
           <button type="button" id="global-undo-btn" disabled title="Undo last change"
             class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 border-zinc-700 bg-zinc-900/70 text-zinc-500 cursor-not-allowed">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -473,7 +517,6 @@
             <span>UNDO</span>
           </button>
 
-          <!-- Universal REDO (Blue) -->
           <button type="button" id="global-redo-btn" disabled title="Redo last undone change"
             class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 border-zinc-700 bg-zinc-900/70 text-zinc-500 cursor-not-allowed">
             <span>REDO</span>
@@ -482,7 +525,6 @@
             </svg>
           </button>
 
-          <!-- Audio Mute/Unmute Toggle -->
           <button type="button" id="audio-toggle-btn" title="Toggle UI sound effects"
             class="p-2 rounded-xl border-2 border-zinc-700 bg-zinc-900/80 text-zinc-200 hover:border-red-500 hover:text-white transition cursor-pointer"
             aria-label="Toggle UI sound effects">
@@ -522,6 +564,13 @@
     let adminUnlocked = false;
     let showFullSchedule = false;
     let showAllTasks = false;
+    let reportMonth = new Date().getMonth(); // 0-11
+    let reportYear = new Date().getFullYear();
+
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
 
     /* ==================== UNIVERSAL UNDO / REDO HISTORY STACK ==================== */
     const undoStack = [];
@@ -631,9 +680,7 @@
         const bufferSize = Math.floor(ctx.sampleRate * duration);
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1);
-        }
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
         const noise = ctx.createBufferSource();
         noise.buffer = buffer;
 
@@ -667,6 +714,7 @@
         btn.title = "Unmute UI sound effects";
       } else {
         onIcon.classList.remove("hidden");
+        offIcon.classList.remove("hidden");
         offIcon.classList.add("hidden");
         btn.title = "Mute UI sound effects";
       }
@@ -679,6 +727,7 @@
       feedback:     { title: "Feedback Log",           subtitle: "Timestamped bugs, layout ideas & shift notes" },
       achievements: { title: "Achievements & Medals",  subtitle: "Attendance ribbons, sick-day log, weeks of service & rank progression" },
       clockin:      { title: "Clock-In Log (BETA)",    subtitle: "Admin-only personal record for comparing New Hope shift times & punctuality" },
+      report:       { title: "Monthly Report (BETA)",  subtitle: "Admin-only monthly summary for Paul with PDF print & CSV export" },
       faq:          { title: "Information / FAQ",      subtitle: "Module-by-module guide to how Shift Hub works" }
     };
 
@@ -737,6 +786,13 @@
       { lvl: 4, shifts: 12, label: "Dishpit Diva Lvl. 4", desc: "4 weeks (12 consecutive Mon/Wed/Fri dish shifts)." }
     ];
 
+    function matchesMonthYear(dateStr, m, y) {
+      if (!dateStr) return false;
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return false;
+      return d.getMonth() === m && d.getFullYear() === y;
+    }
+
     function formatTime24To12(hhmm) {
       if (!hhmm || !hhmm.includes(":")) return "—";
       const [hStr, mStr] = hhmm.split(":");
@@ -752,15 +808,11 @@
       const [hStr, mStr] = (scheduledHHMM || "11:00").split(":");
       const schedH = parseInt(hStr, 10);
       const schedM = parseInt(mStr, 10);
-      if (isNaN(schedH) || isNaN(schedM)) {
-        return { status: "On Time", minutesLate: 0 };
-      }
+      if (isNaN(schedH) || isNaN(schedM)) return { status: "On Time", minutesLate: 0 };
       const schedDate = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), schedH, schedM, 0, 0);
       const diffMins = Math.floor((nowDate.getTime() - schedDate.getTime()) / 60000);
       const grace = Math.max(0, parseInt(graceMins, 10) || 0);
-      if (diffMins > grace) {
-        return { status: "Late", minutesLate: diffMins };
-      }
+      if (diffMins > grace) return { status: "Late", minutesLate: diffMins };
       return { status: "On Time", minutesLate: 0 };
     }
 
@@ -1004,7 +1056,6 @@
           return {
             ...defaults,
             ...parsed,
-            // Always land on Task Schedule when opening the app
             activeCard: "tasks",
             veilOpacity: 27,
             taskBlock: { ...defaults.taskBlock, ...(parsed.taskBlock || {}) },
@@ -1092,7 +1143,6 @@
           state = {
             ...defaults,
             ...remote,
-            // Always force landing page to Task Schedule on cloud load
             activeCard: "tasks",
             veilOpacity: 27,
             taskBlock: { ...defaults.taskBlock, ...(remote.taskBlock || {}) },
@@ -1208,6 +1258,7 @@
         case "feedback":     vp.innerHTML = wrapCard(buildFeedbackCard()); break;
         case "achievements": vp.innerHTML = wrapCard(buildAchievementsCard()); break;
         case "clockin":      vp.innerHTML = wrapCard(buildClockInCard()); break;
+        case "report":       vp.innerHTML = wrapCard(buildMonthlyReportCard()); break;
         case "faq":          vp.innerHTML = wrapCard(buildFaqCard()); break;
         default:             vp.innerHTML = wrapCard(buildTaskScheduleCard());
       }
@@ -1291,7 +1342,6 @@
 
       return `
         <div class="space-y-5">
-          <!-- A. Compact Today Status Strip + Slim Inline Meter -->
           <div class="p-4 sm:p-5 rounded-xl bg-zinc-900/90 border-2 ${isThursday ? "border-red-500 thursday-pulse" : "border-zinc-700"} space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="min-w-0">
@@ -1355,7 +1405,6 @@
             </div>
           </div>` : ""}
 
-          <!-- B. Today's Action Checklist (Primary Focus) -->
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2.5">
               <div>
@@ -1382,7 +1431,6 @@
             </div>
           </div>
 
-          <!-- C. One-Tap Kitchen Quick Dock + Pill Links -->
           <div class="p-4 rounded-xl bg-zinc-900/80 border-2 border-zinc-800 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="text-xs font-black uppercase tracking-widest text-amber-400">Quick Supplies Request (One Tap)</h4>
@@ -1412,7 +1460,6 @@
             </div>
           </div>
 
-          <!-- D. Mini Progress Footer -->
           <button type="button" data-action="go-card" data-target="achievements"
             class="w-full p-3.5 rounded-xl bg-zinc-950/80 hover:bg-red-950/35 border border-zinc-800 hover:border-red-500/70 transition flex flex-wrap items-center justify-between gap-3 text-left cursor-pointer">
             <div class="flex items-center gap-3 flex-wrap">
@@ -1841,6 +1888,270 @@
       `;
     }
 
+    /* ==================== MONTHLY REPORT (BETA — PIN PROTECTED) ==================== */
+    function getMonthlyReportData(m, y) {
+      const monthName = MONTH_NAMES[m];
+      const allClock = Array.isArray(state.clockInLog) ? state.clockInLog : [];
+      const shifts = allClock.filter(e => {
+        if (e.inMs) {
+          const d = new Date(e.inMs);
+          return d.getMonth() === m && d.getFullYear() === y;
+        }
+        return matchesMonthYear(e.dateStr, m, y);
+      });
+
+      const onTimeCount = shifts.filter(e => e.status === "On Time").length;
+      const lateShifts = shifts.filter(e => e.status === "Late");
+      const lateCount = lateShifts.length;
+      const trackedCount = onTimeCount + lateCount;
+      const onTimePct = trackedCount ? Math.round((onTimeCount / trackedCount) * 100) : 0;
+      const avgMinsLate = lateCount
+        ? Math.round(lateShifts.reduce((s, e) => s + (Number(e.minutesLate) || 0), 0) / lateCount)
+        : 0;
+      const totalMs = shifts.reduce((s, e) => s + (e.outMs && e.inMs ? (e.outMs - e.inMs) : 0), 0);
+
+      const ach = state.achievements || {};
+      const sickAll = Array.isArray(ach.sickDaysLog) ? ach.sickDaysLog : [];
+      const sickInMonth = sickAll.filter(s => matchesMonthYear(s.date, m, y));
+      const sickInYear = sickAll.filter(s => entryYear(s) === y);
+      const sickLimit = typeof ach.sickDaysAllowance === "number" ? ach.sickDaysAllowance : 5;
+      const sickRemaining = Math.max(0, sickLimit - sickInYear.length);
+
+      const tasks = Array.isArray(state.dailyTasks) ? state.dailyTasks : [];
+      const tasksDone = tasks.filter(t => t.done).length;
+      const taskPct = tasks.length ? Math.round((tasksDone / tasks.length) * 100) : 0;
+
+      const reqSupplies = Array.isArray(state.suppliesRequested) ? state.suppliesRequested : [];
+      const fulAll = Array.isArray(state.suppliesFulfilled) ? state.suppliesFulfilled : [];
+      const fulInMonth = fulAll.filter(s => matchesMonthYear(s.dateFulfilled, m, y));
+
+      const foodAll = Array.isArray(state.foodItems) ? state.foodItems : [];
+      const lowFood = foodAll.filter(f => f.status === "Low" || f.status === "Out");
+
+      const fbAll = Array.isArray(state.feedbackLog) ? state.feedbackLog : [];
+      const fbInMonth = fbAll.filter(f => matchesMonthYear(f.timestamp, m, y));
+
+      const { current, serviceWeeks, cleanWeeks } = getCurrentRankInfo();
+      const dp = ach.dishpit || { streakShifts: 0, unlockedLevel: 0 };
+
+      return {
+        monthName, year: y, shifts, onTimeCount, lateCount, onTimePct, avgMinsLate, totalMs,
+        sickInMonth, sickInYearCount: sickInYear.length, sickLimit, sickRemaining,
+        tasksTotal: tasks.length, tasksDone, taskPct,
+        reqSuppliesCount: reqSupplies.length, fulInMonth,
+        lowFood, fbInMonth,
+        rank: current.rank, insignia: current.insignia, serviceWeeks, cleanWeeks,
+        dishpit: dp
+      };
+    }
+
+    function exportMonthlyReportCsv() {
+      const r = getMonthlyReportData(reportMonth, reportYear);
+      const lines = [
+        ["SHIFT HUB MONTHLY REPORT", `${r.monthName} ${r.year}`],
+        ["Generated", todayDate()],
+        [],
+        ["METRIC", "VALUE"],
+        ["Total Shifts Logged", r.shifts.length],
+        ["Total Hours Worked", formatDuration(r.totalMs)],
+        ["On-Time Shifts", `${r.onTimeCount} (${r.onTimePct}%)`],
+        ["Late Shifts", r.lateCount ? `${r.lateCount} (avg +${r.avgMinsLate} min)` : "0"],
+        ["Excused Sick Days (Month)", r.sickInMonth.length],
+        ["Excused Sick Days (Year Used / Limit)", `${r.sickInYearCount} / ${r.sickLimit} (${r.sickRemaining} left)`],
+        ["Active Rank", `${r.rank} (${r.insignia})`],
+        ["Total Weeks of Service", r.serviceWeeks],
+        ["No-Call-In Streak (Weeks)", r.cleanWeeks],
+        ["Dishpit Diva Level", r.dishpit.unlockedLevel >= 1 ? `Lvl. ${r.dishpit.unlockedLevel}` : "None yet"],
+        ["Task Checklist Snapshot", `${r.tasksDone} / ${r.tasksTotal} (${r.taskPct}%)`],
+        ["Supplies Fulfilled (Month)", r.fulInMonth.length],
+        ["Supplies Pending", r.reqSuppliesCount],
+        ["Low/Out Food Items", r.lowFood.length],
+        ["Feedback Notes (Month)", r.fbInMonth.length]
+      ];
+
+      if (r.shifts.length) {
+        lines.push([], ["SHIFT LOG — DATE", "CLOCK IN", "CLOCK OUT", "DURATION", "STATUS", "MINS LATE", "NOTE"]);
+        r.shifts.forEach(e => {
+          lines.push([
+            e.dateStr, e.inTimeStr, e.outTimeStr || "",
+            e.outMs ? formatDuration(e.outMs - e.inMs) : "In Progress",
+            e.status || "", e.minutesLate || 0, e.note || ""
+          ]);
+        });
+      }
+
+      if (r.fbInMonth.length) {
+        lines.push([], ["FEEDBACK NOTES — TIMESTAMP", "NOTE"]);
+        r.fbInMonth.forEach(f => lines.push([f.timestamp, f.text]));
+      }
+
+      const csv = lines.map(row => row.map(csvEscape).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `shift-hub-monthly-report-${r.year}-${String(reportMonth + 1).padStart(2, "0")}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${r.monthName} ${r.year} report to CSV`);
+    }
+
+    function buildMonthlyReportCard() {
+      const monthOptions = MONTH_NAMES.map((name, idx) =>
+        `<option value="${idx}" ${idx === reportMonth ? "selected" : ""}>${name}</option>`
+      ).join("");
+      const thisYr = currentYear();
+      const years = [thisYr - 1, thisYr, thisYr + 1];
+      const yearOptions = years.map(yr =>
+        `<option value="${yr}" ${yr === reportYear ? "selected" : ""}>${yr}</option>`
+      ).join("");
+
+      if (!adminUnlocked) {
+        return `
+          <div class="space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+              <div>
+                <h3 class="text-3xl font-black text-white">Monthly Report <span class="beta-tag" style="font-size:11px;padding:2px 6px;">BETA</span></h3>
+                <p class="text-zinc-200 text-base mt-1">PIN-protected summary dashboard for Paul Ramirez &amp; monthly reviews.</p>
+              </div>
+              <button type="button" data-action="admin-lock-btn"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer border-zinc-700 bg-zinc-900/90 text-zinc-300 hover:border-red-500">
+                🔒 Admin Unlock (PIN)
+              </button>
+            </div>
+            <div class="p-8 text-center rounded-xl bg-zinc-900/80 border-2 border-dashed border-zinc-700 text-zinc-300 space-y-2">
+              <p class="font-black text-lg text-white">Monthly Report is locked to Admin PIN.</p>
+              <p class="text-sm text-zinc-400">Unlock with your 4-digit PIN above to view, print to PDF, or export monthly metrics.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const r = getMonthlyReportData(reportMonth, reportYear);
+      const shiftRows = r.shifts.map(e => `
+        <tr class="border-b border-zinc-800 print-border-dark">
+          <td class="py-2 pr-3 font-semibold text-white print-text-dark">${escapeHtml(e.dateStr)}</td>
+          <td class="py-2 pr-3 font-mono text-xs text-zinc-300 print-text-dark">${escapeHtml(e.inTimeStr)} – ${escapeHtml(e.outTimeStr || "Open")}</td>
+          <td class="py-2 pr-3 font-mono text-xs text-zinc-300 print-text-dark">${e.outMs ? formatDuration(e.outMs - e.inMs) : "—"}</td>
+          <td class="py-2 pr-3 text-xs font-bold ${e.status === "Late" ? "text-red-400" : "text-emerald-400"} print-text-dark">${escapeHtml(e.status || "—")}${e.status === "Late" ? ` (+${e.minutesLate || 0}m)` : ""}</td>
+        </tr>
+      `).join("");
+
+      const fbRows = r.fbInMonth.map(f => `
+        <li class="p-3 rounded-lg bg-zinc-950/70 border border-zinc-800 print-box">
+          <p class="text-sm text-white print-text-dark">${escapeHtml(f.text)}</p>
+          <p class="text-[11px] font-mono text-zinc-400 print-text-muted mt-0.5">${escapeHtml(f.timestamp)}</p>
+        </li>
+      `).join("");
+
+      const lowFoodHtml = r.lowFood.length
+        ? r.lowFood.map(f => `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-950/70 border border-amber-600 text-amber-200 print-box">${escapeHtml(f.name)} (${escapeHtml(f.status)})</span>`).join(" ")
+        : `<span class="text-xs text-zinc-400 print-text-muted">All kitchen items currently in stock.</span>`;
+
+      return `
+        <div class="space-y-6">
+          <!-- Screen Header / Controls (Hidden in Print) -->
+          <div class="no-print flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+            <div>
+              <h3 class="text-3xl font-black text-white">Monthly Report <span class="beta-tag" style="font-size:11px;padding:2px 6px;">BETA</span></h3>
+              <p class="text-zinc-200 text-base mt-1">Select a month to review metrics, save as PDF, or export CSV.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" data-action="print-report"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-red-400 bg-red-600 hover:bg-red-500 text-white transition cursor-pointer">
+                🖨 Download / Print PDF
+              </button>
+              <button type="button" data-action="export-report-csv"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-950/70 text-emerald-200 hover:bg-emerald-900 transition cursor-pointer">
+                ⬇ Export CSV
+              </button>
+              <button type="button" data-action="admin-lock-btn"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-amber-400 bg-amber-950/70 text-amber-200 hover:bg-amber-900 transition cursor-pointer">
+                🔓 Lock
+              </button>
+            </div>
+          </div>
+
+          <!-- Month / Year Filter (Hidden in Print) -->
+          <div class="no-print flex flex-wrap items-center gap-3 p-4 rounded-xl bg-zinc-900/80 border-2 border-zinc-800">
+            <span class="text-xs font-black uppercase tracking-widest text-zinc-400">Reporting Period:</span>
+            <select id="report-month-select" class="px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-bold focus:outline-none focus:border-red-500">${monthOptions}</select>
+            <select id="report-year-select" class="px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-bold focus:outline-none focus:border-red-500">${yearOptions}</select>
+          </div>
+
+          <!-- Printable Report Header -->
+          <div class="pb-4 border-b-2 border-red-600 print-header-accent flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p class="text-xs font-black uppercase tracking-[0.2em] text-red-400">Shift Hub • Monthly Operations Summary</p>
+              <h4 class="text-2xl sm:text-3xl font-black text-white print-text-dark mt-0.5">${escapeHtml(r.monthName)} ${r.year} — Tony Rae</h4>
+            </div>
+            <p class="text-xs font-mono text-zinc-400 print-text-muted">Generated: ${escapeHtml(todayDate())}</p>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-4 rounded-xl bg-zinc-900/85 border-2 border-zinc-800 print-box">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 print-text-muted">Shifts / Hours</p>
+              <p class="text-2xl font-mono font-black text-white print-text-dark mt-1">${r.shifts.length} <span class="text-xs font-bold text-zinc-400">(${formatDuration(r.totalMs)})</span></p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-950/35 border-2 border-emerald-800/70 print-box">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 print-text-muted">On-Time Rate</p>
+              <p class="text-2xl font-mono font-black text-emerald-400 print-text-dark mt-1">${r.onTimePct}% <span class="text-xs font-bold text-zinc-300">(${r.onTimeCount}/${r.onTimeCount + r.lateCount})</span></p>
+            </div>
+            <div class="p-4 rounded-xl bg-red-950/35 border-2 border-red-800/70 print-box">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-red-300 print-text-muted">Late Shifts</p>
+              <p class="text-2xl font-mono font-black text-red-400 print-text-dark mt-1">${r.lateCount} <span class="text-xs font-bold text-zinc-300">${r.lateCount ? `avg +${r.avgMinsLate}m` : ""}</span></p>
+            </div>
+            <div class="p-4 rounded-xl bg-sky-950/35 border-2 border-sky-800/70 print-box">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-sky-300 print-text-muted">Sick Days (Mo)</p>
+              <p class="text-2xl font-mono font-black text-sky-300 print-text-dark mt-1">${r.sickInMonth.length} <span class="text-xs font-bold text-zinc-300">(${r.sickRemaining} left/yr)</span></p>
+            </div>
+          </div>
+
+          <!-- Two-Column Summary -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 print-box space-y-2">
+              <h5 class="text-xs font-black uppercase tracking-widest text-red-400">Rank &amp; Milestones Snapshot</h5>
+              <p class="text-sm text-zinc-200 print-text-dark">Active Rank: <strong>${escapeHtml(r.rank)} (${escapeHtml(r.insignia)})</strong></p>
+              <p class="text-sm text-zinc-200 print-text-dark">Service Weeks: <strong>${r.serviceWeeks}</strong> &bull; Clean Streak: <strong>${r.cleanWeeks} wk</strong></p>
+              <p class="text-sm text-zinc-200 print-text-dark">Dishpit Diva: <strong>${r.dishpit.unlockedLevel >= 1 ? `Lvl. ${r.dishpit.unlockedLevel} (${r.dishpit.streakShifts || 0} shifts)` : `In Progress (${r.dishpit.streakShifts || 0}/3)`}</strong></p>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 print-box space-y-2">
+              <h5 class="text-xs font-black uppercase tracking-widest text-amber-400">Tasks &amp; Supplies Summary</h5>
+              <p class="text-sm text-zinc-200 print-text-dark">Current Task Snapshot: <strong>${r.tasksDone} / ${r.tasksTotal} Done (${r.taskPct}%)</strong></p>
+              <p class="text-sm text-zinc-200 print-text-dark">Supplies Fulfilled This Month: <strong>${r.fulInMonth.length}</strong> &bull; Pending: <strong>${r.reqSuppliesCount}</strong></p>
+              <div class="pt-1 flex flex-wrap gap-1.5 items-center">${lowFoodHtml}</div>
+            </div>
+          </div>
+
+          <!-- Clock-In Table for Selected Month -->
+          <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 print-box space-y-2 overflow-x-auto">
+            <h5 class="text-xs font-black uppercase tracking-widest text-red-400">Recorded Shifts — ${escapeHtml(r.monthName)} ${r.year}</h5>
+            ${r.shifts.length ? `
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-zinc-700 text-[10px] uppercase tracking-wider text-zinc-400 print-text-muted">
+                  <th class="py-2 pr-3">Date</th>
+                  <th class="py-2 pr-3">In / Out</th>
+                  <th class="py-2 pr-3">Duration</th>
+                  <th class="py-2 pr-3">Status</th>
+                </tr>
+              </thead>
+              <tbody>${shiftRows}</tbody>
+            </table>` : `<p class="text-xs text-zinc-400 print-text-muted py-2">No shifts recorded in ${escapeHtml(r.monthName)} ${r.year}.</p>`}
+          </div>
+
+          <!-- Feedback Notes for Selected Month -->
+          <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 print-box space-y-2">
+            <h5 class="text-xs font-black uppercase tracking-widest text-zinc-300 print-text-dark">Feedback &amp; Notes (${r.fbInMonth.length})</h5>
+            ${r.fbInMonth.length ? `<ul class="space-y-2">${fbRows}</ul>` : `<p class="text-xs text-zinc-400 print-text-muted">No feedback notes logged in ${escapeHtml(r.monthName)} ${r.year}.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
     function buildFaqCard() {
       const modules = [
         { name: "Task Schedule", tag: "TS", body: "Your streamlined 'Today First' home screen. The top strip shows today's shift focus, a slim inline Task Completion Meter, and a 'View Full Schedule' toggle for peeking at the full week or Rotating Thursdays. Below sits today's smart-filtered checklist (with a 'Show All Days' toggle), a one-tap Quick Supplies chip bar, a Low Food Flag input, pill links to both full pages, and a mini progress footer linking straight to Achievements." },
@@ -1848,7 +2159,8 @@
         { name: "Food Inventory & Meals", tag: "FIM", body: "Keep track of Fridge, Pantry, and Freezer staples plus Mon/Wed/Fri Meal Plans. Select a category, type the item, and press Enter. Tap the status pill on any row to cycle between In Stock, Low, Out, and Planned." },
         { name: "Feedback Log", tag: "FB", body: "Flagged with the red caged warning light and IMPORTANT tag so ideas and snags don't get missed. Everything you type is stamped with the date and time so it is easy to review during updates." },
         { name: "Achievements & Medals", tag: "AM", body: "Tracks two separate counters: Total Weeks of Service (which drives rank promotions from Private up to Captain and never drops on a call-in) and the No-Call-In Streak (which unlocks the 1-Week through 4-Week Ribbons). Includes an Excused Sick Day Exception Log (gamification only, resets every Jan 1st) and the tiered Dishpit Diva medal (3 consecutive Mon/Wed/Fri dish shifts = 1 week). A missed shift will only result in dropping back to the most recently completed level. All manual adjustments require the Admin PIN." },
-        { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. Includes a Scheduled Start Time, Grace Period, automatic On-Time / Late badges, a punctuality summary bar, and CSV export when unlocked. Clocking in automatically starts the Task Completion Meter on the Task Schedule card, and clocking out stops it." }
+        { name: "Clock-In (BETA)", tag: "CI", body: "An Admin-only personal timestamp log designed purely as a backup reference to compare against official New Hope clock-in records. Includes a Scheduled Start Time, Grace Period, automatic On-Time / Late badges, a punctuality summary bar, and CSV export when unlocked. Clocking in automatically starts the Task Completion Meter on the Task Schedule card, and clocking out stops it." },
+        { name: "Monthly Report (BETA)", tag: "MR", body: "PIN-protected monthly dashboard summarizing shifts, hours, punctuality, sick days, task snapshot, fulfilled supplies, low food items, and feedback notes. Includes a Month/Year selector, clean print-to-PDF layout, and CSV export." }
       ];
 
       const itemsHtml = modules.map(m => `
@@ -1973,7 +2285,6 @@
       updateAudioToggleUI();
       updateUndoRedoUI();
 
-      // Global interactive UI sound listeners
       document.addEventListener("click", (e) => {
         const interactive = e.target.closest("button, [role='button'], input[type='checkbox'], select");
         if (interactive && !interactive.disabled && interactive.id !== "audio-toggle-btn") {
@@ -2140,6 +2451,14 @@
             }
             break;
           }
+          case "print-report":
+            if (!adminUnlocked) return;
+            window.print();
+            break;
+          case "export-report-csv":
+            if (!adminUnlocked) return;
+            exportMonthlyReportCsv();
+            break;
           case "inc-service": {
             if (!adminUnlocked) return;
             pushUndo();
@@ -2348,6 +2667,12 @@
             saveState();
             renderActiveCard();
           }
+        } else if (target.id === "report-month-select") {
+          reportMonth = parseInt(target.value, 10) || 0;
+          renderActiveCard();
+        } else if (target.id === "report-year-select") {
+          reportYear = parseInt(target.value, 10) || currentYear();
+          renderActiveCard();
         }
       });
 
